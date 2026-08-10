@@ -72,9 +72,68 @@
   * {
     @apply border-border;
   }
+  :root {
+    /* Tema lime em controles nativos (checkbox, radio, range, date picker) */
+    accent-color: #9eff00;
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem; /* header fixo não cobrir âncoras */
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent; /* sem "flash" cinza ao tocar no mobile */
+  }
+
+  /* Seleção de texto na cor da marca */
+  ::selection {
+    background: rgba(158, 255, 0, 0.26);
+    color: #eaffcf;
+    text-shadow: none;
+  }
+
+  /* Foco visível elegante em links e selects nativos (botões/inputs já têm o seu) */
+  a:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid rgba(158, 255, 0, 0.75);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Scrollbar sob medida (fina, escura, com toque lime no hover) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(158, 255, 0, 0.4);
+    background-clip: padding-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   /* Atmosfera ambiente do tema escuro: auroras de luz + malha tipo mapa.
