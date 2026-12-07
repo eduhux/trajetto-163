@@ -6,9 +6,9 @@ const COLS = [
   {
     titulo: "Plataforma",
     links: [
-      { href: "#como-funciona", label: "Como funciona" },
-      { href: "#recursos", label: "Recursos" },
-      { href: "#planos", label: "Planos" },
+      { href: "/#como-funciona", label: "Como funciona" },
+      { href: "/#recursos", label: "Recursos" },
+      { href: "/#planos", label: "Planos" },
     ],
   },
   {

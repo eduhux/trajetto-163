@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AceiteTermos } from "@/features/auth/components/aceite-termos";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -93,6 +94,8 @@ export function CadastroClienteForm() {
         {isSubmitting && <Loader2 className="animate-spin" />}
         Criar conta de cliente
       </Button>
+
+      <AceiteTermos />
     </form>
   );
 }
