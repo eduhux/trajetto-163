@@ -30,7 +30,7 @@ const COLS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-foreground/[0.06] bg-secondary/60">
+    <footer className="faixa-grafite">
       <div className="container py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>

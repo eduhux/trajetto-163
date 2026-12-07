@@ -6,7 +6,7 @@ import { MarcoKm } from "@/components/shared/marco-km";
 
 export function CtaFinal() {
   return (
-    <section className="pb-20 md:pb-28">
+    <section className="py-20 md:py-28">
       <div className="container">
         <Reveal className="surface grid overflow-hidden rounded-2xl md:grid-cols-2">
           <div className="flex flex-col justify-center p-8 md:p-12">
@@ -29,10 +29,11 @@ export function CtaFinal() {
           <div className="relative min-h-64 md:min-h-full">
             <Image
               src="/estrada-ms-2.webp"
-              alt="Carreta graneleira numa rodovia do Mato Grosso do Sul"
+              alt="Rodovia de Mato Grosso do Sul seguindo até o horizonte no pôr do sol"
               fill
+              quality={90}
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover object-[40%_center]"
             />
           </div>
         </Reveal>

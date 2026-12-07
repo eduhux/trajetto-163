@@ -31,7 +31,7 @@ export function SiteHeader() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
-        scrolled ? "glass" : "bg-transparent",
+        scrolled ? "glass" : "bg-background",
       )}
     >
       <div className="container flex h-16 items-center justify-between">

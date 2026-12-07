@@ -65,7 +65,7 @@ const CARDS: PlanoCard[] = [
 
 export function Planos() {
   return (
-    <section id="planos" className="py-20 md:py-28">
+    <section id="planos" className="faixa-grafite py-20 md:py-28">
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={87} rotulo="Planos" />

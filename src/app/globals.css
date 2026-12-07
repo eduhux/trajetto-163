@@ -200,6 +200,59 @@
   .picote::after { right: -29px; clip-path: inset(0 50% 0 0); }
 }
 
+
+@layer base {
+  /* Faixas escuras da home: trocam as variaveis do tema so dentro da secao,
+     entao textos, cards e bordas se ajustam sozinhos. */
+  .faixa-verde,
+  .faixa-grafite {
+    --foreground: 45 30% 96%;
+    --card-foreground: 45 30% 96%;
+    --secondary-foreground: 45 30% 96%;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    color-scheme: dark;
+  }
+  /* Verde-escuro de placa de rodovia */
+  .faixa-verde {
+    --background: 150 68% 12%;
+    --card: 150 52% 16%;
+    --secondary: 150 42% 21%;
+    --muted: 150 42% 21%;
+    --muted-foreground: 140 16% 78%;
+    --border: 150 32% 25%;
+    --input: 150 32% 28%;
+  }
+  /* Grafite de asfalto */
+  .faixa-grafite {
+    --background: 140 7% 11%;
+    --card: 140 6% 15%;
+    --secondary: 140 5% 19%;
+    --muted: 140 5% 19%;
+    --muted-foreground: 60 4% 68%;
+    --border: 140 5% 22%;
+    --input: 140 5% 26%;
+  }
+  .faixa-verde .surface,
+  .faixa-grafite .surface {
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: none;
+  }
+  .faixa-verde .surface-hover:hover,
+  .faixa-grafite .surface-hover:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+  }
+  /* O verde da marca clareia sobre fundo escuro para continuar legivel */
+  .faixa-verde .text-trajetto,
+  .faixa-grafite .text-trajetto {
+    color: #4cc488;
+  }
+  .faixa-grafite .border-trajetto\/40 {
+    border-color: rgba(76, 196, 136, 0.45);
+  }
+}
+
 @layer utilities {
   /* Cabecalho fixo: fundo quase solido para leitura ao rolar */
   .glass {

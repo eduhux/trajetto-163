@@ -57,7 +57,7 @@ function Trilha({
 
 export function ComoFunciona() {
   return (
-    <section id="como-funciona" className="py-20 md:py-28">
+    <section id="como-funciona" className="faixa-verde py-20 md:py-28">
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={12} rotulo="Como funciona" />
