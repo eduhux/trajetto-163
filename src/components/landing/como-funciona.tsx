@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/shared/reveal";
 import { Package, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MarcoKm } from "@/components/shared/marco-km";
 
 const CLIENTE = [
   "Crie sua conta e escolha um plano",
@@ -29,24 +30,21 @@ function Trilha({
   passos: string[];
   acento: "lime" | "rodovia";
 }) {
-  const cores =
-    acento === "lime"
-      ? { chip: "bg-trajetto/10 text-trajetto", num: "text-trajetto" }
-      : { chip: "bg-rodovia-400/10 text-rodovia-400", num: "text-rodovia-400" };
+  const num = acento === "lime" ? "text-trajetto" : "text-muted-foreground";
 
   return (
-    <div className="surface surface-hover h-full rounded-2xl p-7">
+    <div className="surface h-full rounded-2xl p-6">
       <div className="flex items-center gap-3">
-        <span className={cn("inline-flex size-10 items-center justify-center rounded-xl", cores.chip)}>
+        <span className="inline-flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
           {icone}
         </span>
-        <h3 className="font-display text-lg font-semibold">{titulo}</h3>
+        <h3 className="text-base font-medium">{titulo}</h3>
       </div>
 
-      <ol className="mt-6 space-y-5">
+      <ol className="mt-6 space-y-4">
         {passos.map((p, i) => (
           <li key={p} className="flex gap-4">
-            <span className={cn("mt-0.5 font-mono text-sm font-semibold", cores.num)}>
+            <span className={cn("tabular mt-0.5 w-6 shrink-0 font-mono text-sm", num)}>
               {String(i + 1).padStart(2, "0")}
             </span>
             <span className="text-sm leading-relaxed text-muted-foreground">{p}</span>
@@ -61,12 +59,10 @@ export function ComoFunciona() {
   return (
     <section id="como-funciona" className="py-20 md:py-28">
       <div className="container">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-trajetto">
-            Como funciona
-          </p>
-          <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight md:text-4xl">
-            Dois lados do corredor, um caminho direto.
+        <Reveal className="max-w-2xl">
+          <MarcoKm km={0} rotulo="Como funciona" />
+          <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
+            Quem tem carga e quem tem carreta, no mesmo lugar
           </h2>
           <p className="mt-4 text-muted-foreground">
             Sem leilão escondido e sem intermediário ditando preço. Cliente e
@@ -74,7 +70,7 @@ export function ComoFunciona() {
           </p>
         </Reveal>
 
-        <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
           <Reveal>
             <Trilha titulo="Para quem envia" icone={<Package className="size-5" />} passos={CLIENTE} acento="lime" />
           </Reveal>

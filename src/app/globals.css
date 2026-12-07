@@ -36,34 +36,34 @@
     --radius: 0.85rem;
   }
 
-  /* Tema escuro (institucional / app) — "corredor a noite" */
+  /* Tema escuro (institucional / app): asfalto grafite, neutro */
   .dark {
-    --background: 156 20% 4%;
-    --foreground: 150 8% 96%;
+    --background: 210 5% 7.5%;
+    --foreground: 0 0% 93%;
 
-    --card: 158 16% 8%;
-    --card-foreground: 150 8% 96%;
+    --card: 220 5% 10%;
+    --card-foreground: 0 0% 93%;
 
-    --popover: 158 18% 7%;
-    --popover-foreground: 150 8% 96%;
+    --popover: 220 5% 11%;
+    --popover-foreground: 0 0% 93%;
 
     --primary: 84 100% 50%;
-    --primary-foreground: 140 30% 8%;
+    --primary-foreground: 120 10% 6%;
 
-    --secondary: 156 10% 13%;
-    --secondary-foreground: 150 8% 96%;
+    --secondary: 225 5% 14%;
+    --secondary-foreground: 0 0% 93%;
 
-    --muted: 156 10% 13%;
-    --muted-foreground: 150 6% 64%;
+    --muted: 225 5% 14%;
+    --muted-foreground: 240 3% 62%;
 
     --accent: 84 100% 50%;
-    --accent-foreground: 140 30% 8%;
+    --accent-foreground: 120 10% 6%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 358 75% 59%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 156 11% 15%;
-    --input: 156 11% 15%;
+    --border: 225 5% 16%;
+    --input: 225 5% 18%;
     --ring: 84 100% 50%;
   }
 }
@@ -126,7 +126,7 @@
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(158, 255, 0, 0.4);
+    background: rgba(237, 237, 237, 0.28);
     background-clip: padding-box;
   }
 
@@ -134,36 +134,6 @@
     html {
       scroll-behavior: auto;
     }
-  }
-
-  /* Atmosfera ambiente do tema escuro: auroras de luz + malha tipo mapa.
-     Fixa no fundo, atras de todo o conteudo, sem capturar cliques.
-     Agora "respira" lentamente para dar vida ao fundo. */
-  .dark body::before {
-    content: "";
-    position: fixed;
-    inset: -10%;
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(60% 50% at 50% -10%, rgba(56, 189, 248, 0.10), transparent 70%),
-      radial-gradient(42% 42% at 8% 14%, rgba(34, 211, 238, 0.08), transparent 70%),
-      radial-gradient(44% 44% at 94% 22%, rgba(99, 102, 241, 0.07), transparent 70%),
-      radial-gradient(50% 40% at 80% 100%, rgba(56, 189, 248, 0.05), transparent 70%),
-      linear-gradient(180deg, hsl(208 22% 6%), hsl(212 26% 3.5%));
-  }
-  .dark body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 58px 58px;
-    -webkit-mask-image: radial-gradient(125% 80% at 50% 0%, #000 38%, transparent 82%);
-    mask-image: radial-gradient(125% 80% at 50% 0%, #000 38%, transparent 82%);
   }
 
   h1, h2, h3, .font-display {
@@ -189,134 +159,85 @@
 }
 
 @layer components {
-  /* Vidro liquido: translucido + desfoque + brilho especular no topo.
-     Sem pseudo-elementos (para nao conflitar com .grain). Usado em todo o site. */
+  /* Superficie elevada: um degrau acima do fundo + linha fina. Sem vidro, sem brilho. */
   .surface {
     position: relative;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 46%),
-      linear-gradient(180deg, rgba(20, 27, 34, 0.40), rgba(9, 13, 18, 0.26));
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-      inset 0 -1px 0 0 rgba(0, 0, 0, 0.22),
-      0 20px 56px -30px rgba(0, 0, 0, 0.78);
+    background-color: hsl(var(--card));
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
   }
 
-  /* Reacao ao hover: leve elevacao + halo lime (liquid glass vivo) */
+  /* Hover: so a linha e o fundo mudam, nada flutua */
   .surface-hover {
     transition:
-      transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
-      border-color 0.32s ease,
-      box-shadow 0.32s ease;
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .surface-hover:hover {
-    transform: translateY(-4px);
-    border-color: rgba(158, 255, 0, 0.45);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-      0 26px 66px -28px rgba(158, 255, 0, 0.30),
-      0 0 40px -14px rgba(158, 255, 0, 0.20);
+    border-color: rgba(237, 237, 237, 0.16);
+    background-color: hsl(225 5% 12%);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .surface-hover:hover { transform: none; }
+
+  /* Ordem de carga: picote entre o corpo e o canhoto do card de frete */
+  .picote {
+    position: relative;
+    height: 1px;
+    background-image: linear-gradient(to right, rgba(237, 237, 237, 0.16) 50%, transparent 0);
+    background-size: 8px 1px;
   }
+  .picote::before,
+  .picote::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: hsl(var(--background));
+    border: 1px solid rgba(237, 237, 237, 0.08);
+  }
+  .picote::before { left: -29px; }
+  .picote::after { right: -29px; }
 }
 
 @layer utilities {
-  /* Header de vidro */
+  /* Cabecalho fixo: fundo quase solido para leitura ao rolar */
   .glass {
-    background: rgba(8, 13, 10, 0.42);
-    backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    background: rgba(18, 19, 20, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(237, 237, 237, 0.08);
   }
-  /* Vidro mais forte para modais/dialogos */
+  /* Menus, popovers e dialogos */
   .glass-strong {
-    background: rgba(12, 18, 15, 0.68);
-    backdrop-filter: blur(34px) saturate(170%);
-    -webkit-backdrop-filter: blur(34px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-      0 30px 80px -30px rgba(0, 0, 0, 0.85);
+    background: hsl(220 5% 11%);
+    border: 1px solid rgba(237, 237, 237, 0.1);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
   }
   .text-balance {
     text-wrap: balance;
   }
 
-  /* Halo lime suave (ex.: botoes/cards de destaque) */
-  .glow-lime {
-    box-shadow:
-      0 0 0 1px rgba(158, 255, 0, 0.10),
-      0 14px 54px -16px rgba(158, 255, 0, 0.32);
-  }
-
-  /* Spotlight que segue o mouse: o componente define --mx/--my */
-  .spotlight {
-    background: radial-gradient(
-      240px circle at var(--mx, 50%) var(--my, 0%),
-      rgba(158, 255, 0, 0.18),
-      transparent 60%
-    );
-  }
-
-  /* Borda com gradiente que gira (anel de luz liquido) */
+  /* Efeitos antigos desligados (classes mantidas para nao quebrar marcacao) */
+  .spotlight,
+  .grain::after,
   .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: conic-gradient(
-      from var(--ang, 0deg),
-      rgba(158, 255, 0, 0) 0deg,
-      rgba(158, 255, 0, 0.7) 65deg,
-      rgba(34, 211, 238, 0.55) 150deg,
-      rgba(245, 166, 35, 0.5) 225deg,
-      rgba(158, 255, 0, 0) 320deg
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    opacity: 0.85;
-    animation: rotate-ang 8s linear infinite;
+    display: none;
   }
-
-  /* Texto com gradiente em movimento (use com bg-clip-text text-transparent) */
-  .animate-gradient {
-    background-size: 220% auto;
-    animation: gradient-pan 5.5s linear infinite;
-  }
-
-  /* Flutuacao sutil */
+  .glow-lime { box-shadow: none; }
+  .animate-gradient,
   .animate-float {
-    animation: float-soft 7s ease-in-out infinite;
+    animation: none;
   }
 
-  /* Grao sutil para dar textura (ex.: hero, CTA) */
-  .grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.4;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
+  .tabular { font-variant-numeric: tabular-nums; }
 
-/* ----- Angulo animavel para a borda em gradiente ----- */
-@property --ang {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+  /* Mapa no celular: so os polos ficam com nome, em tamanho legivel */
+  @media (max-width: 640px) {
+    .mapa-corredor text.fill-muted-foreground { display: none; }
+    .mapa-corredor text.fill-foreground { font-size: 26px; }
+    .mapa-corredor text.fill-trajetto { font-size: 24px; }
+  }
 }
 
 /* ----- Keyframes ----- */
@@ -328,30 +249,8 @@
   animation: trajetto-marquee 32s linear infinite;
 }
 
-@keyframes aurora-breathe {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
-  50% { transform: translate3d(-1.5%, 1.5%, 0) scale(1.07); opacity: 1; }
-}
-
-@keyframes rotate-ang {
-  to { --ang: 360deg; }
-}
-
-@keyframes gradient-pan {
-  to { background-position: 220% center; }
-}
-
-@keyframes float-soft {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-gradient,
-  .animate-float,
-  .gradient-border::before,
-  .dark body::before {
+  .animate-marquee {
     animation: none !important;
   }
 }

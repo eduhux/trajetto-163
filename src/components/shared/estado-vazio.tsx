@@ -14,8 +14,7 @@ export function EstadoVazio({
 }) {
   return (
     <div className="surface mt-8 flex flex-col items-center gap-4 rounded-2xl px-6 py-16 text-center">
-      <span className="relative inline-flex size-16 items-center justify-center rounded-2xl border border-trajetto/20 bg-trajetto/10 text-trajetto">
-        <span aria-hidden className="absolute inset-0 rounded-2xl bg-trajetto/15 blur-xl" />
+      <span className="inline-flex size-12 items-center justify-center rounded-xl border border-white/[0.08] bg-secondary text-muted-foreground">
         <Icone className="relative size-7" />
       </span>
       <div className="space-y-1.5">

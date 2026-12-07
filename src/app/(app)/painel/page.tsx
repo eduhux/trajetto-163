@@ -93,11 +93,11 @@ export default function PainelPage() {
     <main className="container py-10">
       {/* Identidade: tipo + plano */}
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="lime" className="font-mono uppercase">
+        <Badge variant="outline">
           {ehMotorista ? <Truck className="size-3" /> : <Package className="size-3" />}
           {ehMotorista ? "Motorista" : "Cliente"}
         </Badge>
-        <Badge variant="outline" className="font-mono uppercase">
+        <Badge variant="outline">
           Plano {PLANOS[perfil.plano].rotulo}
         </Badge>
         <Link
@@ -108,8 +108,8 @@ export default function PainelPage() {
         </Link>
       </div>
 
-      <h1 className="mt-4 font-display text-3xl font-bold tracking-tight">
-        Olá, {perfil.nomeCompleto.split(" ")[0]}
+      <h1 className="mt-4 font-display text-3xl font-medium tracking-tight">
+        {perfil.nomeCompleto}
       </h1>
       <p className="mt-1 text-muted-foreground">
         {ehMotorista
@@ -184,9 +184,9 @@ export default function PainelPage() {
 
       {/* Upgrade Premium */}
       {!isPremium(perfil.plano) && (
-        <div className="surface gradient-border relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="surface relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-trajetto/15 text-trajetto">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
               <Sparkles className="size-5" />
             </span>
             <div>
@@ -222,10 +222,10 @@ function StatCard({
 }) {
   return (
     <div className="surface rounded-2xl p-5">
-      <span className="inline-flex size-10 items-center justify-center rounded-xl bg-trajetto/10 text-trajetto">
-        <Icone className="size-5" />
+      <span className="inline-flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
+        <Icone className="size-[18px]" strokeWidth={1.5} />
       </span>
-      <p className="mt-3 font-display text-3xl font-bold tracking-tight">{valor}</p>
+      <p className="tabular mt-4 font-display text-3xl font-medium tracking-tight">{valor}</p>
       <p className="text-sm text-muted-foreground">{rotulo}</p>
       {sub && <p className="mt-0.5 text-xs text-muted-foreground/70">{sub}</p>}
     </div>
@@ -245,7 +245,7 @@ function AcaoCard({
 }) {
   return (
     <Link href={href} className="surface surface-hover group flex items-center gap-4 rounded-2xl p-5">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-trajetto/10 text-trajetto transition-transform group-hover:scale-110">
+      <span className="flex size-10 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground transition-colors group-hover:text-foreground">
         <Icone className="size-5" />
       </span>
       <div>

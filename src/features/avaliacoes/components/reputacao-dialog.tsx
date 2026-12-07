@@ -43,8 +43,8 @@ function Estatistica({
 }) {
   return (
     <div className="rounded-xl bg-background/40 p-4 text-center ring-1 ring-inset ring-border">
-      <p className={`font-display text-2xl font-bold ${destaque ? "text-trajetto" : ""}`}>{valor}</p>
-      <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
+      <p className={`font-display text-2xl font-medium ${destaque ? "text-trajetto" : ""}`}>{valor}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -94,13 +94,13 @@ export function ReputacaoDialog({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.fotoPerfilUrl} alt={nome} className="size-16 shrink-0 rounded-2xl object-cover ring-1 ring-border" />
               ) : (
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-trajetto/10 font-display text-2xl font-bold text-trajetto">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-trajetto/10 font-display text-2xl font-medium text-trajetto">
                   {inicial}
                 </span>
               )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-lg font-bold">{user.nomeCompleto}</p>
+                  <p className="font-display text-lg font-semibold">{user.nomeCompleto}</p>
                   {ehCarreteiro ? (
                     <Badge variant="lime"><Truck className="size-3" /> Motorista</Badge>
                   ) : (
@@ -179,7 +179,7 @@ export function ReputacaoDialog({
                         <Estrelas valor={a.nota} tamanho="size-3.5" />
                       </div>
                       {a.comentario && <p className="mt-1.5 text-sm text-muted-foreground">{a.comentario}</p>}
-                      <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground/60">
+                      <p className="mt-1.5 font-mono text-xs text-muted-foreground/60">
                         {a.criadoEm > 0 ? formatDateBR(a.criadoEm) : ""}
                       </p>
                     </div>

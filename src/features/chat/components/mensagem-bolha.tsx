@@ -63,7 +63,7 @@ export function MensagemBolha({
 
         <span
           className={cn(
-            "mt-1 block text-right text-[10px]",
+            "mt-1 block text-right text-xs",
             minha ? "text-carbon-900/60" : "text-muted-foreground",
           )}
         >

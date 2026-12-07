@@ -51,12 +51,6 @@ export default async function FretePublicoPage({
 
   return (
     <main className="relative min-h-screen">
-      {/* brilho de fundo */}
-      <div
-        aria-hidden
-        className="animate-float pointer-events-none absolute left-1/2 top-0 -z-10 size-96 -translate-x-1/2 rounded-full bg-trajetto/10 blur-[120px]"
-      />
-
       {/* topo */}
       <header className="flex items-center justify-between px-5 py-5 md:px-8">
         <Logo size="md" />
@@ -71,11 +65,11 @@ export default async function FretePublicoPage({
       </header>
 
       <section className="mx-auto max-w-2xl px-5 py-10 md:py-14">
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-trajetto">
+        <p className="font-mono text-xs text-trajetto">
           Frete no corredor · SP ⇄ MS
         </p>
 
-        <h1 className="mt-4 flex flex-wrap items-center gap-2 font-display text-3xl font-bold tracking-tight md:text-4xl">
+        <h1 className="mt-4 flex flex-wrap items-center gap-2 font-display text-3xl font-medium tracking-tight md:text-4xl">
           <span>{frete.cidadeOrigem}</span>
           <span className="rounded bg-secondary px-2 py-0.5 font-mono text-xs font-normal text-muted-foreground">
             {frete.estadoOrigem}
@@ -112,10 +106,10 @@ export default async function FretePublicoPage({
 
         {/* valor */}
         <div className="surface mt-6 rounded-2xl p-6">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             Valor do frete
           </p>
-          <p className="font-display text-3xl font-bold text-trajetto">
+          <p className="font-display text-3xl font-medium text-trajetto">
             {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
           </p>
           {frete.clienteNome && (
@@ -124,7 +118,7 @@ export default async function FretePublicoPage({
 
           {frete.observacoes && (
             <div className="mt-4 rounded-lg border border-border/60 bg-background/30 p-3">
-              <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground/70">
+              <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground/70">
                 <MessageSquareText className="size-3" /> Observações
               </p>
               <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">

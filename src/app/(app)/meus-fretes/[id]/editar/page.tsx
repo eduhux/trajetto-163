@@ -33,7 +33,7 @@ export default function EditarFretePage() {
   if (!podeEditar) {
     return (
       <main className="container max-w-2xl py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Não é possível editar</h1>
+        <h1 className="font-display text-2xl font-medium">Não é possível editar</h1>
         <p className="mt-2 text-muted-foreground">
           {!frete
             ? "Frete não encontrado."
@@ -50,7 +50,7 @@ export default function EditarFretePage() {
 
   return (
     <main className="container max-w-2xl py-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Editar frete</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Editar frete</h1>
       <p className="mt-1 text-muted-foreground">
         Atualize os dados da carga. As alterações aparecem na hora para os motoristas.
       </p>

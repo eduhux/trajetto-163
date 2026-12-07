@@ -42,7 +42,7 @@ export default function AdminPage() {
     return (
       <main className="container max-w-lg py-20 text-center">
         <ShieldAlert className="mx-auto size-10 text-rodovia-400" />
-        <h1 className="mt-4 font-display text-2xl font-bold">Acesso restrito</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium">Acesso restrito</h1>
         <p className="mt-2 text-muted-foreground">Esta área é só para administradores.</p>
         <Button asChild variant="outline" className="mt-6">
           <Link href="/painel">Voltar ao painel</Link>
@@ -81,11 +81,11 @@ export default function AdminPage() {
   return (
     <main className="container max-w-4xl py-10">
       <div className="flex items-center gap-2">
-        <Badge variant="lime" className="font-mono uppercase">
+        <Badge variant="lime" className="font-mono">
           <ShieldAlert className="size-3" /> Admin
         </Badge>
       </div>
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">Moderação</h1>
+      <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Moderação</h1>
       <p className="mt-1 text-muted-foreground">
         Gerencie fretes e usuários da plataforma.
       </p>
@@ -127,7 +127,7 @@ export default function AdminPage() {
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
                   {f.descricaoCarga} · {formatCurrencyBRL(f.valorFrete)} · {f.clienteNome}
                 </p>
-                <p className="mt-0.5 font-mono text-[11px] uppercase text-muted-foreground/60">
+                <p className="mt-0.5 font-mono text-xs text-muted-foreground/60">
                   {formatDateBR(f.criadoEm)}
                 </p>
               </div>
@@ -170,10 +170,10 @@ export default function AdminPage() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{u.nomeCompleto}</span>
-                  <Badge variant="outline" className="uppercase">{u.tipoConta === "motorista" ? "Motorista" : "Cliente"}</Badge>
-                  <Badge variant="outline" className="uppercase">{u.plano}</Badge>
-                  {u.admin && <Badge variant="lime" className="uppercase">Admin</Badge>}
-                  {u.suspenso && <Badge variant="outline" className="border-destructive/40 uppercase text-destructive">Suspenso</Badge>}
+                  <Badge variant="outline" className="">{u.tipoConta === "motorista" ? "Motorista" : "Cliente"}</Badge>
+                  <Badge variant="outline" className="">{u.plano}</Badge>
+                  {u.admin && <Badge variant="lime" className="">Admin</Badge>}
+                  {u.suspenso && <Badge variant="outline" className="border-destructive/40 text-destructive">Suspenso</Badge>}
                 </div>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
                   {u.email} · {u.cidade}/{u.estado}
@@ -214,11 +214,11 @@ export default function AdminPage() {
 }
 
 function StatusBadge({ status }: { status: AdminFrete["status"] }) {
-  if (status === "ativo") return <Badge variant="lime" className="uppercase">Ativo</Badge>;
+  if (status === "ativo") return <Badge variant="lime" className="">Ativo</Badge>;
   if (status === "finalizado")
-    return <Badge variant="outline" className="uppercase">Finalizado</Badge>;
+    return <Badge variant="outline" className="">Finalizado</Badge>;
   return (
-    <Badge variant="outline" className="border-destructive/40 uppercase text-destructive">
+    <Badge variant="outline" className="border-destructive/40 text-destructive">
       Cancelado
     </Badge>
   );

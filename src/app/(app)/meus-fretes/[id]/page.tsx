@@ -60,7 +60,7 @@ export default function VerFretePage() {
   if (!frete || frete.clienteUid !== perfil.uid) {
     return (
       <main className="container max-w-2xl py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Frete não encontrado</h1>
+        <h1 className="font-display text-2xl font-medium">Frete não encontrado</h1>
         <p className="mt-2 text-muted-foreground">
           Este frete não existe ou não pertence à sua conta.
         </p>
@@ -82,7 +82,7 @@ export default function VerFretePage() {
         <ArrowLeft className="size-4" /> Meus fretes
       </Link>
 
-      <h1 className="mb-6 font-display text-3xl font-bold tracking-tight">Detalhes do frete</h1>
+      <h1 className="mb-6 font-display text-3xl font-medium tracking-tight">Detalhes do frete</h1>
 
       <FreteCard
         frete={frete}

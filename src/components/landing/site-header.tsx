@@ -30,7 +30,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         scrolled ? "glass" : "bg-transparent",
       )}
     >
@@ -45,7 +45,7 @@ export function SiteHeader() {
               className="group relative text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {l.label}
-              <span className="absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-trajetto transition-transform duration-300 ease-out group-hover:scale-x-100" />
+              <span className="absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-foreground/40 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
             </Link>
           ))}
         </nav>
@@ -57,9 +57,12 @@ export function SiteHeader() {
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/entrar">Entrar</Link>
-              </Button>
+              <Link
+                href="/entrar"
+                className="px-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Entrar
+              </Link>
               <Button asChild variant="primary" size="sm">
                 <Link href="/cadastro">Criar conta</Link>
               </Button>

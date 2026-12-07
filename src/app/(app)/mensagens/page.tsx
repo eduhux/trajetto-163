@@ -34,7 +34,7 @@ export default function MensagensPage() {
 
   return (
     <main className="container max-w-2xl py-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Mensagens</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Mensagens</h1>
       <p className="mt-1 text-muted-foreground">Suas conversas sobre fretes.</p>
 
       {conversas === null ? (
@@ -74,7 +74,7 @@ export default function MensagensPage() {
                   </p>
                 </div>
                 {naoLidas > 0 && (
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-trajetto text-[11px] font-semibold text-carbon-950">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-carbon-950">
                     {naoLidas}
                   </span>
                 )}

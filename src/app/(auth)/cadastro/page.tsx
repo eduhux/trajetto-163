@@ -18,7 +18,7 @@ function CadastroConteudo() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight">Criar conta</h1>
+        <h1 className="font-display text-2xl font-medium tracking-tight">Criar conta</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {tipo === "cliente"
             ? "Para quem precisa mover carga pesada entre SP e MS."
@@ -41,9 +41,9 @@ function CadastroConteudo() {
               onClick={() => setTipo(t)}
               aria-pressed={ativo}
               className={cn(
-                "flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all",
+                "flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-colors",
                 ativo
-                  ? "border-trajetto/60 bg-trajetto/10 shadow-[0_0_0_1px_rgba(158,255,0,0.22),0_14px_40px_-18px_rgba(158,255,0,0.4)]"
+                  ? "border-trajetto/60 bg-secondary"
                   : "border-border bg-secondary/30 hover:border-trajetto/30",
               )}
             >

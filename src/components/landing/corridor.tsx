@@ -84,9 +84,9 @@ export function Corridor() {
   return (
     <div className="relative w-full">
       <svg
-        viewBox="0 0 920 460"
+        viewBox="40 70 860 390"
         fill="none"
-        className="w-full"
+        className="mapa-corredor w-full"
         role="img"
         aria-label="Mapa da rede de fretes conectando cidades de Mato Grosso do Sul e São Paulo"
       >
@@ -99,18 +99,18 @@ export function Corridor() {
             </feMerge>
           </filter>
           <radialGradient id="reg-ms" cx="40%" cy="40%" r="70%">
-            <stop offset="0%" stopColor="#9eff00" stopOpacity="0.09" />
-            <stop offset="100%" stopColor="#9eff00" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#ededed" stopOpacity="0.05" />
+            <stop offset="100%" stopColor="#ededed" stopOpacity="0.015" />
           </radialGradient>
           <radialGradient id="reg-sp" cx="60%" cy="50%" r="70%">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#ededed" stopOpacity="0.05" />
+            <stop offset="100%" stopColor="#ededed" stopOpacity="0.015" />
           </radialGradient>
         </defs>
 
         {/* Regioes dos estados */}
-        <path d={REGIAO_MS} fill="url(#reg-ms)" stroke="hsl(150 10% 24%)" strokeWidth="1" strokeDasharray="5 6" />
-        <path d={REGIAO_SP} fill="url(#reg-sp)" stroke="hsl(150 10% 24%)" strokeWidth="1" strokeDasharray="5 6" />
+        <path d={REGIAO_MS} fill="url(#reg-ms)" stroke="rgba(237,237,237,0.18)" strokeWidth="1" strokeDasharray="5 6" />
+        <path d={REGIAO_SP} fill="url(#reg-sp)" stroke="rgba(237,237,237,0.18)" strokeWidth="1" strokeDasharray="5 6" />
 
         {/* Rede interna */}
         {REDE.map(([a, b], i) => (
@@ -168,7 +168,7 @@ export function Corridor() {
               </circle>
               {i % 3 === 0 && (
                 <circle r="2.4" fill="#f5a623" filter="url(#glow)">
-                  <animateMotion dur={`${5 + i * 0.45}s`} begin={`${i * 0.4}s`} repeatCount="indefinite" path={`M ${NOS[b].x} ${NOS[b].y} L ${NOS[a].x} ${NOS[a].y}`} />
+                  <animateMotion dur={`${5 + i * 0.45}s`} repeatCount="indefinite" path={`M ${NOS[b].x} ${NOS[b].y} L ${NOS[a].x} ${NOS[a].y}`} />
                 </circle>
               )}
             </g>
@@ -196,7 +196,7 @@ export function Corridor() {
                 <animate attributeName="opacity" values="0.45;0;0.45" dur="3.2s" begin={`${(i % 5) * 0.45}s`} repeatCount="indefinite" />
               </circle>
             )}
-            <circle cx={n.x} cy={n.y} r={n.hub ? 7 : 3.6} fill="#0a0c0a" stroke="#9eff00" strokeWidth={n.hub ? 2.5 : 1.5} />
+            <circle cx={n.x} cy={n.y} r={n.hub ? 7 : 3.6} fill="#18191b" stroke="#9eff00" strokeWidth={n.hub ? 2.5 : 1.5} />
             <circle cx={n.x} cy={n.y} r={n.hub ? 3 : 1.6} fill="#9eff00" />
             {n.nome && (
               <text
@@ -213,10 +213,10 @@ export function Corridor() {
         ))}
 
         {/* Rotulos dos estados */}
-        <text x="120" y="448" className="fill-trajetto font-mono" fontSize="13" fontWeight="700" letterSpacing="2">MS</text>
-        <text x="148" y="448" className="fill-muted-foreground font-mono" fontSize="9.5">· todas as cidades</text>
-        <text x="700" y="448" className="fill-trajetto font-mono" fontSize="13" fontWeight="700" letterSpacing="2">SP</text>
-        <text x="728" y="448" className="fill-muted-foreground font-mono" fontSize="9.5">· todas as cidades</text>
+        <text x="120" y="448" className="fill-trajetto font-mono" fontSize="13" fontWeight="600" letterSpacing="1">MS</text>
+        <text x="148" y="448" className="fill-muted-foreground font-mono" fontSize="10.5">todas as cidades</text>
+        <text x="700" y="448" className="fill-trajetto font-mono" fontSize="13" fontWeight="600" letterSpacing="1">SP</text>
+        <text x="728" y="448" className="fill-muted-foreground font-mono" fontSize="10.5">todas as cidades</text>
       </svg>
     </div>
   );

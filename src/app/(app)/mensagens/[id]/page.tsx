@@ -180,12 +180,12 @@ export default function ConversaPage() {
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-sm font-medium">
                     <span className="truncate">{frete.cidadeOrigem}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">
                       {frete.estadoOrigem}
                     </span>
                     <ArrowRight className="size-3.5 shrink-0 text-trajetto" />
                     <span className="truncate">{frete.cidadeDestino}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">
                       {frete.estadoDestino}
                     </span>
                   </span>
@@ -196,7 +196,7 @@ export default function ConversaPage() {
               </span>
               <span className="flex shrink-0 items-center gap-2 text-right">
                 <span>
-                  <span className="block font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <span className="block font-mono text-xs text-muted-foreground">
                     Frete
                   </span>
                   <span className="block text-sm font-semibold text-trajetto">
@@ -273,7 +273,7 @@ export default function ConversaPage() {
               <span>
                 <span className="block text-sm font-medium">Avaliar este cliente</span>
                 <span className="block text-xs text-muted-foreground">
-                  Frete concluído — conte como foi atender {nomeOutro}.
+                  Frete concluído. Conte como foi atender {nomeOutro}.
                 </span>
               </span>
             </span>

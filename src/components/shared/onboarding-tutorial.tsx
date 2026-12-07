@@ -22,7 +22,7 @@ const CLIENTE: Passo[] = [
   { icone: PlusCircle, titulo: "Publique sua carga", texto: "Descreva o que precisa transportar, a rota (origem e destino) e o valor. Leva menos de um minuto." },
   { icone: MessageSquare, titulo: "Receba motoristas", texto: "Eles entram em contato pelo chat. Veja a reputação de cada um antes de fechar negócio." },
   { icone: ShieldCheck, titulo: "Combine com segurança", texto: "Negocie tudo pelo chat. Por segurança, telefone e WhatsApp ficam bloqueados nas mensagens." },
-  { icone: CheckCircle2, titulo: "Conclua só na entrega", texto: "Finalize e avalie o motorista apenas quando a carga chegar ao destino em segurança — aí o contato é encerrado." },
+  { icone: CheckCircle2, titulo: "Conclua só na entrega", texto: "Finalize e avalie o motorista apenas quando a carga chegar ao destino em segurança. Aí o contato é encerrado." },
 ];
 
 const CARRETEIRO: Passo[] = [
@@ -57,7 +57,7 @@ export function OnboardingTutorial({
             <div className="flex justify-center">
               <Logo size="md" />
             </div>
-            <h2 className="mt-6 font-display text-2xl font-bold tracking-tight">
+            <h2 className="mt-6 font-display text-2xl font-medium tracking-tight">
               {ehCarreteiro ? "Bem-vindo, motorista!" : "Bem-vindo!"}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ export function OnboardingTutorial({
                 {passo && <passo.icone className="size-7" />}
               </span>
             </div>
-            <h2 className="mt-5 text-center font-display text-xl font-bold tracking-tight">
+            <h2 className="mt-5 text-center font-display text-xl font-semibold tracking-tight">
               {passo?.titulo}
             </h2>
             <p className="mx-auto mt-2 max-w-xs text-center text-sm text-muted-foreground">
@@ -94,8 +94,8 @@ export function OnboardingTutorial({
                   key={i}
                   className={
                     i === tela
-                      ? "h-1.5 w-5 rounded-full bg-trajetto transition-all"
-                      : "size-1.5 rounded-full bg-border transition-all"
+                      ? "h-1.5 w-5 rounded-full bg-trajetto transition-colors"
+                      : "size-1.5 rounded-full bg-border transition-colors"
                   }
                 />
               ))}

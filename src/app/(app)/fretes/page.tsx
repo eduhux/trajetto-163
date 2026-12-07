@@ -121,7 +121,7 @@ export default function FretesPage() {
         <EstadoVazio
           icone={PackageSearch}
           titulo="Ainda não há fretes publicados"
-          descricao="Volte em breve — novas cargas aparecem por aqui o tempo todo."
+          descricao="Novas cargas aparecem aqui assim que forem publicadas."
         />
       ) : (
         <>
@@ -139,7 +139,7 @@ export default function FretesPage() {
             <EstadoVazio
               icone={SearchX}
               titulo="Nenhum frete com esses filtros"
-              descricao="Tente afrouxar os filtros — mudar o valor, a urgência ou a rota."
+              descricao="Tente mudar o valor, a urgência ou a rota."
             />
           ) : (
             <>

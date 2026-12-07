@@ -106,7 +106,7 @@ export function CadastroMotoristaForm() {
       </div>
 
       <div className="rounded-xl border border-border bg-carbon-900/40 p-4">
-        <p className="mb-3 font-mono text-xs uppercase tracking-wider text-trajetto">
+        <p className="mb-3 font-mono text-xs text-trajetto">
           Dados profissionais
         </p>
         <div className="space-y-4">

@@ -2,40 +2,18 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  MessageSquareText,
-  Star,
-  Weight,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
 
-const URGENCIA: Record<Urgencia, { label: string; cls: string }> = {
-  normal: {
-    label: "Normal",
-    cls: "border-border bg-secondary/60 text-muted-foreground",
-  },
-  urgente: {
-    label: "Urgente",
-    cls: "border-rodovia-400/25 bg-rodovia-400/10 text-rodovia-400",
-  },
-  imediato: {
-    label: "Imediato",
-    cls: "border-destructive/25 bg-destructive/10 text-destructive",
-  },
+const URGENCIA: Record<Urgencia, { label: string; ponto: string | null }> = {
+  normal: { label: "Coleta normal", ponto: null },
+  urgente: { label: "Urgente", ponto: "bg-rodovia-400" },
+  imediato: { label: "Imediato", ponto: "bg-destructive" },
 };
-
-const chipCls =
-  "inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-xs text-muted-foreground";
-const ufCls =
-  "rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground";
 
 function dataColetaTexto(v: FreteDoc["dataColeta"]): string {
   if (v instanceof Timestamp) return formatDateBR(v.toMillis());
@@ -43,6 +21,16 @@ function dataColetaTexto(v: FreteDoc["dataColeta"]): string {
   return "—";
 }
 
+/** Numero curto da ordem, derivado do id do documento */
+function numeroOrdem(id: string): string {
+  return id.slice(0, 6).toUpperCase();
+}
+
+/**
+ * Card de frete no formato de uma ordem de carga:
+ * cabecalho com o numero, a rota como um trecho de estrada,
+ * picote e o canhoto com o valor.
+ */
 export function FreteCard({
   frete,
   acao,
@@ -60,29 +48,16 @@ export function FreteCard({
   return (
     <article
       className={cn(
-        "surface relative overflow-hidden rounded-2xl p-5 transition-all",
-        ativo ? "surface-hover" : "opacity-70 hover:opacity-100",
+        "surface relative rounded-2xl",
+        ativo ? "surface-hover" : "opacity-75 transition-opacity hover:opacity-100",
       )}
     >
-      {/* Filete lime no topo dos fretes ativos */}
-      {ativo && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-trajetto to-transparent"
-        />
-      )}
-
-      {/* Cabeçalho: rota + status */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-base font-semibold">
-          <span className="truncate">{frete.cidadeOrigem}</span>
-          <span className={ufCls}>{frete.estadoOrigem}</span>
-          <ArrowRight className="size-4 shrink-0 text-trajetto" />
-          <span className="truncate">{frete.cidadeDestino}</span>
-          <span className={ufCls}>{frete.estadoDestino}</span>
-        </div>
-
-        <div className="shrink-0">
+      <div className="p-5">
+        {/* Cabecalho da ordem */}
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-xs text-muted-foreground">
+            Ordem <span className="tabular text-foreground/80">{numeroOrdem(frete.id)}</span>
+          </span>
           {finalizado ? (
             <Badge variant="success">
               <CheckCircle2 className="size-3" /> Finalizado
@@ -92,58 +67,80 @@ export function FreteCard({
               <XCircle className="size-3" /> Cancelado
             </Badge>
           ) : frete.destaque ? (
-            <Badge variant="lime">
-              <Star className="size-3" /> Destaque
-            </Badge>
+            <Badge variant="lime">Destaque</Badge>
           ) : null}
         </div>
-      </div>
 
-      <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">
-        {frete.descricaoCarga}
-      </p>
-
-      {/* Chips de dados */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className={chipCls}>
-          <Weight className="size-3.5" /> {frete.pesoKg.toLocaleString("pt-BR")} kg
-        </span>
-        <span className={chipCls}>
-          <Calendar className="size-3.5" /> {dataColetaTexto(frete.dataColeta)}
-        </span>
-        <span className={cn(chipCls, urg.cls)}>
-          <span className="size-1.5 rounded-full bg-current" /> {urg.label}
-        </span>
-      </div>
-
-      {frete.observacoes && (
-        <div className="mt-3">
-          <button
-            type="button"
-            onClick={() => setVerObs((v) => !v)}
-            className="flex items-center gap-1.5 text-xs font-medium text-trajetto hover:underline"
-          >
-            <MessageSquareText className="size-3.5" />
-            {verObs ? "Ocultar observações" : "Ver observações"}
-          </button>
-          {verObs && (
-            <p className="mt-2 whitespace-pre-line rounded-lg border border-border/60 bg-background/30 p-3 text-sm text-muted-foreground">
-              {frete.observacoes}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Rodapé: valor + ação */}
-      <div className="mt-4 flex items-end justify-between gap-3 border-t border-border/60 pt-4">
-        <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            Valor do frete
+        {/* Rota: um trecho de estrada entre origem e destino */}
+        <div className="mt-4 grid grid-cols-[12px_1fr] gap-x-3">
+          <span className="mt-[7px] size-2.5 rounded-full border-2 border-muted-foreground" />
+          <p className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-lg font-medium leading-tight">{frete.cidadeOrigem}</span>
+            <span className="font-mono text-xs text-muted-foreground">{frete.estadoOrigem}</span>
           </p>
+          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-white/25" />
+          <span />
+          <span className={cn("mt-[7px] size-2.5 rounded-full", ativo ? "bg-trajetto" : "bg-muted-foreground")} />
+          <p className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-lg font-medium leading-tight">{frete.cidadeDestino}</span>
+            <span className="font-mono text-xs text-muted-foreground">{frete.estadoDestino}</span>
+          </p>
+        </div>
+
+        <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">{frete.descricaoCarga}</p>
+
+        {/* Dados da carga */}
+        <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+          <div>
+            <dt className="text-xs text-muted-foreground">Peso</dt>
+            <dd className="tabular mt-0.5 font-mono">{frete.pesoKg.toLocaleString("pt-BR")} kg</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Coleta</dt>
+            <dd className="tabular mt-0.5 font-mono">{dataColetaTexto(frete.dataColeta)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Prazo</dt>
+            <dd className="mt-0.5 flex items-center gap-1.5">
+              {urg.ponto && <span className={cn("size-1.5 rounded-full", urg.ponto)} />}
+              {urg.label}
+            </dd>
+          </div>
+        </dl>
+
+        {frete.observacoes && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => setVerObs((v) => !v)}
+              aria-expanded={verObs}
+              className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {verObs ? "Ocultar observações" : "Ver observações"}
+              <ChevronDown
+                className={cn("size-3.5 transition-transform duration-200", verObs && "rotate-180")}
+              />
+            </button>
+            {verObs && (
+              <p className="mt-2 whitespace-pre-line rounded-lg bg-secondary p-3 text-sm text-muted-foreground">
+                {frete.observacoes}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Picote da ordem de carga */}
+      <div className="picote mx-5" aria-hidden />
+
+      {/* Canhoto: valor + acao */}
+      <div className="flex flex-wrap items-end justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">Valor do frete</p>
           <p
             className={cn(
-              "font-display text-xl font-bold",
-              frete.valorACombinar ? "text-trajetto" : "text-foreground",
+              "tabular font-display text-2xl font-medium tracking-tight",
+              frete.valorACombinar ? "text-muted-foreground" : "text-foreground",
             )}
           >
             {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}

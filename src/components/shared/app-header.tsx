@@ -57,7 +57,7 @@ export function AppHeader() {
   function Badge() {
     if (naoLidas <= 0) return null;
     return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-trajetto text-[10px] font-semibold text-carbon-950">
+      <span className="flex size-4 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-carbon-950">
         {naoLidas > 9 ? "9+" : naoLidas}
       </span>
     );
@@ -78,7 +78,7 @@ export function AppHeader() {
                   className={cn(
                     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                     ativo
-                      ? "bg-trajetto/10 text-trajetto ring-1 ring-inset ring-trajetto/20"
+                      ? "bg-secondary text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -97,14 +97,14 @@ export function AppHeader() {
               "flex size-9 items-center justify-center overflow-hidden rounded-full ring-1 transition-colors",
               pathname.startsWith("/perfil")
                 ? "ring-trajetto"
-                : "ring-border hover:ring-trajetto/50",
+                : "ring-border hover:ring-white/30",
             )}
           >
             {perfil?.fotoPerfilUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={perfil.fotoPerfilUrl} alt="Meu perfil" className="size-full object-cover" />
             ) : (
-              <span className="flex size-full items-center justify-center bg-trajetto/10 text-sm font-semibold text-trajetto">
+              <span className="flex size-full items-center justify-center bg-secondary text-sm font-medium text-foreground">
                 {perfil?.nomeCompleto?.charAt(0).toUpperCase() ?? "?"}
               </span>
             )}
@@ -125,7 +125,7 @@ export function AppHeader() {
               href={n.href}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors",
-                ativo ? "bg-trajetto/10 text-trajetto" : "text-muted-foreground",
+                ativo ? "bg-secondary text-foreground" : "text-muted-foreground",
               )}
             >
               <n.icon className="size-3.5" /> {n.label}

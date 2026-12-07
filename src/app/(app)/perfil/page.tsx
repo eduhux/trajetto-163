@@ -57,7 +57,7 @@ export default function PerfilPage() {
 
   return (
     <main className="container max-w-2xl py-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Meu perfil</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">Meu perfil</h1>
       <p className="mt-1 text-muted-foreground">
         Sua foto aparece para quem negocia um frete com você.
       </p>
@@ -74,7 +74,7 @@ export default function PerfilPage() {
                 className="size-28 rounded-3xl object-cover ring-1 ring-border"
               />
             ) : (
-              <span className="flex size-28 items-center justify-center rounded-3xl bg-trajetto/10 font-display text-4xl font-bold text-trajetto">
+              <span className="flex size-28 items-center justify-center rounded-3xl bg-trajetto/10 font-display text-4xl font-medium text-trajetto">
                 {inicial}
               </span>
             )}
@@ -88,7 +88,7 @@ export default function PerfilPage() {
           {/* Dados + acoes */}
           <div className="min-w-0 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <h2 className="font-display text-xl font-bold">{perfil.nomeCompleto}</h2>
+              <h2 className="font-display text-xl font-semibold">{perfil.nomeCompleto}</h2>
               {ehCarreteiro ? (
                 <Badge variant="lime"><Truck className="size-3" /> Motorista</Badge>
               ) : (

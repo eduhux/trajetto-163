@@ -84,7 +84,7 @@ export function PlanosCheckout() {
             className={cn(
               "relative flex flex-col rounded-2xl border bg-card p-7",
               c.destaque
-                ? "border-trajetto/50 shadow-[0_0_0_1px_rgba(158,255,0,0.15)]"
+                ? "border-trajetto/40"
                 : "border-border",
             )}
           >
