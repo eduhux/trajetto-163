@@ -36,7 +36,7 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 hidden md:block">
         <Image
           src="/estrada-ms.webp"
-          alt="Carreta graneleira numa rodovia de Mato Grosso do Sul no fim da tarde"
+          alt="Carreta baú numa rodovia de Mato Grosso do Sul no fim da tarde"
           fill
           priority
           quality={90}
@@ -111,7 +111,7 @@ export function Hero() {
           <motion.div variants={subir} custom={5} className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl md:hidden">
             <Image
               src="/estrada-ms.webp"
-              alt="Carreta graneleira numa rodovia de Mato Grosso do Sul no fim da tarde"
+              alt="Carreta baú numa rodovia de Mato Grosso do Sul no fim da tarde"
               fill
               quality={90}
               sizes="100vw"
