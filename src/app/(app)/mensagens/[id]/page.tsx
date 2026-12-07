@@ -308,7 +308,7 @@ export default function ConversaPage() {
         </div>
       </div>
 
-      <div className="border-t border-border bg-carbon-950">
+      <div className="border-t border-border bg-card">
         <div className="container max-w-2xl py-3">
           {aviso && (
             <p className="mb-2 rounded-lg border border-trajetto/30 bg-trajetto/10 px-3 py-2 text-xs text-trajetto">

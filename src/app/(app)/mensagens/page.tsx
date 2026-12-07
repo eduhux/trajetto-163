@@ -74,7 +74,7 @@ export default function MensagensPage() {
                   </p>
                 </div>
                 {naoLidas > 0 && (
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-carbon-950">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-white">
                     {naoLidas}
                   </span>
                 )}

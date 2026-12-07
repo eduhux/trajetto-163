@@ -186,7 +186,7 @@ export default function PainelPage() {
       {!isPremium(perfil.plano) && (
         <div className="surface relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground">
               <Sparkles className="size-5" />
             </span>
             <div>
@@ -222,7 +222,7 @@ function StatCard({
 }) {
   return (
     <div className="surface rounded-2xl p-5">
-      <span className="inline-flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
+      <span className="inline-flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground">
         <Icone className="size-[18px]" strokeWidth={1.5} />
       </span>
       <p className="tabular mt-4 font-display text-3xl font-medium tracking-tight">{valor}</p>
@@ -245,7 +245,7 @@ function AcaoCard({
 }) {
   return (
     <Link href={href} className="surface surface-hover group flex items-center gap-4 rounded-2xl p-5">
-      <span className="flex size-10 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground transition-colors group-hover:text-foreground">
+      <span className="flex size-10 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground transition-colors group-hover:text-foreground">
         <Icone className="size-5" />
       </span>
       <div>

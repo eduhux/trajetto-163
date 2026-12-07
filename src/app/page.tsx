@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/landing/site-header";
 import { Hero } from "@/components/landing/hero";
+import { CartaCorredor } from "@/components/landing/carta-corredor";
 import { ComoFunciona } from "@/components/landing/como-funciona";
 import { Recursos } from "@/components/landing/recursos";
 import { Planos } from "@/components/landing/planos";
@@ -13,6 +14,7 @@ export default function HomePage() {
         <SiteHeader />
         <main>
           <Hero />
+          <CartaCorredor />
           <ComoFunciona />
           <Recursos />
           <Planos />

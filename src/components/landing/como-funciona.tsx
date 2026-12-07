@@ -35,7 +35,7 @@ function Trilha({
   return (
     <div className="surface h-full rounded-2xl p-6">
       <div className="flex items-center gap-3">
-        <span className="inline-flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground">
+        <span className="inline-flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground">
           {icone}
         </span>
         <h3 className="text-base font-medium">{titulo}</h3>
@@ -60,7 +60,7 @@ export function ComoFunciona() {
     <section id="como-funciona" className="py-20 md:py-28">
       <div className="container">
         <Reveal className="max-w-2xl">
-          <MarcoKm km={0} rotulo="Como funciona" />
+          <MarcoKm km={12} rotulo="Como funciona" />
           <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
             Quem tem carga e quem tem carreta, no mesmo lugar
           </h2>

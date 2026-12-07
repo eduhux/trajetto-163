@@ -105,7 +105,7 @@ export function CadastroMotoristaForm() {
         </Field>
       </div>
 
-      <div className="rounded-xl border border-border bg-carbon-900/40 p-4">
+      <div className="rounded-xl border border-border bg-secondary p-4">
         <p className="mb-3 font-mono text-xs text-trajetto">
           Dados profissionais
         </p>

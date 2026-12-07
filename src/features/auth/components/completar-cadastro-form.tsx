@@ -99,7 +99,7 @@ export function CompletarCadastroForm() {
             type="button"
             onClick={() => setTipo(t)}
             className={`rounded-md py-2 text-sm font-medium capitalize transition-colors ${
-              tipo === t ? "bg-trajetto text-carbon-950" : "text-muted-foreground hover:text-foreground"
+              tipo === t ? "bg-trajetto text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t === "cliente" ? "Sou cliente" : "Sou motorista"}
@@ -127,7 +127,7 @@ export function CompletarCadastroForm() {
       </div>
 
       {tipo === "motorista" && (
-        <div className="space-y-4 rounded-xl border border-border bg-carbon-900/40 p-4">
+        <div className="space-y-4 rounded-xl border border-border bg-secondary p-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
             <Field label="Número da CNH" htmlFor="cnh" error={errors.cnhNumero?.message}>
               <Input id="cnh" inputMode="numeric" aria-invalid={!!errors.cnhNumero} {...register("cnhNumero")} />

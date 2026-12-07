@@ -15,7 +15,7 @@ export function MarcoKm({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-3", className)}>
-      <span className="inline-flex flex-col items-center rounded-[4px] border border-white/[0.14] bg-secondary px-1.5 pb-0.5 pt-1 font-mono leading-none">
+      <span className="inline-flex flex-col items-center rounded-[4px] border border-foreground/[0.14] bg-secondary px-1.5 pb-0.5 pt-1 font-mono leading-none">
         <span className="text-[10px] text-muted-foreground">km</span>
         <span className="tabular mt-0.5 text-xs font-medium text-foreground">
           {String(km).padStart(3, "0")}

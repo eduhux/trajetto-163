@@ -37,7 +37,7 @@ const RECURSOS = [
 
 export function Recursos() {
   return (
-    <section id="recursos" className="relative border-y border-white/[0.06] bg-[hsl(220_5%_8.5%)] py-20 md:py-28">
+    <section id="recursos" className="relative border-y border-foreground/[0.06] bg-secondary/50 py-20 md:py-28">
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={41} rotulo="Recursos" />
@@ -49,7 +49,7 @@ export function Recursos() {
         <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {RECURSOS.map((r, i) => (
             <Reveal key={r.titulo} delay={(i % 3) * 0.08}>
-              <div className="h-full border-t border-white/[0.08] pt-5">
+              <div className="h-full border-t border-foreground/[0.08] pt-5">
                 <r.icone className="size-[18px] text-muted-foreground" strokeWidth={1.5} />
                 <h3 className="mt-4 text-base font-medium">{r.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

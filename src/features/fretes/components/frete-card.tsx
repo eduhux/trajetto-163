@@ -78,7 +78,7 @@ export function FreteCard({
             <span className="truncate text-lg font-medium leading-tight">{frete.cidadeOrigem}</span>
             <span className="font-mono text-xs text-muted-foreground">{frete.estadoOrigem}</span>
           </p>
-          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-white/25" />
+          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-foreground/25" />
           <span />
           <span className={cn("mt-[7px] size-2.5 rounded-full", ativo ? "bg-trajetto" : "bg-muted-foreground")} />
           <p className="flex min-w-0 items-baseline gap-2">

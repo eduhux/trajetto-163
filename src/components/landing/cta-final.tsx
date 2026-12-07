@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
@@ -7,8 +8,8 @@ export function CtaFinal() {
   return (
     <section className="pb-20 md:pb-28">
       <div className="container">
-        <Reveal className="surface flex flex-col gap-8 rounded-2xl p-8 md:flex-row md:items-end md:justify-between md:p-12">
-          <div className="max-w-xl">
+        <Reveal className="surface grid overflow-hidden rounded-2xl md:grid-cols-2">
+          <div className="flex flex-col justify-center p-8 md:p-12">
             <MarcoKm km={163} rotulo="Chegada" />
             <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
               Seu próximo frete no corredor começa aqui
@@ -16,14 +17,23 @@ export function CtaFinal() {
             <p className="mt-3 text-muted-foreground">
               Conta gratuita. Publique ou encontre uma carga pesada ainda hoje.
             </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="primary" size="lg">
+                <Link href="/cadastro?tipo=cliente">Quero enviar uma carga</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/cadastro?tipo=motorista">Sou motorista</Link>
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
-            <Button asChild variant="primary" size="lg">
-              <Link href="/cadastro?tipo=cliente">Quero enviar uma carga</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/cadastro?tipo=motorista">Sou motorista</Link>
-            </Button>
+          <div className="relative min-h-64 md:min-h-full">
+            <Image
+              src="/estrada-ms-2.webp"
+              alt="Carreta graneleira numa rodovia do Mato Grosso do Sul"
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
           </div>
         </Reveal>
       </div>

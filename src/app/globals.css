@@ -5,35 +5,35 @@
 @layer base {
   /* Tema claro (paginas publicas / formularios) */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 140 10% 8%;
+    --background: 45 23% 94%;
+    --foreground: 140 7% 13%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 140 10% 8%;
+    --card: 45 33% 98%;
+    --card-foreground: 140 7% 13%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 140 10% 8%;
+    --popover: 45 33% 98%;
+    --popover-foreground: 140 7% 13%;
 
-    --primary: 84 100% 50%;
-    --primary-foreground: 140 30% 8%;
+    --primary: 150 81% 23%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 140 5% 96%;
-    --secondary-foreground: 140 10% 12%;
+    --secondary: 44 18% 90%;
+    --secondary-foreground: 140 7% 13%;
 
-    --muted: 140 5% 96%;
-    --muted-foreground: 140 5% 40%;
+    --muted: 44 18% 90%;
+    --muted-foreground: 120 3% 37%;
 
-    --accent: 84 100% 50%;
-    --accent-foreground: 140 30% 8%;
+    --accent: 150 81% 23%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 140 6% 90%;
-    --input: 140 6% 90%;
-    --ring: 84 100% 50%;
+    --border: 43 16% 85%;
+    --input: 43 14% 82%;
+    --ring: 150 81% 23%;
 
-    --radius: 0.85rem;
+    --radius: 0.75rem;
   }
 
   /* Tema escuro (institucional / app): asfalto grafite, neutro */
@@ -74,8 +74,8 @@
   }
   :root {
     /* Tema lime em controles nativos (checkbox, radio, range, date picker) */
-    accent-color: #9eff00;
-    color-scheme: dark;
+    accent-color: #0b6b3a;
+    color-scheme: light;
   }
   html {
     scroll-behavior: smooth;
@@ -92,8 +92,8 @@
 
   /* Seleção de texto na cor da marca */
   ::selection {
-    background: rgba(158, 255, 0, 0.26);
-    color: #eaffcf;
+    background: rgba(11, 107, 58, 0.16);
+    color: #1f2421;
     text-shadow: none;
   }
 
@@ -102,7 +102,7 @@
   select:focus-visible,
   summary:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid rgba(158, 255, 0, 0.75);
+    outline: 2px solid rgba(11, 107, 58, 0.7);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -110,7 +110,7 @@
   /* Scrollbar sob medida (fina, escura, com toque lime no hover) */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: rgba(31, 36, 33, 0.22) transparent;
   }
   ::-webkit-scrollbar {
     width: 10px;
@@ -120,13 +120,13 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(31, 36, 33, 0.2);
     border: 2px solid transparent;
     border-radius: 999px;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(237, 237, 237, 0.28);
+    background: rgba(31, 36, 33, 0.38);
     background-clip: padding-box;
   }
 
@@ -159,30 +159,30 @@
 }
 
 @layer components {
-  /* Superficie elevada: um degrau acima do fundo + linha fina. Sem vidro, sem brilho. */
+  /* Superficie: papel um tom acima do fundo, linha fina e sombra minima */
   .surface {
     position: relative;
     background-color: hsl(var(--card));
-    border: 1px solid rgba(237, 237, 237, 0.08);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(31, 36, 33, 0.1);
+    box-shadow: 0 1px 2px rgba(31, 36, 33, 0.04);
   }
 
   /* Hover: so a linha e o fundo mudam, nada flutua */
   .surface-hover {
     transition:
       border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .surface-hover:hover {
-    border-color: rgba(237, 237, 237, 0.16);
-    background-color: hsl(225 5% 12%);
+    border-color: rgba(31, 36, 33, 0.2);
+    box-shadow: 0 6px 20px -10px rgba(31, 36, 33, 0.18);
   }
 
   /* Ordem de carga: picote entre o corpo e o canhoto do card de frete */
   .picote {
     position: relative;
     height: 1px;
-    background-image: linear-gradient(to right, rgba(237, 237, 237, 0.16) 50%, transparent 0);
+    background-image: linear-gradient(to right, rgba(31, 36, 33, 0.28) 50%, transparent 0);
     background-size: 8px 1px;
   }
   .picote::before,
@@ -194,25 +194,25 @@
     height: 16px;
     border-radius: 999px;
     background: hsl(var(--background));
-    border: 1px solid rgba(237, 237, 237, 0.08);
+    border: 1px solid rgba(31, 36, 33, 0.1);
   }
-  .picote::before { left: -29px; }
-  .picote::after { right: -29px; }
+  .picote::before { left: -29px; clip-path: inset(0 0 0 50%); }
+  .picote::after { right: -29px; clip-path: inset(0 50% 0 0); }
 }
 
 @layer utilities {
   /* Cabecalho fixo: fundo quase solido para leitura ao rolar */
   .glass {
-    background: rgba(18, 19, 20, 0.88);
+    background: rgba(244, 242, 236, 0.9);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+    border-bottom: 1px solid rgba(31, 36, 33, 0.08);
   }
   /* Menus, popovers e dialogos */
   .glass-strong {
-    background: hsl(220 5% 11%);
-    border: 1px solid rgba(237, 237, 237, 0.1);
-    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+    background: hsl(var(--card));
+    border: 1px solid rgba(31, 36, 33, 0.1);
+    box-shadow: 0 16px 40px -12px rgba(31, 36, 33, 0.22);
   }
   .text-balance {
     text-wrap: balance;
@@ -234,9 +234,8 @@
 
   /* Mapa no celular: so os polos ficam com nome, em tamanho legivel */
   @media (max-width: 640px) {
-    .mapa-corredor text.fill-muted-foreground { display: none; }
-    .mapa-corredor text.fill-foreground { font-size: 26px; }
-    .mapa-corredor text.fill-trajetto { font-size: 24px; }
+    .mapa-corredor .rotulo-cidade { display: none; }
+    .mapa-corredor .rotulo-polo { font-size: 30px; }
   }
 }
 

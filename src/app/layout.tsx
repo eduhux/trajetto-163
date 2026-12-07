@@ -37,14 +37,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121314",
+  themeColor: "#f4f2ec",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className="dark" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <body className={`${sans.variable} ${mono.variable} ${display.variable} font-sans`}>
         <AuthProvider>{children}</AuthProvider>
       </body>

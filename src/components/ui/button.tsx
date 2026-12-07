@@ -10,7 +10,7 @@ const buttonVariants = cva(
       variant: {
         // Acao principal: lime da marca sobre carbono
         primary:
-          "bg-trajetto text-carbon-950 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-trajetto-300 active:bg-trajetto-500 active:scale-[0.98]",
+          "bg-trajetto text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-trajetto-300 active:bg-trajetto-500 active:scale-[0.98]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         outline:

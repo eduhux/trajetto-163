@@ -57,7 +57,7 @@ export function AppHeader() {
   function Badge() {
     if (naoLidas <= 0) return null;
     return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-carbon-950">
+      <span className="flex size-4 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-white">
         {naoLidas > 9 ? "9+" : naoLidas}
       </span>
     );
@@ -78,7 +78,7 @@ export function AppHeader() {
                   className={cn(
                     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                     ativo
-                      ? "bg-secondary text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      ? "bg-secondary text-foreground shadow-[inset_0_0_0_1px_rgba(31,36,33,0.08)]"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -97,7 +97,7 @@ export function AppHeader() {
               "flex size-9 items-center justify-center overflow-hidden rounded-full ring-1 transition-colors",
               pathname.startsWith("/perfil")
                 ? "ring-trajetto"
-                : "ring-border hover:ring-white/30",
+                : "ring-border hover:ring-foreground/30",
             )}
           >
             {perfil?.fotoPerfilUrl ? (

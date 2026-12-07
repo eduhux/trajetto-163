@@ -89,7 +89,7 @@ export function Planos() {
                   <div className="relative flex items-center justify-between">
                     <span
                       className={cn(
-                        "inline-flex size-9 items-center justify-center rounded-lg border border-white/[0.08] bg-secondary text-muted-foreground",
+                        "inline-flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground",
                       )}
                     >
                       <Icone className="size-5" />
@@ -124,7 +124,7 @@ export function Planos() {
                     <Link href={`/cadastro?plano=${c.id}`}>{c.cta}</Link>
                   </Button>
 
-                  <div className="my-6 h-px bg-white/[0.08]" />
+                  <div className="my-6 h-px bg-foreground/[0.08]" />
 
                   <ul className="space-y-3">
                     {c.beneficios.map((b) => (
