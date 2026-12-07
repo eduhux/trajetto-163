@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  addDoc,
   collection,
   doc,
   getDoc,
@@ -12,9 +11,8 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase/client";
+import { auth, db } from "@/lib/firebase/client";
 import { COLLECTIONS } from "@/lib/firebase/collections";
-import { regrasDoPlano } from "@/config/planos";
 import type { PublicarFreteInput } from "@/lib/validations";
 import type { FreteDoc, UserDoc } from "@/types";
 
@@ -55,46 +53,27 @@ export type ResultadoPublicacao =
   | { ok: false; motivo: "erro" };
 
 /**
- * Publica um frete, respeitando o limite mensal do plano.
- * Plano gratuito: ate 3/mes. Premium: ilimitado.
+ * Publica um frete pelo servidor (/api/fretes). E la que o limite mensal do
+ * plano, o destaque e a conta suspensa sao conferidos, sem chance de burla.
  */
 export async function publicarFrete(
-  perfil: UserDoc,
+  _perfil: UserDoc,
   input: PublicarFreteInput,
 ): Promise<ResultadoPublicacao> {
-  const regras = regrasDoPlano(perfil.plano);
-
-  if (regras.publicacoesPorMes !== Infinity) {
-    const usados = await contarFretesNoMes(perfil.uid);
-    if (usados >= regras.publicacoesPorMes) return { ok: false, motivo: "limite" };
-  }
+  const user = auth.currentUser;
+  if (!user) return { ok: false, motivo: "erro" };
 
   try {
-    const ref = await addDoc(collection(db, COLLECTIONS.fretes), {
-      clienteUid: perfil.uid,
-      clienteNome: perfil.nomeCompleto,
-      clienteFotoUrl: perfil.fotoPerfilUrl ?? null,
-      estadoOrigem: input.estadoOrigem,
-      estadoDestino: input.estadoDestino,
-      cidadeOrigem: input.cidadeOrigem,
-      cidadeDestino: input.cidadeDestino,
-      descricaoCarga: input.descricaoCarga,
-      pesoKg: input.pesoKg,
-      volumeM3: input.volumeM3 ?? null,
-      valorACombinar: !!input.valorACombinar,
-      valorFrete: input.valorACombinar ? 0 : (input.valorFrete ?? 0),
-      dataColeta: dataColetaTimestamp(input.dataColeta),
-      observacoes: input.observacoes ?? null,
-      urgencia: input.urgencia,
-      status: "ativo",
-      destaque: regras.destaqueAnuncios, // premium ganha destaque
-      visualizacoes: 0,
-      contatosRecebidos: 0,
-      motoristaUid: null,
-      criadoEm: serverTimestamp(),
-      atualizadoEm: serverTimestamp(),
+    const idToken = await user.getIdToken();
+    const res = await fetch("/api/fretes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify(input),
     });
-    return { ok: true, id: ref.id };
+    const data = (await res.json().catch(() => ({}))) as { id?: string; motivo?: string };
+    if (res.ok && data.id) return { ok: true, id: data.id };
+    if (data.motivo === "limite") return { ok: false, motivo: "limite" };
+    return { ok: false, motivo: "erro" };
   } catch {
     return { ok: false, motivo: "erro" };
   }

@@ -90,11 +90,9 @@ service cloud.firestore {
       // Anuncios sao publicos.
       allow read: if true;
 
-      allow create: if naoEstaSuspenso()
-        && request.resource.data.clienteUid == request.auth.uid
-        && request.resource.data.status == 'ativo'
-        && request.resource.data.get('visualizacoes', 0) == 0
-        && request.resource.data.get('contatosRecebidos', 0) == 0;
+      // Publicacao so pelo servidor (/api/fretes), que confere conta suspensa,
+      // limite mensal do plano e destaque. O navegador nao cria fretes direto.
+      allow create: if false;
 
       // Dono edita o proprio frete, mas nao pode forjar destaque (premium/backend),
       // nem metricas.
@@ -109,6 +107,13 @@ service cloud.firestore {
         && resource.data.clienteUid == request.auth.uid;
 
       allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // uso_publicacoes (contador mensal de fretes; somente o servidor)
+    // ---------------------------------------------------------------
+    match /uso_publicacoes/{id} {
+      allow read, write: if false;
     }
 
     // ---------------------------------------------------------------
