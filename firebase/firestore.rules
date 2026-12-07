@@ -138,8 +138,23 @@ service cloud.firestore {
       }
 
       allow read: if ehParticipante() || isAdmin();
-      allow create: if ehParticipanteNova() && naoEstaSuspenso();
-      allow update: if ehParticipante();
+
+      // Conversa sempre entre quem abriu o chat e o DONO do frete, com o ID
+      // no formato freteId_uidA_uidB (o mesmo que o site gera).
+      allow create: if ehParticipanteNova() && naoEstaSuspenso()
+        && request.resource.data.participantes.size() == 2
+        && conversaId == request.resource.data.freteId + '_'
+             + request.resource.data.participantes[0] + '_'
+             + request.resource.data.participantes[1]
+        && get(/databases/$(database)/documents/fretes/$(request.resource.data.freteId))
+             .data.clienteUid in request.resource.data.participantes;
+
+      // Participante so atualiza o resumo (ultima mensagem, nao lidas, nomes).
+      // Nao pode trocar quem participa nem o frete da conversa.
+      allow update: if ehParticipante()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['ultimaMensagem', 'ultimaMensagemEm', 'naoLidas',
+                       'metaParticipantes', 'atualizadoEm']);
       allow delete: if isAdmin();
 
       match /mensagens/{mensagemId} {
@@ -151,7 +166,9 @@ service cloud.firestore {
         allow read: if ehParticipanteConversa() || isAdmin();
         allow create: if ehParticipanteConversa()
           && request.resource.data.autorUid == request.auth.uid;
-        allow update: if ehParticipanteConversa(); // marcar como lida
+        // Mensagem enviada nao muda: ninguem edita o texto de ninguem.
+        // (As nao lidas ficam no contador da conversa.)
+        allow update: if isAdmin();
         allow delete: if isAdmin();
       }
     }
