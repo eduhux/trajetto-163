@@ -14,7 +14,8 @@ interface Candidato {
 }
 
 /**
- * Lista os usuários que conversaram sobre um frete (candidatos a avaliar).
+ * Lista os usuários que conversaram sobre um frete e mandaram pelo menos uma
+ * mensagem (candidatos a avaliar).
  * Só responde ao DONO do frete.
  */
 export async function GET(req: NextRequest) {
@@ -53,6 +54,14 @@ export async function GET(req: NextRequest) {
       const parts: string[] = data.participantes ?? [];
       const outro = parts.find((p) => p !== callerUid);
       if (!outro || vistos.has(outro)) continue;
+
+      // So entra quem respondeu no chat: e a mesma regra usada para avaliar.
+      const respondeu = await c.ref
+        .collection(COLLECTIONS.mensagens)
+        .where("autorUid", "==", outro)
+        .limit(1)
+        .get();
+      if (respondeu.empty) continue;
       vistos.add(outro);
 
       const motoSnap = await db.collection(COLLECTIONS.motoristas).doc(outro).get();

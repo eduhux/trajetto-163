@@ -122,8 +122,8 @@ export function BotaoConcluirFrete({
           ) : pessoas.length === 0 ? (
             <div className="mt-5">
               <p className="text-sm text-muted-foreground">
-                Ninguém conversou sobre este frete ainda. Você pode apenas
-                marcar como concluído.
+                Nenhum motorista respondeu no chat deste frete ainda. Você pode
+                apenas marcar como concluído.
               </p>
               <div className="mt-5 flex justify-end gap-3">
                 <Button variant="ghost" size="md" onClick={() => setAberto(false)} disabled={enviando}>

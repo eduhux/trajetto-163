@@ -31,6 +31,9 @@ export async function POST(req: NextRequest) {
     if (!freteId || !motoristaUid) {
       return NextResponse.json({ erro: "Dados incompletos." }, { status: 400 });
     }
+    if (motoristaUid === clienteUid) {
+      return NextResponse.json({ erro: "Você não pode avaliar a si mesmo." }, { status: 400 });
+    }
     if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
       return NextResponse.json({ erro: "Nota inválida." }, { status: 400 });
     }
@@ -45,17 +48,41 @@ export async function POST(req: NextRequest) {
     const freteRef = db.collection(COLLECTIONS.fretes).doc(freteId);
     const avaliacaoRef = db.collection(COLLECTIONS.avaliacoes).doc(freteId); // 1 por frete
     const motoristaRef = db.collection(COLLECTIONS.motoristas).doc(motoristaUid);
+    // Conversa deste frete entre cliente e motorista (mesmo ID usado pelo chat).
+    const [a, b] = [clienteUid, motoristaUid].sort();
+    const conversaRef = db.collection(COLLECTIONS.conversas).doc(`${freteId}_${a}_${b}`);
+    const mensagemDoMotorista = conversaRef
+      .collection(COLLECTIONS.mensagens)
+      .where("autorUid", "==", motoristaUid)
+      .limit(1);
 
     await db.runTransaction(async (tx) => {
       const freteSnap = await tx.get(freteRef);
       const avaliacaoSnap = await tx.get(avaliacaoRef);
       const motoristaSnap = await tx.get(motoristaRef);
+      const conversaSnap = await tx.get(conversaRef);
+      const mensagemSnap = await tx.get(mensagemDoMotorista);
 
       if (!freteSnap.exists) throw new Error("FRETE_NAO_ENCONTRADO");
       const frete = freteSnap.data()!;
       if (frete.clienteUid !== clienteUid) throw new Error("NAO_E_DONO");
       if (frete.status !== "ativo") throw new Error("FRETE_NAO_ATIVO");
       if (avaliacaoSnap.exists) throw new Error("JA_AVALIADO");
+
+      // So avalia quem de fato negociou este frete: a conversa precisa existir
+      // e o motorista precisa ter mandado pelo menos uma mensagem nela. O
+      // cliente nao consegue forjar mensagem em nome do motorista.
+      const conversa = conversaSnap.exists ? conversaSnap.data()! : null;
+      const participantes: string[] = conversa?.participantes ?? [];
+      if (
+        !conversa ||
+        conversa.freteId !== freteId ||
+        !participantes.includes(clienteUid) ||
+        !participantes.includes(motoristaUid) ||
+        mensagemSnap.empty
+      ) {
+        throw new Error("SEM_NEGOCIACAO");
+      }
 
       tx.update(freteRef, {
         status: "finalizado",
@@ -99,6 +126,10 @@ export async function POST(req: NextRequest) {
       NAO_E_DONO: ["Você não é o dono deste frete.", 403],
       FRETE_NAO_ATIVO: ["Este frete já foi finalizado ou cancelado.", 409],
       JA_AVALIADO: ["Este frete já foi avaliado.", 409],
+      SEM_NEGOCIACAO: [
+        "Só é possível avaliar um motorista que conversou com você sobre este frete.",
+        403,
+      ],
     };
     if (mapa[msg]) {
       return NextResponse.json({ erro: mapa[msg][0] }, { status: mapa[msg][1] });

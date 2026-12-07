@@ -157,7 +157,7 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // avaliacoes (cliente cria; backend recalcula media)
+    // avaliacoes (somente o servidor cria; backend recalcula media)
     // ---------------------------------------------------------------
     match /avaliacoes/{id} {
       // Leitura apenas pelas partes da avaliacao (cliente ou motorista) ou admin.
@@ -166,10 +166,9 @@ service cloud.firestore {
         || (isSignedIn()
             && (resource.data.clienteUid == request.auth.uid
                 || resource.data.motoristaUid == request.auth.uid));
-      allow create: if isSignedIn()
-        && request.resource.data.clienteUid == request.auth.uid
-        && request.resource.data.nota >= 1
-        && request.resource.data.nota <= 5;
+      // Criada somente pelo servidor (/api/avaliacao), que confere se o
+      // motorista realmente negociou o frete. O navegador nao cria direto.
+      allow create: if false;
       allow update, delete: if isAdmin();
     }
 
