@@ -3,6 +3,7 @@
 import { Timestamp } from "firebase/firestore";
 import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 import type { FreteDoc } from "@/types";
+import { SIMBOLO } from "@/components/shared/logo";
 import { AVISO_ESTIMATIVA, NBS_FRETE_RODOVIARIO, REGIMES, type RegimeTributario } from "@/config/tributos";
 import { ANO_INICIO_REFORMA, formatarPercentual, impostoDoFrete } from "@/lib/tributos/calculo";
 
@@ -92,16 +93,16 @@ export function baixarRelatorioRealizados(
       const colTrib = t
         ? f.valorACombinar
           ? `<td class="v">&mdash;</td><td class="v">&mdash;</td><td class="v">&mdash;</td>`
-          : `<td class="v">${moeda(t.liquido)}</td><td class="v">${moeda(t.cbs)}<br><small>${formatarPercentual(t.aliquotaCbs)}</small></td><td class="v">${moeda(t.ibs)}<br><small>${formatarPercentual(t.aliquotaIbs)}</small></td>`
+          : `<td class="v mono">${moeda(t.liquido)}</td><td class="v mono">${moeda(t.cbs)}<small>${formatarPercentual(t.aliquotaCbs)}</small></td><td class="v mono">${moeda(t.ibs)}<small>${formatarPercentual(t.aliquotaIbs)}</small></td>`
         : "";
       return `
       <tr>
-        <td>${i + 1}</td>
-        <td>${dataTexto(f.dataColeta)}</td>
-        <td>${esc(f.cidadeOrigem)}/${esc(f.estadoOrigem)} &rarr; ${esc(f.cidadeDestino)}/${esc(f.estadoDestino)}</td>
+        <td class="n mono">${i + 1}</td>
+        <td class="mono">${dataTexto(f.dataColeta)}</td>
+        <td class="rota">${esc(f.cidadeOrigem.trim())} <span class="uf">${esc(f.estadoOrigem)}</span> &rarr; ${esc(f.cidadeDestino.trim())} <span class="uf">${esc(f.estadoDestino)}</span></td>
         <td>${esc(f.descricaoCarga)}</td>
         ${colContraparte}
-        <td class="v">${f.valorACombinar ? "A combinar" : formatCurrencyBRL(f.valorFrete)}</td>
+        <td class="v mono">${f.valorACombinar ? "A combinar" : formatCurrencyBRL(f.valorFrete)}</td>
         ${colTrib}
       </tr>`;
     })
@@ -122,8 +123,20 @@ export function baixarRelatorioRealizados(
     ? `<th class="v">Base de cálculo</th><th class="v">CBS</th><th class="v">IBS</th>`
     : "";
   const colsTribFoot = somaTrib
-    ? `<td class="v"><strong>${moeda(somaTrib.base)}</strong></td><td class="v"><strong>${moeda(somaTrib.cbs)}</strong></td><td class="v"><strong>${moeda(somaTrib.ibs)}</strong></td>`
+    ? `<td class="v mono">${moeda(somaTrib.base)}</td><td class="v mono">${moeda(somaTrib.cbs)}</td><td class="v mono">${moeda(somaTrib.ibs)}</td>`
     : "";
+
+  const totalImpostos = somaTrib ? somaTrib.cbs + somaTrib.ibs : 0;
+  const resumo = [
+    { rotulo: "Fretes", valor: String(fretes.length) },
+    { rotulo: ehMotorista ? "Total recebido" : "Total pago", valor: formatCurrencyBRL(total) },
+    ...(somaTrib
+      ? [
+          { rotulo: "Base de cálculo", valor: moeda(somaTrib.base) },
+          { rotulo: "CBS + IBS estimados", valor: moeda(totalImpostos), destaque: true },
+        ]
+      : []),
+  ];
 
   const html = `<!doctype html>
 <html lang="pt-BR">
@@ -131,59 +144,98 @@ export function baixarRelatorioRealizados(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${titulo} - Trajjeto 163</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 28px; }
-    .cab { border-bottom: 3px solid #9eff00; padding-bottom: 12px; margin-bottom: 16px; }
-    .marca { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
-    .marca span { color: #4a7c00; }
-    .sub { font-size: 14px; color: #555; margin-top: 2px; }
-    .meta { display: flex; gap: 26px; flex-wrap: wrap; font-size: 12px; margin-bottom: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #dddddd; padding: 7px 9px; text-align: left; vertical-align: top; }
-    th { background: #f3f4f6; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-family: Barlow, Arial, sans-serif; color: #1f2421; margin: 0; padding: 28px; background: #fff; font-size: 12px; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    .topo { background: #1f2421; color: #fff; border-radius: 14px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 10px; color: #4cc488; }
+    .logo svg { height: 30px; width: auto; }
+    .logo b { font-family: Barlow, Arial, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+    .titulo { margin-top: 14px; font-family: "Barlow Semi Condensed", Barlow, sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -0.01em; }
+    .meta { display: flex; gap: 22px; flex-wrap: wrap; font-size: 11px; color: rgba(255,255,255,.6); }
+    .meta div span { display: block; color: #fff; font-size: 12.5px; margin-top: 2px; }
+
+    .resumo { display: grid; grid-template-columns: repeat(${resumo.length}, 1fr); gap: 10px; margin: 14px 0; }
+    .card { border: 1px solid #e3e0d7; border-radius: 12px; padding: 12px 14px; background: #f7f5f0; }
+    .card p { margin: 0; font-size: 11px; color: #5f655f; }
+    .card strong { display: block; margin-top: 4px; font-size: 17px; font-weight: 500; }
+    .card.dest { background: #0b6b3a; border-color: #0b6b3a; color: #fff; }
+    .card.dest p { color: rgba(255,255,255,.75); }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e0d7; border-radius: 12px; overflow: hidden; }
+    th { background: #f4f2ec; color: #5f655f; font-weight: 500; font-size: 11px; text-align: left; padding: 9px 10px; border-bottom: 1px solid #e3e0d7; }
+    td { padding: 9px 10px; border-bottom: 1px solid #eeebe4; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 1px solid #e3e0d7; }
     td.v, th.v { text-align: right; white-space: nowrap; }
-    tfoot td { background: #f9fafb; font-size: 13px; }
-    .rod { margin-top: 20px; font-size: 10px; color: #888; text-align: center; }
-    .trib { margin-top: 14px; padding: 10px 12px; background: #f6f8f4; border: 1px solid #dfe6d8; border-radius: 6px; font-size: 10.5px; color: #444; line-height: 1.5; }
-    small { color: #777; font-size: 10px; }
-    @page { margin: 15mm; ${opcoes.tributos ? "size: A4 landscape;" : ""} }
+    td.n { color: #7d7d76; }
+    .rota { font-weight: 500; }
+    .uf { color: #7d7d76; font-size: 10.5px; }
+    small { display: block; color: #7d7d76; font-size: 9.5px; }
+    tfoot td { background: #f7f5f0; font-weight: 600; border-bottom: 0; }
+    tfoot td.verde { color: #0b6b3a; }
+
+    .trib { margin-top: 14px; padding: 12px 14px; background: #f7f5f0; border: 1px solid #e3e0d7; border-left: 3px solid #e8a317; border-radius: 10px; font-size: 10.5px; color: #474c48; line-height: 1.55; }
+    .rod { margin-top: 18px; display: flex; justify-content: space-between; font-size: 10px; color: #7d7d76; }
+    @page { margin: 12mm; ${opcoes.tributos ? "size: A4 landscape;" : ""} }
     tr { page-break-inside: avoid; }
   </style>
 </head>
 <body>
-  <div class="cab">
-    <div class="marca">TRAJJETO <span>163</span></div>
-    <div class="sub">${titulo}</div>
+  <div class="topo">
+    <div>
+      <div class="logo">
+        <svg viewBox="0 0 25273.94 23754.79" fill="currentColor" fill-rule="evenodd"><path d="${SIMBOLO}"/></svg>
+        <b>TRAJJETO 163</b>
+      </div>
+      <div class="titulo">${titulo}</div>
+    </div>
+    <div class="meta">
+      <div>${pessoaLabel}<span>${esc(nomePessoa)}</span></div>
+      ${periodoTexto ? `<div>Período<span class="mono">${esc(periodoTexto)}</span></div>` : ""}
+      <div>Gerado em<span class="mono">${geradoEm}</span></div>
+    </div>
   </div>
 
-  <div class="meta">
-    <div><strong>${pessoaLabel}:</strong> ${esc(nomePessoa)}</div>
-    <div><strong>Gerado em:</strong> ${geradoEm}</div>
-    ${periodoTexto ? `<div><strong>Período:</strong> ${esc(periodoTexto)}</div>` : ""}
-    <div><strong>Total de fretes:</strong> ${fretes.length}</div>
+  <div class="resumo">
+    ${resumo
+      .map(
+        (r) =>
+          `<div class="card${"destaque" in r && r.destaque ? " dest" : ""}"><p>${r.rotulo}</p><strong class="mono">${r.valor}</strong></div>`,
+      )
+      .join("")}
   </div>
 
   <table>
     <thead>
       <tr>
-        <th>#</th><th>Data coleta</th><th>Rota</th><th>Carga</th>${temContraparte ? `<th>${contraparteHead}</th>` : ""}<th class="v">Valor</th>${colsTribHead}
+        <th>#</th><th>Coleta</th><th>Rota</th><th>Carga</th>${temContraparte ? `<th>${contraparteHead}</th>` : ""}<th class="v">Valor</th>${colsTribHead}
       </tr>
     </thead>
     <tbody>${linhas}</tbody>
     <tfoot>
       <tr>
-        <td colspan="${colspanTotal}" class="v"><strong>${ehMotorista ? "Total recebido" : "Total pago"}</strong></td>
-        <td class="v"><strong>${formatCurrencyBRL(total)}</strong></td>${colsTribFoot}
+        <td colspan="${colspanTotal}" class="v">${ehMotorista ? "Total recebido" : "Total pago"}</td>
+        <td class="v mono verde">${formatCurrencyBRL(total)}</td>${colsTribFoot}
       </tr>
     </tfoot>
   </table>
   ${notaTributos}
 
-  <div class="rod">Trajjeto 163 &middot; Fretes entre SP e MS &middot; Documento gerado automaticamente</div>
+  <div class="rod">
+    <span>Trajjeto 163 · Fretes entre SP e MS</span>
+    <span>Documento gerado automaticamente pela plataforma</span>
+  </div>
 
   <script>
-    window.onload = function () { setTimeout(function () { window.print(); }, 350); };
+    window.onload = function () {
+      var imprimir = function () { setTimeout(function () { window.print(); }, 250); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(imprimir); else imprimir();
+    };
   </script>
 </body>
 </html>`;
