@@ -129,7 +129,7 @@ export default function FretesPage() {
             <FiltrosFretes valor={filtros} onChange={setFiltros} />
           </div>
 
-          <p className="mt-6 text-sm text-muted-foreground">
+          <p className="mt-5 text-sm text-muted-foreground">
             {filtrados.length === 0
               ? "Nenhum frete encontrado com esses filtros."
               : `${filtrados.length} frete${filtrados.length > 1 ? "s" : ""} encontrado${filtrados.length > 1 ? "s" : ""}.`}

@@ -2,21 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  PlusCircle,
-  Search,
-  Package,
-  Truck,
-  Sparkles,
-  CheckCircle2,
-  MessageSquare,
-  Star,
-  PackageCheck,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Calculator, PlusCircle, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FreteCard } from "@/features/fretes/components/frete-card";
-import { StatCard, AcaoCard } from "@/features/painel/components/cartoes-painel";
+import {
+  LinhaDado,
+  PainelDeBordo,
+  type Indicador,
+} from "@/features/painel/components/cartoes-painel";
 import { OnboardingTutorial } from "@/components/shared/onboarding-tutorial";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useUIStore } from "@/stores";
@@ -70,78 +63,118 @@ export default function PainelPage() {
 
   const recentes = (
     ehMotorista ? (fretes ?? []) : (fretes ?? []).filter((f) => f.status === "ativo")
-  ).slice(0, 4);
+  ).slice(0, 3);
 
-  const stats = ehMotorista
+  const indicadores: Indicador[] = ehMotorista
     ? [
-        { icone: PackageCheck, valor: n(realizados), rotulo: "Fretes realizados" },
         {
-          icone: Star,
-          valor: media,
+          rotulo: "Fretes realizados",
+          valor: n(realizados),
+          href: "/realizados",
+          acao: "Ver histórico",
+        },
+        {
           rotulo: "Avaliação média",
+          valor: media,
           sub: `${motorista?.totalAvaliacoes ?? 0} avaliações`,
         },
-        { icone: MessageSquare, valor: String(naoLidas), rotulo: "Mensagens não lidas" },
+        {
+          rotulo: "Mensagens novas",
+          valor: String(naoLidas),
+          aoVivo: naoLidas > 0,
+          href: "/mensagens",
+          acao: "Abrir conversas",
+        },
       ]
     : [
-        { icone: Package, valor: n(ativos), rotulo: "Fretes ativos" },
-        { icone: CheckCircle2, valor: n(finalizados), rotulo: "Finalizados" },
-        { icone: MessageSquare, valor: String(naoLidas), rotulo: "Mensagens não lidas" },
+        {
+          rotulo: "Fretes ativos",
+          valor: n(ativos),
+          aoVivo: ativos > 0,
+          href: "/meus-fretes",
+          acao: "Ver meus fretes",
+        },
+        {
+          rotulo: "Finalizados",
+          valor: n(finalizados),
+          href: "/meus-fretes",
+          acao: "Baixar relatório",
+        },
+        {
+          rotulo: "Mensagens novas",
+          valor: String(naoLidas),
+          aoVivo: naoLidas > 0,
+          href: "/mensagens",
+          acao: "Abrir conversas",
+        },
       ];
+
+  const premium = isPremium(perfil.plano);
 
   return (
     <main className="container py-10">
-      {/* Identidade: tipo + plano */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">
-          {ehMotorista ? <Truck className="size-3" /> : <Package className="size-3" />}
-          {ehMotorista ? "Motorista" : "Cliente"}
-        </Badge>
-        <Badge variant="outline">
-          Plano {PLANOS[perfil.plano].rotulo}
-        </Badge>
-        <Link
-          href="/assinatura"
-          className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          Gerenciar assinatura
-        </Link>
+      {/* Cabeçalho: quem é e o que fazer agora */}
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span>{ehMotorista ? "Motorista" : "Cliente"}</span>
+            <span aria-hidden className="text-foreground/25">/</span>
+            {premium ? (
+              <span className="selo-premium rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
+                {PLANOS[perfil.plano].rotulo}
+              </span>
+            ) : (
+              <span>Plano {PLANOS[perfil.plano].rotulo}</span>
+            )}
+            <span aria-hidden className="text-foreground/25">/</span>
+            <Link href="/assinatura" className="underline-offset-4 hover:text-foreground hover:underline">
+              Gerenciar assinatura
+            </Link>
+          </p>
+          <h1 className="mt-2 truncate font-display text-3xl font-medium tracking-tight sm:text-4xl">
+            {perfil.nomeCompleto}
+          </h1>
+          <p className="mt-1 text-muted-foreground">
+            {ehMotorista
+              ? "Cargas pesadas esperando carreta nas cidades que você roda."
+              : "Publique uma carga ou acompanhe seus anúncios no corredor."}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {ehMotorista ? (
+            <>
+              <Button asChild variant="outline" size="md">
+                <Link href="/frete-liquido">
+                  <Calculator /> Frete líquido
+                </Link>
+              </Button>
+              <Button asChild variant="primary" size="md">
+                <Link href="/fretes">
+                  <Search /> Buscar fretes
+                </Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="outline" size="md">
+                <Link href="/fretes">
+                  <Search /> Buscar fretes
+                </Link>
+              </Button>
+              <Button asChild variant="primary" size="md">
+                <Link href="/publicar">
+                  <PlusCircle /> Publicar frete
+                </Link>
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
-      <h1 className="mt-4 font-display text-3xl font-medium tracking-tight">
-        {perfil.nomeCompleto}
-      </h1>
-      <p className="mt-1 text-muted-foreground">
-        {ehMotorista
-          ? "Cargas pesadas esperando carreta nas cidades que você roda."
-          : "Publique uma carga ou acompanhe seus anúncios no corredor."}
-      </p>
-
-      {/* Números úteis */}
-      <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
-        {stats.map((s, i) => (
-          <StatCard key={s.rotulo} {...s} destaque={i === 0} />
-        ))}
-      </div>
-
-      {/* Ações rápidas */}
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {!ehMotorista && (
-          <AcaoCard
-            href="/publicar"
-            icone={PlusCircle}
-            titulo="Publicar um frete"
-            descricao="Anuncie uma carga em menos de 1 minuto."
-            principal
-          />
-        )}
-        <AcaoCard
-          href="/fretes"
-          icone={Search}
-          titulo="Buscar fretes"
-          descricao="Veja as cargas disponíveis no corredor SP ⇄ MS."
-          principal={ehMotorista}
-        />
+      {/* Painel de bordo */}
+      <div className="mt-8">
+        <PainelDeBordo indicadores={indicadores} />
       </div>
 
       {/* Fretes ativos / atividade recente */}
@@ -158,7 +191,7 @@ export default function PainelPage() {
               Ver todos
             </Link>
           </div>
-          <div className="grade-fretes grid gap-4 md:grid-cols-2">
+          <div className="grade-fretes grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {recentes.map((f) => (
               <FreteCard
                 key={f.id}
@@ -176,17 +209,28 @@ export default function PainelPage() {
         </section>
       )}
 
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
       {/* Dados da conta */}
-      <div className="mt-4 grid max-w-lg gap-3 rounded-2xl surface p-6 text-sm">
-        <Linha rotulo="Nome" valor={perfil.nomeCompleto} />
-        <Linha rotulo="E-mail" valor={perfil.email} />
-        <Linha rotulo="Cidade / UF" valor={`${perfil.cidade} · ${perfil.estado}`} />
-        <Linha rotulo="Telefone" valor={perfil.telefone} />
-      </div>
+      <section>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold">Seus dados</h2>
+          <Link
+            href="/perfil"
+            className="text-sm text-trajetto underline-offset-4 hover:underline"
+          >
+            Editar
+          </Link>
+        </div>
+        <div className="divide-y divide-border/70 border-y border-border/70">
+          <LinhaDado rotulo="E-mail" valor={perfil.email} />
+          <LinhaDado rotulo="Cidade" valor={`${perfil.cidade} · ${perfil.estado}`} />
+          <LinhaDado rotulo="Telefone" valor={perfil.telefone} />
+        </div>
+      </section>
 
       {/* Upgrade Premium */}
-      {!isPremium(perfil.plano) && (
-        <div className="surface premium-borda premium-brilho relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+      {!premium && (
+        <div className="surface premium-borda premium-brilho relative flex flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-rodovia/15 text-rodovia-500">
               <Sparkles className="size-5" />
@@ -203,19 +247,11 @@ export default function PainelPage() {
           </Button>
         </div>
       )}
+      </div>
 
       {mostrarTutorial && (
         <OnboardingTutorial tipoConta={perfil.tipoConta} onClose={fecharTutorial} />
       )}
     </main>
-  );
-}
-
-function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-border/60 pb-2 last:border-0 last:pb-0">
-      <span className="text-muted-foreground">{rotulo}</span>
-      <span className="font-medium text-foreground">{valor}</span>
-    </div>
   );
 }

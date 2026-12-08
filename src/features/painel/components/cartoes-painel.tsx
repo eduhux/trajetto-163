@@ -1,93 +1,71 @@
 import Link from "next/link";
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-/** Cartao de numero do painel. O primeiro vem em grafite para puxar o olho. */
-export function StatCard({
-  icone: Icone,
-  valor,
-  rotulo,
-  sub,
-  destaque,
-}: {
-  icone: LucideIcon;
-  valor: string;
+export interface Indicador {
   rotulo: string;
+  valor: string;
+  /** Linha pequena embaixo do número (ex.: "12 avaliações"). */
   sub?: string;
-  destaque?: boolean;
-}) {
+  /** Atalho do indicador (ex.: ver os fretes ativos). */
+  href?: string;
+  acao?: string;
+  /** Ponto verde pulsando: algo acontecendo agora. */
+  aoVivo?: boolean;
+}
+
+/**
+ * Painel de bordo: os números da conta numa faixa só, como o painel de
+ * instrumentos de um caminhão. Um bloco escuro, divisórias finas e nada de
+ * ícone decorativo.
+ */
+export function PainelDeBordo({ indicadores }: { indicadores: Indicador[] }) {
   return (
-    <div
-      className={
-        destaque
-          ? "flex flex-col rounded-2xl bg-carbon-900 p-3.5 text-white shadow-[0_18px_40px_-18px_rgba(22,26,23,0.6)] sm:p-5"
-          : "surface flex flex-col rounded-2xl p-3.5 sm:p-5"
-      }
+    <section
+      aria-label="Resumo da conta"
+      className="faixa-grafite overflow-hidden rounded-2xl bg-carbon-900 text-white shadow-[0_24px_48px_-28px_rgba(22,26,23,0.7)]"
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className={destaque ? "text-xs leading-snug text-white/75 sm:text-sm" : "text-xs leading-snug text-muted-foreground sm:text-sm"}>{rotulo}</p>
-        <Icone
-          className={destaque ? "hidden size-[18px] shrink-0 text-[#4cc488] sm:block" : "hidden size-[18px] shrink-0 text-trajetto sm:block"}
-          strokeWidth={1.75}
-        />
+      <div
+        className="grid divide-x divide-white/10"
+        style={{ gridTemplateColumns: `repeat(${indicadores.length}, minmax(0, 1fr))` }}
+      >
+        {indicadores.map((i) => (
+          <div key={i.rotulo} className="flex min-w-0 flex-col px-3.5 py-4 sm:px-6 sm:py-5">
+            <p className="flex items-center gap-1.5 text-[11px] leading-snug text-white/55 sm:text-xs">
+              {i.aoVivo && (
+                <span className="relative flex size-1.5 shrink-0">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#4cc488] opacity-60 motion-reduce:hidden" />
+                  <span className="relative size-1.5 rounded-full bg-[#4cc488]" />
+                </span>
+              )}
+              {i.rotulo}
+            </p>
+            <p className="tabular mt-auto pt-3 font-mono text-3xl font-medium leading-none tracking-tight sm:pt-4 sm:text-[2.6rem]">
+              {i.valor}
+            </p>
+            {i.sub && <p className="mt-2 text-[11px] text-white/45 sm:text-xs">{i.sub}</p>}
+            {i.href && i.acao && (
+              <Link
+                href={i.href}
+                className="group mt-3 hidden items-center gap-1 self-start text-xs text-[#4cc488] transition-colors hover:text-white sm:inline-flex"
+              >
+                {i.acao}
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            )}
+          </div>
+        ))}
       </div>
-      <p className="tabular mt-auto pt-4 font-display text-4xl font-medium leading-none tracking-[-0.03em] sm:pt-6 sm:text-5xl">
-        {valor}
-      </p>
-      {sub && (
-        <p className={destaque ? "mt-2 text-xs text-white/55" : "mt-2 text-xs text-muted-foreground"}>
-          {sub}
-        </p>
-      )}
+    </section>
+  );
+}
+
+/** Linha de dado da conta: rótulo à esquerda, valor à direita. */
+export function LinhaDado({ rotulo, valor, className }: { rotulo: string; valor: string; className?: string }) {
+  return (
+    <div className={cn("flex items-baseline justify-between gap-4 py-2.5", className)}>
+      <span className="text-sm text-muted-foreground">{rotulo}</span>
+      <span className="truncate text-sm font-medium text-foreground">{valor}</span>
     </div>
   );
 }
-
-/** Atalho do painel. O principal vem em verde cheio. */
-export function AcaoCard({
-  href,
-  icone: Icone,
-  titulo,
-  descricao,
-  principal,
-}: {
-  href: string;
-  icone: LucideIcon;
-  titulo: string;
-  descricao: string;
-  principal?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={
-        principal
-          ? "group flex items-center gap-4 rounded-2xl bg-trajetto p-5 text-white shadow-[0_14px_30px_-16px_rgba(11,107,58,0.7)] transition-colors hover:bg-trajetto-500"
-          : "surface surface-hover group flex items-center gap-4 rounded-2xl p-5"
-      }
-    >
-      <span
-        className={
-          principal
-            ? "flex size-10 items-center justify-center rounded-lg bg-white/15 text-white"
-            : "flex size-10 items-center justify-center rounded-lg bg-trajetto/10 text-trajetto"
-        }
-      >
-        <Icone className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{titulo}</p>
-        <p className={principal ? "text-sm text-white/80" : "text-sm text-muted-foreground"}>
-          {descricao}
-        </p>
-      </div>
-      <ArrowRight
-        className={
-          principal
-            ? "size-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5"
-            : "size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-        }
-      />
-    </Link>
-  );
-}
-
