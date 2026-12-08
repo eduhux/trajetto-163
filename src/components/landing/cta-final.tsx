@@ -11,8 +11,8 @@ export function CtaFinal() {
         <Reveal className="surface grid overflow-hidden rounded-2xl md:grid-cols-2">
           <div className="flex flex-col justify-center p-8 md:p-12">
             <MarcoKm km={163} rotulo="Chegada" />
-            <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
-              Seu próximo frete no corredor começa aqui
+            <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
+              Seu próximo frete no corredor <em className="font-serif text-[1.08em] font-normal italic tracking-normal">começa aqui</em>
             </h2>
             <p className="mt-3 text-muted-foreground">
               Conta gratuita. Publique ou encontre uma carga pesada ainda hoje.

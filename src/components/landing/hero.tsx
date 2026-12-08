@@ -19,12 +19,6 @@ const subir: Variants = {
   }),
 };
 
-const NUMEROS = [
-  { valor: "724", rotulo: "municípios atendidos" },
-  { valor: "2", rotulo: "estados, ponta a ponta" },
-  { valor: "0%", rotulo: "de comissão por frete" },
-];
-
 /**
  * Topo da home: foto da rodovia no fim de tarde ocupando a largura toda,
  * com o texto claro sobre o lado do sol.
@@ -63,7 +57,7 @@ export function Hero() {
             Carga pesada rodando entre{" "}
             <RotatingText
               texts={["todas as cidades", "qualquer rota", "capital e interior"]}
-              mainClassName="text-trajetto md:text-rodovia-300"
+              mainClassName="font-serif font-normal italic tracking-normal text-trajetto md:text-rodovia-300"
             />{" "}
             de SP e MS
           </motion.h1>
@@ -94,21 +88,9 @@ export function Hero() {
             </Button>
           </motion.div>
 
-          <motion.dl
-            variants={subir}
-            custom={4}
-            className="mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-foreground/15 pt-6 md:border-white/25"
-          >
-            {NUMEROS.map((n) => (
-              <div key={n.rotulo}>
-                <dt className="tabular font-display text-3xl font-medium tracking-tight md:text-white">{n.valor}</dt>
-                <dd className="mt-1 text-sm text-foreground/70 md:text-white/75">{n.rotulo}</dd>
-              </div>
-            ))}
-          </motion.dl>
 
           {/* No celular a foto vem depois do texto, inteira */}
-          <motion.div variants={subir} custom={5} className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl md:hidden">
+          <motion.div variants={subir} custom={4} className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl md:hidden">
             <Image
               src="/estrada-ms.webp"
               alt="Carreta baú numa rodovia de Mato Grosso do Sul no fim da tarde"

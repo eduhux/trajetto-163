@@ -41,8 +41,8 @@ export function Recursos() {
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={41} rotulo="Recursos" />
-          <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
-            Feito para quem vive a estrada entre SP e MS
+          <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
+            Feito para quem <em className="font-serif text-[1.08em] font-normal italic tracking-normal">vive a estrada</em> entre SP e MS
           </h2>
         </Reveal>
 

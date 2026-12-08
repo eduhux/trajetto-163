@@ -61,8 +61,8 @@ export function ComoFunciona() {
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={12} rotulo="Como funciona" />
-          <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
-            Quem tem carga e quem tem carreta, no mesmo lugar
+          <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
+            Quem tem carga e quem tem carreta, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">no mesmo lugar</em>
           </h2>
           <p className="mt-4 text-muted-foreground">
             Sem leilão escondido e sem intermediário ditando preço. Cliente e

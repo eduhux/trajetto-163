@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Semi_Condensed, JetBrains_Mono } from "next/font/google";
+import { Barlow, Barlow_Semi_Condensed, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/auth-provider";
 
@@ -14,6 +14,15 @@ const sans = Barlow({
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
+});
+
+// Serifa italica so para o destaque de titulos (secao de numeros)
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -45,7 +54,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${sans.variable} ${mono.variable} ${display.variable} font-sans`}>
+      <body className={`${sans.variable} ${mono.variable} ${display.variable} ${serif.variable} font-sans`}>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

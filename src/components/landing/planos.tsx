@@ -69,8 +69,8 @@ export function Planos() {
       <div className="container">
         <Reveal className="max-w-2xl">
           <MarcoKm km={87} rotulo="Planos" />
-          <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
-            Comece de graça e assine quando o volume pedir
+          <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
+            Comece de graça e <em className="font-serif text-[1.08em] font-normal italic tracking-normal">assine quando o volume pedir</em>
           </h2>
         </Reveal>
 

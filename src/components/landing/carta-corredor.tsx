@@ -10,8 +10,8 @@ export function CartaCorredor() {
         <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
           <div>
             <MarcoKm km={0} rotulo="O corredor" />
-            <h2 className="mt-5 text-balance font-display text-3xl font-medium tracking-tight md:text-4xl">
-              Os 724 municípios de MS e SP, ligados pelas rodovias que você já roda
+            <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
+              Os 724 municípios de MS e SP, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">ligados pelas rodovias que você já roda</em>
             </h2>
           </div>
           <p className="text-muted-foreground">
