@@ -26,6 +26,11 @@ service cloud.firestore {
           .get('suspenso', false) == false;
     }
 
+    // E-mail confirmado (login pelo Google ja vem confirmado).
+    function emailConfirmado() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function existeCampo(campos) {
       return request.resource.data.keys().hasAll(campos);
     }
@@ -141,7 +146,7 @@ service cloud.firestore {
 
       // Conversa sempre entre quem abriu o chat e o DONO do frete, com o ID
       // no formato freteId_uidA_uidB (o mesmo que o site gera).
-      allow create: if ehParticipanteNova() && naoEstaSuspenso()
+      allow create: if ehParticipanteNova() && naoEstaSuspenso() && emailConfirmado()
         && request.resource.data.participantes.size() == 2
         && conversaId == request.resource.data.freteId + '_'
              + request.resource.data.participantes[0] + '_'
@@ -164,7 +169,7 @@ service cloud.firestore {
               .data.participantes;
         }
         allow read: if ehParticipanteConversa() || isAdmin();
-        allow create: if ehParticipanteConversa()
+        allow create: if ehParticipanteConversa() && emailConfirmado()
           && request.resource.data.autorUid == request.auth.uid;
         // Mensagem enviada nao muda: ninguem edita o texto de ninguem.
         // (As nao lidas ficam no contador da conversa.)

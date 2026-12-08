@@ -41,7 +41,14 @@ export async function POST(req: NextRequest) {
     if (!idToken) {
       return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
     }
-    const { uid } = await getAdminAuth().verifyIdToken(idToken);
+    const decoded = await getAdminAuth().verifyIdToken(idToken);
+    const uid = decoded.uid;
+    if (decoded.email_verified !== true) {
+      return NextResponse.json(
+        { erro: "Confirme seu e-mail para publicar fretes.", motivo: "email" },
+        { status: 403 },
+      );
+    }
 
     // 2) Valida os dados do formulario.
     const corpo = await req.json().catch(() => null);

@@ -7,6 +7,7 @@ import { AppHeader } from "@/components/shared/app-header";
 import { UpgradeModal } from "@/features/fretes/components/upgrade-modal";
 import { NotificacoesChat } from "@/features/chat/components/notificacoes-chat";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { FaixaConfirmarEmail } from "@/features/auth/components/faixa-confirmar-email";
 
 /** Protege as rotas internas: exige login e cadastro completo. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <AppHeader />
+      <FaixaConfirmarEmail />
       {children}
       <UpgradeModal />
       <NotificacoesChat />

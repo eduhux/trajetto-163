@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  AVISO_EMAIL_NAO_CONFIRMADO,
+  emailEstaConfirmado,
+} from "@/features/auth/services/verificacao-email";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, Loader2, Package, Paperclip, SendHorizonal, ShieldCheck, Star } from "lucide-react";
@@ -127,6 +131,11 @@ export default function ConversaPage() {
     setEnviando(true);
     setTexto("");
     try {
+      if (!(await emailEstaConfirmado())) {
+        setTexto(limpo);
+        setAviso(AVISO_EMAIL_NAO_CONFIRMADO);
+        return;
+      }
       await enviarMensagem(conversaId, perfil!.uid, outroUid, limpo);
     } catch {
       setTexto(limpo); // devolve o texto se falhar

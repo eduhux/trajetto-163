@@ -12,6 +12,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
+import { emailEstaConfirmado } from "@/features/auth/services/verificacao-email";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import type { PublicarFreteInput } from "@/lib/validations";
 import type { FreteDoc, UserDoc } from "@/types";
@@ -50,6 +51,7 @@ export async function contarFretesNoMes(uid: string): Promise<number> {
 export type ResultadoPublicacao =
   | { ok: true; id: string }
   | { ok: false; motivo: "limite" }
+  | { ok: false; motivo: "email" }
   | { ok: false; motivo: "erro" };
 
 /**
@@ -64,6 +66,8 @@ export async function publicarFrete(
   if (!user) return { ok: false, motivo: "erro" };
 
   try {
+    // Se o e-mail foi confirmado ha pouco, renova o token antes de enviar.
+    if (!(await emailEstaConfirmado())) return { ok: false, motivo: "email" };
     const idToken = await user.getIdToken();
     const res = await fetch("/api/fretes", {
       method: "POST",
@@ -73,6 +77,7 @@ export async function publicarFrete(
     const data = (await res.json().catch(() => ({}))) as { id?: string; motivo?: string };
     if (res.ok && data.id) return { ok: true, id: data.id };
     if (data.motivo === "limite") return { ok: false, motivo: "limite" };
+    if (data.motivo === "email") return { ok: false, motivo: "email" };
     return { ok: false, motivo: "erro" };
   } catch {
     return { ok: false, motivo: "erro" };

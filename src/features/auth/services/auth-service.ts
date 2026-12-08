@@ -18,6 +18,7 @@ import type {
   CadastroMotoristaInput,
 } from "@/lib/validations";
 import type { EstadoUF, MotoristaDoc, TipoConta, UserDoc } from "@/types";
+import { enviarConfirmacaoEmail } from "@/features/auth/services/verificacao-email";
 
 const googleProvider = new GoogleAuthProvider();
 
@@ -100,6 +101,8 @@ export async function cadastrarCliente(input: CadastroClienteInput) {
     estado: input.estado,
     email: input.email,
   });
+  // O cadastro nao depende do envio: se falhar, a pessoa reenvia pela faixa.
+  await enviarConfirmacaoEmail(cred.user).catch(() => undefined);
   return cred.user;
 }
 
@@ -126,6 +129,7 @@ export async function cadastrarMotorista(input: CadastroMotoristaInput) {
     placa: input.placa,
     capacidadeCargaKg: input.capacidadeCargaKg,
   });
+  await enviarConfirmacaoEmail(cred.user).catch(() => undefined);
   return cred.user;
 }
 

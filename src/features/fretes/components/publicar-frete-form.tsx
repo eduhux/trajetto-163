@@ -1,5 +1,6 @@
 "use client";
 
+import { AVISO_EMAIL_NAO_CONFIRMADO } from "@/features/auth/services/verificacao-email";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller, type DefaultValues } from "react-hook-form";
@@ -103,6 +104,8 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
     }
     if (res.motivo === "limite") {
       abrirModal("upgrade");
+    } else if (res.motivo === "email") {
+      setErro(AVISO_EMAIL_NAO_CONFIRMADO);
     } else {
       setErro("Não foi possível publicar o frete. Tente novamente.");
     }
