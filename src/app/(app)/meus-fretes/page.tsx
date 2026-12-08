@@ -161,7 +161,7 @@ export default function MeusFretesPage() {
           }
         />
       ) : (
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grade-fretes grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {fretes.map((f) => (
             <FreteCard
               key={f.id}

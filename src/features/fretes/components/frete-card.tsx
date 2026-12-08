@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { CheckCircle2, ChevronDown, XCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
+import { Calendar, CheckCircle2, ChevronDown, Clock, Sparkles, Weight, XCircle } from "lucide-react";
+import { formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
 import { LinhaFreteLiquido } from "@/features/tributos/linha-frete-liquido";
 import { EntendaImposto } from "@/features/tributos/entenda-imposto-dialog";
+import { ValorAnimado } from "@/components/shared/valor-animado";
 
 const URGENCIA: Record<Urgencia, { label: string; ponto: string | null }> = {
-  normal: { label: "Coleta normal", ponto: null },
+  normal: { label: "Normal", ponto: null },
   urgente: { label: "Urgente", ponto: "bg-rodovia-400" },
   imediato: { label: "Imediato", ponto: "bg-destructive" },
 };
@@ -28,10 +28,19 @@ function numeroOrdem(id: string): string {
   return id.slice(0, 6).toUpperCase();
 }
 
+function Etiqueta({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-xs text-muted-foreground">
+      {children}
+    </span>
+  );
+}
+
 /**
- * Card de frete no formato de uma ordem de carga:
- * cabecalho com o numero, a rota como um trecho de estrada,
- * picote e o canhoto com o valor.
+ * Card de frete compacto, no formato de uma ordem de carga:
+ * tira fina com o numero, rota e valor lado a lado, etiquetas da carga,
+ * picote e o canhoto com o imposto e as acoes.
+ * Frete em destaque (Premium) ganha borda dourada e um brilho que passa.
  */
 export function FreteCard({
   frete,
@@ -45,75 +54,98 @@ export function FreteCard({
   const ativo = frete.status === "ativo";
   const finalizado = frete.status === "finalizado";
   const cancelado = frete.status === "cancelado";
-  const urg = URGENCIA[frete.urgencia];
+  const destaque = ativo && !!frete.destaque;
+  const urg = URGENCIA[frete.urgencia] ?? URGENCIA.normal;
 
   return (
     <article
       className={cn(
-        "surface relative rounded-2xl",
+        "surface relative flex flex-col overflow-hidden rounded-2xl",
         ativo ? "surface-hover" : "opacity-75 transition-opacity hover:opacity-100",
+        destaque && "premium-borda premium-brilho",
       )}
     >
-      {/* Faixa grafite: numero da ordem e a rota */}
-      <div className="rounded-t-[15px] bg-carbon-900 px-5 pb-5 pt-4 text-white">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-xs text-white/55">
-            Ordem <span className="tabular text-white/85">{numeroOrdem(frete.id)}</span>
+      {/* Tira da ordem */}
+      <div className="flex items-center justify-between gap-3 bg-carbon-900 px-4 py-2 text-white">
+        <span className="font-mono text-[11px] text-white/55">
+          Ordem <span className="tabular text-white/85">{numeroOrdem(frete.id)}</span>
+        </span>
+        {finalizado ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4cc488]">
+            <CheckCircle2 className="size-3" /> Finalizado
           </span>
-          {finalizado ? (
-            <Badge className="border-[#4cc488]/40 bg-[#4cc488]/15 text-[#4cc488]">
-              <CheckCircle2 className="size-3" /> Finalizado
-            </Badge>
-          ) : cancelado ? (
-            <Badge className="border-red-300/40 bg-red-400/15 text-red-300">
-              <XCircle className="size-3" /> Cancelado
-            </Badge>
-          ) : frete.destaque ? (
-            <Badge className="border-rodovia/40 bg-rodovia/20 text-rodovia-300">Destaque</Badge>
-          ) : null}
-        </div>
-
-        {/* Rota: um trecho de estrada entre origem e destino */}
-        <div className="mt-4 grid grid-cols-[12px_1fr] gap-x-3">
-          <span className="mt-[7px] size-2.5 rounded-full border-2 border-white/60" />
-          <p className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate text-lg font-medium leading-tight">{frete.cidadeOrigem}</span>
-            <span className="font-mono text-xs text-white/55">{frete.estadoOrigem}</span>
-          </p>
-          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-white/30" />
-          <span />
-          <span className={cn("mt-[7px] size-2.5 rounded-full", ativo ? "bg-[#4cc488]" : "bg-white/50")} />
-          <p className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate text-lg font-medium leading-tight">{frete.cidadeDestino}</span>
-            <span className="font-mono text-xs text-white/55">{frete.estadoDestino}</span>
-          </p>
-        </div>
+        ) : cancelado ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-300">
+            <XCircle className="size-3" /> Cancelado
+          </span>
+        ) : destaque ? (
+          <span className="selo-premium inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
+            <Sparkles className="size-3" /> Destaque
+          </span>
+        ) : null}
       </div>
 
-      <div className="px-5 pb-5 pt-4">
-        <p className="line-clamp-2 text-sm text-muted-foreground">{frete.descricaoCarga}</p>
+      <div className="px-4 pb-3 pt-3.5">
+        {/* Rota e valor lado a lado */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="grid min-w-0 grid-cols-[10px_1fr] items-center gap-x-2 gap-y-1">
+            <span className="size-2 rounded-full border-[1.5px] border-carbon-400" />
+            <p className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-[15px] font-medium leading-tight">
+                {frete.cidadeOrigem}
+              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">{frete.estadoOrigem}</span>
+            </p>
+            <span className={cn("size-2 rounded-full", ativo ? "bg-trajetto" : "bg-carbon-300")} />
+            <p className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-[15px] font-medium leading-tight">
+                {frete.cidadeDestino}
+              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">{frete.estadoDestino}</span>
+            </p>
+          </div>
 
-        {/* Dados da carga */}
-        <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
-          <div>
-            <dt className="text-xs text-muted-foreground">Peso</dt>
-            <dd className="tabular mt-0.5 font-mono">{frete.pesoKg.toLocaleString("pt-BR")} kg</dd>
+          <div className="shrink-0 text-right">
+            <p
+              className={cn(
+                "tabular font-display text-xl font-medium leading-tight tracking-tight",
+                frete.valorACombinar ? "text-foreground/70" : "text-trajetto",
+              )}
+            >
+              {frete.valorACombinar ? "A combinar" : <ValorAnimado valor={frete.valorFrete} />}
+            </p>
+            <p className="max-w-[9rem] truncate text-[11px] text-muted-foreground">
+              por {frete.clienteNome}
+            </p>
           </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Coleta</dt>
-            <dd className="tabular mt-0.5 font-mono">{dataColetaTexto(frete.dataColeta)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Prazo</dt>
-            <dd className="mt-0.5 flex items-center gap-1.5">
-              {urg.ponto && <span className={cn("size-1.5 rounded-full", urg.ponto)} />}
-              {urg.label}
-            </dd>
-          </div>
-        </dl>
+        </div>
+
+        <p className="mt-2.5 line-clamp-1 text-sm text-muted-foreground" title={frete.descricaoCarga}>
+          {frete.descricaoCarga}
+        </p>
+
+        {/* Etiquetas da carga */}
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <Etiqueta>
+            <Weight className="size-3" />
+            <span className="tabular font-mono">{frete.pesoKg.toLocaleString("pt-BR")} kg</span>
+          </Etiqueta>
+          <Etiqueta>
+            <Calendar className="size-3" />
+            <span className="tabular font-mono">{dataColetaTexto(frete.dataColeta)}</span>
+          </Etiqueta>
+          <Etiqueta>
+            {urg.ponto ? (
+              <span className={cn("size-1.5 rounded-full", urg.ponto)} />
+            ) : (
+              <Clock className="size-3" />
+            )}
+            {urg.label}
+          </Etiqueta>
+        </div>
 
         {frete.observacoes && (
-          <div className="mt-4">
+          <div className="mt-2.5">
             <button
               type="button"
               onClick={() => setVerObs((v) => !v)}
@@ -137,27 +169,13 @@ export function FreteCard({
       {/* Picote da ordem de carga */}
       <div className="picote mx-5" aria-hidden />
 
-      {/* Canhoto: valor + acao */}
-      <div className="flex flex-wrap items-end justify-between gap-3 p-5">
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Valor do frete</p>
-          <p
-            className={cn(
-              "tabular font-display text-3xl font-medium tracking-tight",
-              frete.valorACombinar ? "text-foreground/70" : "text-trajetto",
-            )}
-          >
-            {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">por {frete.clienteNome}</p>
-        </div>
-        {acao && <div className="shrink-0">{acao}</div>}
-      </div>
-
-      {/* Frete liquido: Premium ve o valor, os demais veem o convite */}
-      <div className="-mt-2 space-y-2.5 px-5 pb-5">
+      {/* Canhoto: imposto e ações */}
+      <div className="mt-auto space-y-2.5 px-4 pb-4 pt-3">
         {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
-        <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
+          {acao && <div className="ml-auto shrink-0">{acao}</div>}
+        </div>
       </div>
     </article>
   );

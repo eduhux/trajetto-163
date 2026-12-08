@@ -122,9 +122,7 @@ export default function FreteLiquidoPage() {
   return (
     <main className="container max-w-4xl py-10">
       <div className="flex items-center gap-2">
-        <span className="rounded-md bg-rodovia/15 px-2 py-0.5 font-mono text-xs text-rodovia-500">
-          Premium
-        </span>
+        <span className="selo-premium rounded-md px-2 py-0.5 text-xs font-semibold">Premium</span>
         <span className="font-mono text-xs text-muted-foreground">Reforma Tributária</span>
       </div>
       <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
@@ -377,7 +375,7 @@ function Convite() {
 
       <EntendaImposto className="mt-3" />
 
-      <div className="surface mt-4 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="surface premium-borda mt-4 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-rodovia/15 text-rodovia-500">
             <Lock className="size-4" />
@@ -389,7 +387,7 @@ function Convite() {
             </p>
           </div>
         </div>
-        <Button asChild variant="primary" size="md" className="shrink-0">
+        <Button asChild variant="premium" size="md" className="shrink-0">
           <Link href="/planos">Ver planos</Link>
         </Button>
       </div>

@@ -158,7 +158,7 @@ export default function PainelPage() {
               Ver todos
             </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grade-fretes grid gap-4 md:grid-cols-2">
             {recentes.map((f) => (
               <FreteCard
                 key={f.id}
@@ -186,7 +186,7 @@ export default function PainelPage() {
 
       {/* Upgrade Premium */}
       {!isPremium(perfil.plano) && (
-        <div className="surface relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="surface premium-borda premium-brilho relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-rodovia/15 text-rodovia-500">
               <Sparkles className="size-5" />
@@ -198,7 +198,7 @@ export default function PainelPage() {
               </p>
             </div>
           </div>
-          <Button asChild variant="primary" size="md" className="relative shrink-0">
+          <Button asChild variant="premium" size="md" className="relative shrink-0">
             <Link href="/planos">Ver planos</Link>
           </Button>
         </div>

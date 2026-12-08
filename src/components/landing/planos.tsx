@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { PLANOS } from "@/config/planos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { CartaoHolo } from "@/components/shared/cartao-holo";
 
 interface PlanoCard {
   id: keyof typeof PLANOS;
@@ -79,12 +80,13 @@ export function Planos() {
         <div className="mt-12 grid items-start gap-4 lg:grid-cols-3">
           {CARDS.map((c, i) => {
             const Icone = c.icone;
+            const Cartao = c.destaque ? CartaoHolo : "div";
             return (
               <Reveal key={c.id} delay={i * 0.08}>
-                <div
+                <Cartao
                   className={cn(
                     "surface relative flex h-full flex-col overflow-hidden rounded-2xl p-6",
-                    c.destaque ? "border-trajetto/40" : "surface-hover",
+                    c.destaque ? "" : "surface-hover",
                   )}
                 >
 
@@ -96,11 +98,14 @@ export function Planos() {
                     >
                       <Icone className="size-5" />
                     </span>
-                    {c.selo && (
-                      <Badge variant="outline">
-                        {c.selo}
-                      </Badge>
-                    )}
+                    {c.selo &&
+                      (c.destaque ? (
+                        <span className="selo-premium inline-flex rounded-md px-2 py-0.5 text-xs font-semibold">
+                          {c.selo}
+                        </span>
+                      ) : (
+                        <Badge variant="outline">{c.selo}</Badge>
+                      ))}
                   </div>
 
                   <h3 className="mt-5 text-base font-medium">{PLANOS[c.id].rotulo}</h3>
@@ -119,7 +124,7 @@ export function Planos() {
 
                   <Button
                     asChild
-                    variant={c.destaque ? "primary" : "outline"}
+                    variant={c.destaque ? "premium" : "outline"}
                     size="md"
                     className="mt-6 w-full"
                   >
@@ -142,7 +147,7 @@ export function Planos() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Cartao>
               </Reveal>
             );
           })}

@@ -9,6 +9,7 @@ import { iniciarAssinatura } from "@/features/assinaturas/services/assinatura-se
 import { PLANOS, isPremium } from "@/config/planos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { CartaoHolo } from "@/components/shared/cartao-holo";
 
 type PlanoPago = "premium_mensal" | "premium_anual";
 
@@ -80,21 +81,27 @@ export function PlanosCheckout() {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {CARDS.map((c) => (
-          <div
+        {CARDS.map((c) => {
+          const Cartao = c.destaque ? CartaoHolo : "div";
+          return (
+          <Cartao
             key={c.id}
             className={cn(
-              "relative flex flex-col rounded-2xl border bg-card p-7",
-              c.destaque
-                ? "border-trajetto/40"
-                : "border-border",
+              "relative flex flex-col rounded-2xl bg-card p-7",
+              c.destaque ? "" : "border border-border",
             )}
           >
             {c.selo && (
               <div className="absolute right-6 top-6">
-                <Badge variant={c.destaque ? "lime" : "outline"} className="font-mono">
-                  {c.selo}
-                </Badge>
+                {c.destaque ? (
+                  <span className="selo-premium inline-flex rounded-md px-2 py-0.5 text-xs font-semibold">
+                    {c.selo}
+                  </span>
+                ) : (
+                  <Badge variant="outline" className="font-mono">
+                    {c.selo}
+                  </Badge>
+                )}
               </div>
             )}
             <h3 className="text-base font-semibold">{PLANOS[c.id].rotulo}</h3>
@@ -106,7 +113,7 @@ export function PlanosCheckout() {
             </div>
 
             <Button
-              variant={c.destaque ? "primary" : "outline"}
+              variant={c.destaque ? "premium" : "outline"}
               size="md"
               className="mt-6 w-full"
               disabled={!!processando || jaPremium}
@@ -124,8 +131,9 @@ export function PlanosCheckout() {
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
+          </Cartao>
+          );
+        })}
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">

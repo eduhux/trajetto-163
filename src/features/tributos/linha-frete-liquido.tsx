@@ -38,7 +38,7 @@ export function LinhaFreteLiquido({ valor }: { valor: number }) {
           <Lock className="size-3.5 shrink-0" />
           <span className="truncate">Veja quanto sobra depois da CBS e do IBS</span>
         </span>
-        <span className="shrink-0 rounded-md bg-rodovia-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+        <span className="selo-premium shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
           Premium
         </span>
       </Link>

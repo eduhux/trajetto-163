@@ -30,7 +30,7 @@ export function UpgradeModal() {
           {MENSAGEM_LIMITE_PUBLICACOES}
         </DialogDescription>
         <div className="mt-6 flex flex-col gap-2">
-          <Button asChild variant="primary" size="md" onClick={fecharModal}>
+          <Button asChild variant="premium" size="md" onClick={fecharModal}>
             <Link href="/planos">Ver planos Premium</Link>
           </Button>
           <Button variant="ghost" size="md" onClick={fecharModal}>

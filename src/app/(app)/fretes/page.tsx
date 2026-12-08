@@ -143,7 +143,7 @@ export default function FretesPage() {
             />
           ) : (
             <>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="mt-4 grade-fretes grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {mostrados.map((f) => (
                   <FreteCard
                     key={f.id}

@@ -320,6 +320,149 @@
   }
 }
 
+/* ----- Premium: ouro e brilho de carta rara ----- */
+@layer components {
+  /* Borda dourada fina. Vence a borda padrao do .surface. */
+  .premium-borda,
+  .area-app .surface.premium-borda,
+  .faixa-grafite .surface.premium-borda {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
+      linear-gradient(135deg, #f5d98a 0%, #e8a317 28%, #fff3cf 50%, #c98a0c 72%, #f5c451 100%) border-box;
+    box-shadow:
+      0 1px 2px rgba(31, 36, 33, 0.06),
+      0 12px 28px -16px rgba(201, 138, 12, 0.55);
+  }
+
+  /* Faixa de luz que atravessa o elemento de tempos em tempos */
+  .premium-brilho {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .premium-brilho::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+      108deg,
+      transparent 38%,
+      rgba(255, 228, 150, 0.32) 47%,
+      rgba(255, 246, 214, 0.5) 50%,
+      rgba(255, 228, 150, 0.32) 53%,
+      transparent 62%
+    );
+    transform: translateX(-120%);
+    animation: trajetto-brilho 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  }
+
+  /* Selo metálico */
+  .selo-premium {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(201, 138, 12, 0.55);
+    background: linear-gradient(135deg, #fff3cf 0%, #f5c451 38%, #e8a317 62%, #c98a0c 100%);
+    color: #3b2800;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(120, 80, 0, 0.2);
+  }
+  .selo-premium::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: trajetto-brilho 4.5s ease-in-out infinite;
+  }
+
+  /* Botão Premium: ouro com reflexo que atravessa ao passar o mouse */
+  .btn-premium {
+    position: relative;
+    overflow: hidden;
+    color: #3b2800;
+    background: linear-gradient(135deg, #fff1c4 0%, #f5c451 35%, #e8a317 65%, #d4940f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -1px 0 rgba(120, 80, 0, 0.25),
+      0 1px 2px rgba(120, 80, 0, 0.25);
+  }
+  .btn-premium::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+    transform: translateX(-130%);
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-premium:hover::after {
+    transform: translateX(130%);
+  }
+  .btn-premium:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -1px 0 rgba(120, 80, 0, 0.25),
+      0 10px 22px -10px rgba(201, 138, 12, 0.7);
+  }
+
+  /* Cartão holográfico: brilho dourado que segue o mouse (variáveis vêm do JS) */
+  .holo {
+    --mx: 50%;
+    --my: 0%;
+  }
+  .holo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background:
+      radial-gradient(420px circle at var(--mx) var(--my), rgba(245, 196, 81, 0.22), transparent 45%),
+      radial-gradient(260px circle at var(--mx) var(--my), rgba(76, 196, 136, 0.12), transparent 60%);
+  }
+  .holo:hover::before {
+    opacity: 1;
+  }
+  .holo > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Lista de fretes: cartões entram um depois do outro */
+  .grade-fretes > * {
+    animation: trajetto-entrada 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .grade-fretes > *:nth-child(2) { animation-delay: 50ms; }
+  .grade-fretes > *:nth-child(3) { animation-delay: 100ms; }
+  .grade-fretes > *:nth-child(4) { animation-delay: 150ms; }
+  .grade-fretes > *:nth-child(5) { animation-delay: 200ms; }
+  .grade-fretes > *:nth-child(6) { animation-delay: 250ms; }
+  .grade-fretes > *:nth-child(n + 7) { animation-delay: 300ms; }
+}
+
+@keyframes trajetto-brilho {
+  0%, 70% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@keyframes trajetto-entrada {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-brilho::after,
+  .selo-premium::after,
+  .grade-fretes > * {
+    animation: none !important;
+  }
+  .btn-premium::after { display: none; }
+}
+
 /* ----- Keyframes ----- */
 @keyframes trajetto-marquee {
   from { transform: translateX(0); }
