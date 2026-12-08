@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/assinaturas",
+      "schedule": "0 9 * * *"
+    }
+  ]
+}

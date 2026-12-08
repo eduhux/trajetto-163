@@ -6,6 +6,7 @@ import {
   validarAssinaturaWebhook,
 } from "@/lib/mercadopago/client";
 import { COLLECTIONS } from "@/lib/firebase/collections";
+import { paraMs } from "@/lib/assinaturas/vencimento";
 import { PLANOS } from "@/config/planos";
 import type { Plano } from "@/types";
 
@@ -67,7 +68,12 @@ export async function POST(req: NextRequest) {
         : null;
 
       await db.collection(COLLECTIONS.users).doc(uid).set(
-        { plano, planoExpiraEm: expira, atualizadoEm: FieldValue.serverTimestamp() },
+        {
+          plano,
+          planoExpiraEm: expira,
+          planoCancelado: false,
+          atualizadoEm: FieldValue.serverTimestamp(),
+        },
         { merge: true },
       );
       await db.collection(COLLECTIONS.assinaturas).doc(dataId).set(
@@ -85,10 +91,27 @@ export async function POST(req: NextRequest) {
         { merge: true },
       );
     } else if (pre.status === "cancelled" || pre.status === "paused") {
-      await db.collection(COLLECTIONS.users).doc(uid).set(
-        { plano: "gratuito", planoExpiraEm: null, atualizadoEm: FieldValue.serverTimestamp() },
-        { merge: true },
-      );
+      // Quem ja pagou continua Premium ate o fim do periodo; a conferencia
+      // diaria rebaixa depois. Sem data paga, volta ao Gratuito na hora.
+      const userRef = db.collection(COLLECTIONS.users).doc(uid);
+      const atual = (await userRef.get()).data() ?? {};
+      const expira = paraMs(atual.planoExpiraEm);
+      if (expira && expira > Date.now()) {
+        await userRef.set(
+          { planoCancelado: true, atualizadoEm: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+      } else {
+        await userRef.set(
+          {
+            plano: "gratuito",
+            planoExpiraEm: null,
+            planoCancelado: false,
+            atualizadoEm: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+      }
       await db.collection(COLLECTIONS.assinaturas).doc(dataId).set(
         {
           status: pre.status === "paused" ? "pausada" : "cancelada",

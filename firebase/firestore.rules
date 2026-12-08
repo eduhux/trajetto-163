@@ -51,11 +51,15 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.plano == 'gratuito'
         && request.resource.data.get('admin', false) == false
-        && request.resource.data.get('suspenso', false) == false;
+        && request.resource.data.get('suspenso', false) == false
+        && request.resource.data.get('planoExpiraEm', null) == null
+        && request.resource.data.get('planoCancelado', false) == false;
 
       // Usuario atualiza o proprio perfil, mas NUNCA plano/admin/suspenso/metricas.
       allow update: if isSelf(uid)
         && request.resource.data.plano == resource.data.plano
+        && request.resource.data.get('planoExpiraEm', null) == resource.data.get('planoExpiraEm', null)
+        && request.resource.data.get('planoCancelado', false) == resource.data.get('planoCancelado', false)
         && request.resource.data.admin == resource.data.admin
         && request.resource.data.suspenso == resource.data.suspenso
         && request.resource.data.totalFretesPublicados == resource.data.totalFretesPublicados

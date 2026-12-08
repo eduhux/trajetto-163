@@ -27,6 +27,8 @@ export interface UserDoc extends BaseDocument {
   plano: Plano;
   // Mantido em users para checagem rapida de gate; a verdade vive em assinaturas.
   planoExpiraEm: FirestoreDate | null;
+  // Cancelou a renovacao: o Premium vale ate planoExpiraEm e depois acaba.
+  planoCancelado?: boolean;
 
   // Flags de moderacao
   suspenso: boolean;

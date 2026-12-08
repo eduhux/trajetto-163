@@ -37,6 +37,7 @@ export default function MinhaAssinaturaPage() {
 
   const premium = isPremium(perfil.plano);
   const proxima = dataLegivel(perfil.planoExpiraEm);
+  const naoRenova = premium && perfil.planoCancelado === true;
 
   async function confirmarCancelamento() {
     if (!firebaseUser) return;
@@ -69,8 +70,10 @@ export default function MinhaAssinaturaPage() {
           <div>
             <p className="font-medium">Assinatura cancelada</p>
             <p className="text-muted-foreground">
-              Você não será cobrado novamente. Sua conta voltou para o plano
-              Gratuito.
+              Você não será cobrado novamente.{" "}
+              {naoRenova && proxima
+                ? `Seu Premium continua valendo até ${proxima}.`
+                : "Sua conta voltou para o plano Gratuito."}
             </p>
           </div>
         </div>
@@ -87,18 +90,22 @@ export default function MinhaAssinaturaPage() {
                 {PLANOS[perfil.plano].rotulo}
               </p>
               <p className="text-sm text-muted-foreground">
-                {formatCurrencyBRL(PLANOS[perfil.plano].precoCobrado)} ·
-                renovação automática
+                {naoRenova
+                  ? "Cancelado, sem renovação"
+                  : `${formatCurrencyBRL(PLANOS[perfil.plano].precoCobrado)} · renovação automática`}
               </p>
             </div>
           </div>
 
           {proxima && (
             <p className="mt-4 text-sm text-muted-foreground">
-              Próxima cobrança em <span className="text-foreground">{proxima}</span>.
+              {naoRenova ? "Premium válido até " : "Próxima cobrança em "}
+              <span className="text-foreground">{proxima}</span>.
+              {naoRenova && " Depois disso, sua conta volta para o plano Gratuito."}
             </p>
           )}
 
+          {!naoRenova && (
           <div className="mt-6 border-t border-border pt-5">
             <Button
               variant="outline"
@@ -111,10 +118,11 @@ export default function MinhaAssinaturaPage() {
               Cancelar assinatura
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
-              Ao cancelar, você não será mais cobrado e perde os benefícios
-              Premium.
+              Ao cancelar, você não será mais cobrado e continua Premium até o fim
+              do período já pago.
             </p>
           </div>
+          )}
         </div>
       ) : (
         <div className="mt-6 rounded-2xl border border-border bg-card p-6">
@@ -142,9 +150,10 @@ export default function MinhaAssinaturaPage() {
             Cancelar assinatura?
           </DialogTitle>
           <DialogDescription className="mt-2 text-sm text-muted-foreground">
-            Você não será cobrado novamente e sua conta volta para o plano
-            Gratuito. Esta ação não pode ser desfeita — para voltar ao Premium,
-            será preciso assinar de novo.
+            Você não será cobrado novamente. O Premium continua valendo
+            {proxima ? ` até ${proxima}` : " até o fim do período pago"} e depois sua
+            conta volta para o plano Gratuito. Para continuar Premium depois disso, será
+            preciso assinar de novo.
           </DialogDescription>
           <div className="mt-6 flex justify-end gap-3">
             <Button

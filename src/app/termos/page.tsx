@@ -132,7 +132,8 @@ export default function TermosPage() {
           </li>
           <li>
             Você pode cancelar quando quiser, na página Assinatura. Ao cancelar, as cobranças
-            futuras param e a conta volta ao plano Gratuito.
+            futuras param e o Premium continua valendo até o fim do período já pago. Depois
+            disso, a conta volta ao plano Gratuito.
           </li>
           <li>
             <strong>Direito de arrependimento:</strong> você pode desistir da contratação em até 7

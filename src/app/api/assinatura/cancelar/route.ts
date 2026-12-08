@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { cancelarPreapproval } from "@/lib/mercadopago/client";
 import { COLLECTIONS } from "@/lib/firebase/collections";
+import { paraMs } from "@/lib/assinaturas/vencimento";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,16 +44,28 @@ export async function POST(req: NextRequest) {
       },
       { merge: true },
     );
-    await db.collection(COLLECTIONS.users).doc(uid).set(
-      {
-        plano: "gratuito",
-        planoExpiraEm: null,
-        atualizadoEm: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    // O periodo ja pago continua valendo; a conferencia diaria rebaixa depois.
+    const userRef = db.collection(COLLECTIONS.users).doc(uid);
+    const expira = paraMs((await userRef.get()).data()?.planoExpiraEm);
+    const valeAte = expira && expira > Date.now() ? expira : null;
+    if (valeAte) {
+      await userRef.set(
+        { planoCancelado: true, atualizadoEm: FieldValue.serverTimestamp() },
+        { merge: true },
+      );
+    } else {
+      await userRef.set(
+        {
+          plano: "gratuito",
+          planoExpiraEm: null,
+          planoCancelado: false,
+          atualizadoEm: FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+    }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, valeAte });
   } catch (e) {
     console.error("Erro ao cancelar assinatura:", e);
     return NextResponse.json(

@@ -3,6 +3,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { regrasDoPlano } from "@/config/planos";
+import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { publicarFreteSchema } from "@/lib/validations";
 
 export const runtime = "nodejs";
@@ -89,7 +90,8 @@ export async function POST(req: NextRequest) {
       const perfil = userSnap.data()!;
       if (perfil.suspenso === true) return { erro: "SUSPENSO", status: 403 } as const;
 
-      const regras = regrasDoPlano(perfil.plano);
+      // Premium vencido conta como Gratuito, mesmo antes da conferencia diaria.
+      const regras = regrasDoPlano(planoEfetivo(perfil));
       const usados = usoSnap.exists ? Number(usoSnap.data()!.total ?? 0) : usoInicial;
 
       if (regras.publicacoesPorMes !== Infinity && usados >= regras.publicacoesPorMes) {
