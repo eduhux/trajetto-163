@@ -115,9 +115,11 @@ export default function PrivacidadePage() {
 
       <Secao numero={6} titulo="Por quanto tempo guardamos">
         <p>
-          Guardamos os seus dados enquanto a sua conta estiver ativa. Se você pedir a exclusão,
-          apagamos ou tornamos anônimos os seus dados pessoais, exceto o que a lei nos obriga a
-          manter: os registros de acesso são guardados por 6 meses, como exige o Marco Civil da
+          Guardamos os seus dados enquanto a sua conta estiver ativa. Quando você exclui a conta,
+          apagamos o seu perfil e as suas fotos, encerramos os seus fretes ativos e trocamos o
+          seu nome por &quot;Usuário excluído&quot; nas conversas, fretes antigos e avaliações, que
+          continuam visíveis para a outra parte da negociação. Só mantemos o que a lei nos
+          obriga a guardar: os registros de acesso são guardados por 6 meses, como exige o Marco Civil da
           Internet (Lei 12.965/2014), e os registros de pagamento pelo prazo exigido pela
           legislação fiscal.
         </p>
@@ -128,7 +130,10 @@ export default function PrivacidadePage() {
         <ul>
           <li>confirmar se tratamos os seus dados e pedir uma cópia deles;</li>
           <li>corrigir dados incompletos ou errados (boa parte você mesmo edita no seu perfil);</li>
-          <li>pedir a exclusão da sua conta e dos seus dados;</li>
+          <li>
+            excluir sua conta e seus dados a qualquer momento, pelo botão Excluir minha conta,
+            no seu perfil;
+          </li>
           <li>saber com quem compartilhamos os seus dados;</li>
           <li>revogar um consentimento que tenha dado;</li>
           <li>reclamar na Autoridade Nacional de Proteção de Dados (ANPD).</li>

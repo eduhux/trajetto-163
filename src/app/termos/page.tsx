@@ -162,8 +162,8 @@ export default function TermosPage() {
         <p>
           Podemos suspender ou encerrar contas que descumprirem estes termos, apresentarem sinais
           de fraude ou colocarem outros usuários em risco, removendo anúncios e mensagens
-          relacionados. Você pode encerrar a sua conta a qualquer momento pedindo pelo nosso
-          e-mail de contato.
+          relacionados. Você pode excluir a sua conta a qualquer momento, pelo botão Excluir
+          minha conta, no seu perfil.
         </p>
       </Secao>
 

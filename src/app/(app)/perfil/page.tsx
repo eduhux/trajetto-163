@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TelaCarregando } from "@/components/shared/loading";
 import { EditarPerfilDialog } from "@/features/auth/components/editar-perfil-dialog";
+import { ExcluirContaDialog } from "@/features/auth/components/excluir-conta-dialog";
 import {
   uploadFotoPerfil,
   removerFotoPerfil,
@@ -19,6 +20,7 @@ export default function PerfilPage() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [editarAberto, setEditarAberto] = useState(false);
+  const [excluirAberto, setExcluirAberto] = useState(false);
 
   if (!perfil) return <TelaCarregando texto="Carregando perfil..." />;
   const u = perfil; // referencia não-nula para uso nos handlers async
@@ -141,6 +143,27 @@ export default function PerfilPage() {
       </section>
 
       <EditarPerfilDialog perfil={u} open={editarAberto} onOpenChange={setEditarAberto} />
+
+      <section className="mt-10 rounded-3xl border border-destructive/25 p-7">
+        <h2 className="font-display text-lg font-medium">Excluir conta</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          Apaga seus dados pessoais e encerra seus fretes ativos. Não dá para desfazer.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-4 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => setExcluirAberto(true)}
+        >
+          <Trash2 className="size-4" /> Excluir minha conta
+        </Button>
+      </section>
+
+      <ExcluirContaDialog
+        open={excluirAberto}
+        onOpenChange={setExcluirAberto}
+        temPremium={u.plano !== "gratuito"}
+      />
     </main>
   );
 }
