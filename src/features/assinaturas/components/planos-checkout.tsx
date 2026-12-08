@@ -29,6 +29,7 @@ const CARDS: {
       "Anúncios em destaque",
       "Selo Premium e prioridade na busca",
       "Frete líquido com CBS e IBS",
+      "Relatório e planilha para o contador",
       "Estatísticas avançadas",
       "Suporte prioritário",
     ],

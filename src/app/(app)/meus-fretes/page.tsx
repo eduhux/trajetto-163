@@ -110,7 +110,7 @@ export default function MeusFretesPage() {
                 ) : (
                   <FileDown className="size-4" />
                 )}
-                Baixar relatório (PDF)
+                Baixar relatório
               </Button>
             )}
             <Button asChild variant="primary" size="md">

@@ -105,3 +105,20 @@ export function calcularFrete(e: EntradaCalculo): ResultadoCalculo {
 export function formatarPercentual(v: number): string {
   return `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
 }
+
+/** Primeiro ano em que CBS e IBS aparecem na nota. */
+export const ANO_INICIO_REFORMA = 2026;
+
+/**
+ * Imposto estimado de um frete já fechado, pelo ano em que ele aconteceu.
+ * O valor do frete é tratado como o total da nota. Antes de 2026 não havia CBS nem IBS.
+ */
+export function impostoDoFrete(valor: number, ano: number, regime: RegimeTributario) {
+  const semImposto = !(valor > 0) || ano < ANO_INICIO_REFORMA;
+  return calcularFrete({
+    modo: "recebo",
+    valor: valor > 0 ? valor : 0,
+    ano: Math.max(ano, ANO_INICIO_REFORMA),
+    regime: semImposto ? "autonomo" : regime,
+  });
+}

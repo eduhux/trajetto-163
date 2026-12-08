@@ -48,7 +48,7 @@ export default function FretesRealizadosPage() {
               size="md"
               onClick={() => setRelatorio(true)}
             >
-              <FileDown className="size-4" /> Baixar relatório (PDF)
+              <FileDown className="size-4" /> Baixar relatório
             </Button>
           ) : undefined
         }
