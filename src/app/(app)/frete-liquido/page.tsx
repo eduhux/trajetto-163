@@ -26,6 +26,7 @@ import {
 } from "@/lib/tributos/calculo";
 import { lerRegimeSalvo, lerValorDigitado, salvarRegime } from "@/features/tributos/regime-salvo";
 import { cn, formatCurrencyBRL } from "@/lib/utils";
+import { EntendaImposto } from "@/features/tributos/entenda-imposto-dialog";
 
 const MODOS: { id: ModoCalculo; titulo: string; ajuda: string }[] = [
   { id: "recebo", titulo: "Quanto sobra", ajuda: "Você já tem o valor do frete" },
@@ -333,7 +334,10 @@ export default function FreteLiquidoPage() {
         </section>
       </div>
 
-      <p className="mt-4 max-w-2xl text-xs text-muted-foreground">{AVISO_ESTIMATIVA}</p>
+      <div className="mt-4 flex flex-col gap-2">
+        <EntendaImposto />
+        <p className="max-w-2xl text-xs text-muted-foreground">{AVISO_ESTIMATIVA}</p>
+      </div>
     </main>
   );
 }
@@ -370,6 +374,8 @@ function Convite() {
           Empresa no regime normal. Conferido com as alíquotas da calculadora oficial da Receita.
         </p>
       </div>
+
+      <EntendaImposto className="mt-3" />
 
       <div className="surface mt-4 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">

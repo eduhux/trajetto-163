@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
 import { LinhaFreteLiquido } from "@/features/tributos/linha-frete-liquido";
+import { EntendaImposto } from "@/features/tributos/entenda-imposto-dialog";
 
 const URGENCIA: Record<Urgencia, { label: string; ponto: string | null }> = {
   normal: { label: "Coleta normal", ponto: null },
@@ -154,11 +155,10 @@ export function FreteCard({
       </div>
 
       {/* Frete liquido: Premium ve o valor, os demais veem o convite */}
-      {!frete.valorACombinar && (
-        <div className="-mt-2 px-5 pb-5">
-          <LinhaFreteLiquido valor={frete.valorFrete} />
-        </div>
-      )}
+      <div className="-mt-2 space-y-2.5 px-5 pb-5">
+        {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
+        <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
+      </div>
     </article>
   );
 }
