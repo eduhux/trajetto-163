@@ -1,5 +1,6 @@
 "use client";
 
+import { SeloVerificado } from "@/components/shared/selo-verificado";
 import {
   AVISO_EMAIL_NAO_CONFIRMADO,
   emailEstaConfirmado,
@@ -174,6 +175,7 @@ export default function ConversaPage() {
           {nomeOutro.charAt(0).toUpperCase()}
         </span>
         <p className="font-medium">{nomeOutro}</p>
+        {reputacao?.motorista?.verificado && <SeloVerificado />}
       </div>
 
       {/* Referência do frete: deixa claro de qual frete é esta conversa.

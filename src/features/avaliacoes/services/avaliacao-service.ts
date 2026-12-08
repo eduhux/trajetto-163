@@ -11,6 +11,7 @@ export interface CandidatoMotorista {
   ehMotorista: boolean;
   avaliacaoMedia: number;
   totalAvaliacoes: number;
+  verificado: boolean;
 }
 
 /** Lista os usuarios que conversaram sobre o frete (via servidor protegido). */

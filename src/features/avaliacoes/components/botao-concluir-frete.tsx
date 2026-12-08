@@ -1,5 +1,6 @@
 "use client";
 
+import { SeloVerificado } from "@/components/shared/selo-verificado";
 import { useState } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -155,6 +156,7 @@ export function BotaoConcluirFrete({
                         {m.nome.charAt(0).toUpperCase()}
                       </span>
                       <span className="font-medium">{m.nome}</span>
+                      {m.verificado && <SeloVerificado />}
                     </span>
                     {m.ehMotorista ? (
                       <Estrelas valor={m.avaliacaoMedia} total={m.totalAvaliacoes} mostrarNumero tamanho="size-3.5" />

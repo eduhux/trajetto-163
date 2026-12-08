@@ -28,7 +28,26 @@ export interface AdminUsuario {
   criadoEm: number;
 }
 
+export interface AdminMotorista {
+  uid: string;
+  nomeCompleto: string;
+  documento: string;
+  telefone: string;
+  email: string;
+  cidade: string;
+  estado: string;
+  cnhNumero: string;
+  cnhCategoria: string;
+  tipoVeiculo: string;
+  placa: string;
+  capacidadeCargaKg: number;
+  verificado: boolean;
+  criadoEm: number;
+}
+
 export type AcaoAdmin =
+  | "motorista_verificar"
+  | "motorista_desverificar"
   | "frete_cancelar"
   | "frete_reativar"
   | "user_suspender"
@@ -43,6 +62,7 @@ async function token(): Promise<string> {
 export async function buscarDadosAdmin(): Promise<{
   fretes: AdminFrete[];
   usuarios: AdminUsuario[];
+  motoristas: AdminMotorista[];
 }> {
   const res = await fetch("/api/admin", {
     headers: { Authorization: `Bearer ${await token()}` },

@@ -22,6 +22,7 @@ export interface ReputacaoPayload {
     cnhCategoria: string;
     rotasPreferidas: string[];
     totalFretesRealizados: number;
+    verificado: boolean;
   } | null;
   avaliacoes: {
     id: string;

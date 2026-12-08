@@ -1,5 +1,6 @@
 "use client";
 
+import { SeloVerificado } from "@/components/shared/selo-verificado";
 import {
   Truck,
   Package,
@@ -101,6 +102,7 @@ export function ReputacaoDialog({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-display text-lg font-semibold">{user.nomeCompleto}</p>
+                  {moto?.verificado && <SeloVerificado />}
                   {ehCarreteiro ? (
                     <Badge variant="lime"><Truck className="size-3" /> Motorista</Badge>
                   ) : (

@@ -101,6 +101,7 @@ export async function GET(req: NextRequest) {
             cnhCategoria: m.cnhCategoria ?? "",
             rotasPreferidas: m.rotasPreferidas ?? [],
             totalFretesRealizados: m.totalFretesRealizados ?? 0,
+            verificado: m.verificado === true,
           }
         : null,
       avaliacoes,

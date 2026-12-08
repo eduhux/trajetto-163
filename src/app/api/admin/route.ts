@@ -38,9 +38,10 @@ export async function GET(req: NextRequest) {
     if (auth instanceof NextResponse) return auth;
 
     const db = getAdminDb();
-    const [fretesSnap, usersSnap] = await Promise.all([
+    const [fretesSnap, usersSnap, motoristasSnap] = await Promise.all([
       db.collection(COLLECTIONS.fretes).orderBy("criadoEm", "desc").limit(60).get(),
       db.collection(COLLECTIONS.users).orderBy("criadoEm", "desc").limit(60).get(),
+      db.collection(COLLECTIONS.motoristas).limit(300).get(),
     ]);
 
     const fretes = fretesSnap.docs.map((d) => {
@@ -75,7 +76,37 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    return NextResponse.json({ fretes, usuarios });
+    // Motoristas para conferir: junta os dados do veiculo com o perfil.
+    const perfis = await Promise.all(
+      motoristasSnap.docs.map((d) => db.collection(COLLECTIONS.users).doc(d.id).get()),
+    );
+    const motoristas = motoristasSnap.docs
+      .map((d, i) => {
+        const m = d.data();
+        const u = perfis[i].exists ? perfis[i].data()! : null;
+        if (!u) return null;
+        return {
+          uid: d.id,
+          nomeCompleto: u.nomeCompleto ?? "Motorista",
+          documento: u.documento ?? "",
+          telefone: u.telefone ?? "",
+          email: u.email ?? "",
+          cidade: u.cidade ?? "",
+          estado: u.estado ?? "",
+          cnhNumero: m.cnhNumero ?? "",
+          cnhCategoria: m.cnhCategoria ?? "",
+          tipoVeiculo: m.tipoVeiculo ?? "",
+          placa: m.placa ?? "",
+          capacidadeCargaKg: m.capacidadeCargaKg ?? 0,
+          verificado: m.verificado === true,
+          criadoEm: ms(u.criadoEm ?? m.criadoEm),
+        };
+      })
+      .filter((m): m is NonNullable<typeof m> => m !== null)
+      // Pendentes primeiro, depois os mais novos.
+      .sort((a, b) => Number(a.verificado) - Number(b.verificado) || b.criadoEm - a.criadoEm);
+
+    return NextResponse.json({ fretes, usuarios, motoristas });
   } catch (e) {
     console.error("Erro admin GET:", e);
     return NextResponse.json({ erro: "Falha ao carregar." }, { status: 500 });
@@ -113,6 +144,21 @@ export async function POST(req: NextRequest) {
       case "user_reativar":
         await db.collection(COLLECTIONS.users).doc(id).update({ suspenso: false, ...carimbo });
         break;
+      case "motorista_verificar":
+      case "motorista_desverificar": {
+        const ref = db.collection(COLLECTIONS.motoristas).doc(id);
+        if (!(await ref.get()).exists) {
+          return NextResponse.json({ erro: "Motorista não encontrado." }, { status: 404 });
+        }
+        const verificar = tipo === "motorista_verificar";
+        await ref.update({
+          verificado: verificar,
+          verificadoEm: verificar ? FieldValue.serverTimestamp() : null,
+          verificadoPor: verificar ? auth.uid : null,
+          ...carimbo,
+        });
+        break;
+      }
       default:
         return NextResponse.json({ erro: "Ação inválida." }, { status: 400 });
     }

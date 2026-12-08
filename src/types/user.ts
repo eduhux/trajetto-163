@@ -60,6 +60,8 @@ export interface MotoristaDoc extends BaseDocument {
   avaliacaoMedia: number; // 0 a 5
   totalAvaliacoes: number;
   totalFretesRealizados: number;
+  // Selo "Verificado": marcado so pela administracao (via servidor).
+  verificado?: boolean;
 }
 
 /** Documento `assinaturas/{id}`. Espelha o estado no Mercado Pago. */

@@ -11,6 +11,7 @@ interface Candidato {
   ehMotorista: boolean;
   avaliacaoMedia: number;
   totalAvaliacoes: number;
+  verificado: boolean;
 }
 
 /**
@@ -73,6 +74,7 @@ export async function GET(req: NextRequest) {
         ehMotorista: !!m,
         avaliacaoMedia: m?.avaliacaoMedia ?? 0,
         totalAvaliacoes: m?.totalAvaliacoes ?? 0,
+        verificado: m?.verificado === true,
       });
     }
 

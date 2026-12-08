@@ -75,6 +75,7 @@ service cloud.firestore {
 
       allow create: if isSelf(uid)
         && request.resource.data.uid == uid
+        && request.resource.data.get('verificado', false) == false
         && request.resource.data.get('avaliacaoMedia', 0) == 0
         && request.resource.data.get('totalAvaliacoes', 0) == 0;
 
@@ -83,7 +84,13 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && request.resource.data.avaliacaoMedia == resource.data.avaliacaoMedia
         && request.resource.data.totalAvaliacoes == resource.data.totalAvaliacoes
-        && request.resource.data.totalFretesRealizados == resource.data.totalFretesRealizados;
+        && request.resource.data.totalFretesRealizados == resource.data.totalFretesRealizados
+        && request.resource.data.get('verificado', false) == resource.data.get('verificado', false)
+        // Depois do selo, CNH e placa so mudam pela administracao.
+        && (resource.data.get('verificado', false) == false
+            || (request.resource.data.get('cnhNumero', '') == resource.data.get('cnhNumero', '')
+                && request.resource.data.get('cnhCategoria', '') == resource.data.get('cnhCategoria', '')
+                && request.resource.data.get('placa', '') == resource.data.get('placa', '')));
 
       allow write: if isAdmin();
     }
