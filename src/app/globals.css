@@ -186,6 +186,7 @@
     --secondary: 40 16% 93%;
     --muted: 40 16% 93%;
     --border: 40 10% 78%;
+    --input: 40 8% 74%;
     background-color: hsl(var(--background));
   }
   .area-app .surface {
@@ -270,6 +271,10 @@
   .faixa-verde .text-trajetto,
   .faixa-grafite .text-trajetto {
     color: #4cc488;
+  }
+  .faixa-verde .fill-trajetto,
+  .faixa-grafite .fill-trajetto {
+    fill: #4cc488;
   }
   .faixa-grafite .border-trajetto\/40 {
     border-color: rgba(76, 196, 136, 0.45);

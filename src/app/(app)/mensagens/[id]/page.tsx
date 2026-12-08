@@ -161,166 +161,117 @@ export default function ConversaPage() {
     }
   }
 
+  const souDono = !!frete && frete.clienteUid === perfil.uid;
+  const temNota = !!reputacao && reputacao.totalAvaliacoes > 0;
+
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col md:h-[calc(100vh-8rem)]">
-      <div className="container flex max-w-2xl items-center gap-3 border-b border-border py-3">
-        <button
-          onClick={() => router.push("/mensagens")}
-          className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground"
-          aria-label="Voltar"
-        >
-          <ArrowLeft className="size-5" />
-        </button>
-        <span className="flex size-9 items-center justify-center rounded-full bg-trajetto/10 font-medium text-trajetto">
-          {nomeOutro.charAt(0).toUpperCase()}
-        </span>
-        <p className="font-medium">{nomeOutro}</p>
-        {reputacao?.motorista?.verificado && <SeloVerificado />}
-      </div>
-
-      {/* Referência do frete: deixa claro de qual frete é esta conversa.
-         Para o dono (cliente) é clicável e abre em "Meus fretes"; para o
-         motorista fica apenas informativo. */}
-      {frete &&
-        (() => {
-          const souDono = frete.clienteUid === perfil.uid;
-          const conteudo = (
-            <>
-              <span className="flex min-w-0 items-center gap-3">
-                <Package className="size-5 shrink-0 text-trajetto" />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <span className="truncate">{frete.cidadeOrigem}</span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {frete.estadoOrigem}
-                    </span>
-                    <ArrowRight className="size-3.5 shrink-0 text-trajetto" />
-                    <span className="truncate">{frete.cidadeDestino}</span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {frete.estadoDestino}
-                    </span>
-                  </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {frete.descricaoCarga}
-                  </span>
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2 text-right">
-                <span>
-                  <span className="block font-mono text-xs text-muted-foreground">
-                    Frete
-                  </span>
-                  <span className="block text-sm font-semibold text-trajetto">
-                    {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
-                  </span>
-                </span>
-                {souDono && (
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                )}
-              </span>
-            </>
-          );
-
-          return (
-            <div className="container max-w-2xl pt-3">
-              {souDono ? (
-                <button
-                  type="button"
-                  onClick={() => router.push(`/meus-fretes/${frete.id}`)}
-                  className="surface surface-hover flex w-full items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
-                >
-                  {conteudo}
-                </button>
-              ) : (
-                <div className="surface flex items-center justify-between gap-3 rounded-2xl p-3.5">
-                  {conteudo}
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-      {/* Card privado de reputação — visível só para os dois da conversa */}
-      <div className="container max-w-2xl pt-3">
-        <button
-          type="button"
-          onClick={() => setReputacaoAberta(true)}
-          className="surface surface-hover flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left"
-        >
-          <span className="flex items-center gap-3">
-            <ShieldCheck className="size-5 shrink-0 text-trajetto" />
-            <span>
-              <span className="block text-sm font-medium">
-                Ver reputação {reputacao?.ehCarreteiro ? "do motorista" : "do cliente"}
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {reputacao && reputacao.totalAvaliacoes > 0
-                  ? `${reputacao.notaMedia.toFixed(1)} · ${reputacao.totalAvaliacoes} ${reputacao.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`
-                  : "Histórico e avaliações antes de fechar"}
-              </span>
+    <div className="container flex h-[calc(100dvh-4rem)] max-w-3xl flex-col py-3 md:h-[calc(100dvh-4.5rem)] md:py-5">
+      <div className="surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+        {/* Cabecalho grafite: com quem e sobre qual frete */}
+        <div className="faixa-grafite bg-carbon-900 text-white">
+          <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
+            <button
+              onClick={() => router.push("/mensagens")}
+              className="rounded-lg p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              aria-label="Voltar"
+            >
+              <ArrowLeft className="size-5" />
+            </button>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#4cc488]/20 font-display text-lg font-medium text-[#4cc488]">
+              {nomeOutro.charAt(0).toUpperCase()}
             </span>
-          </span>
-          {reputacao && reputacao.totalAvaliacoes > 0 ? (
-            <Estrelas valor={reputacao.notaMedia} tamanho="size-3.5" />
-          ) : (
-            <span className="shrink-0 text-xs font-medium text-trajetto">Ver →</span>
-          )}
-        </button>
-      </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate font-medium">{nomeOutro}</p>
+                {reputacao?.motorista?.verificado && (
+                  <SeloVerificado className="bg-[#4cc488]/15 text-[#4cc488]" />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setReputacaoAberta(true)}
+                className="mt-0.5 flex items-center gap-1.5 text-xs text-white/60 transition-colors hover:text-white"
+              >
+                <ShieldCheck className="size-3.5" />
+                {temNota ? (
+                  <>
+                    <Estrelas valor={reputacao!.notaMedia} tamanho="size-3" />
+                    <span>
+                      {reputacao!.notaMedia.toFixed(1)} · {reputacao!.totalAvaliacoes}{" "}
+                      {reputacao!.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}
+                    </span>
+                  </>
+                ) : (
+                  <span>
+                    Ver reputação {reputacao?.ehCarreteiro ? "do motorista" : "do cliente"}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
 
-      <ReputacaoDialog
-        dados={reputacao}
-        nome={nomeOutro}
-        carregando={repCarregando}
-        open={reputacaoAberta}
-        onOpenChange={setReputacaoAberta}
-      />
-
-      {podeAvaliarCliente && (
-        <div className="container max-w-2xl pt-3">
-          <div className="surface flex items-center justify-between gap-3 rounded-2xl p-4">
-            <span className="flex items-center gap-3">
-              <Star className="size-5 shrink-0 text-rodovia-400" />
-              <span>
-                <span className="block text-sm font-medium">Avaliar este cliente</span>
-                <span className="block text-xs text-muted-foreground">
-                  Frete concluído. Conte como foi atender {nomeOutro}.
+          {/* Frete desta conversa. Para o dono abre em "Meus fretes". */}
+          {frete && (
+            <button
+              type="button"
+              disabled={!souDono}
+              onClick={() => souDono && router.push(`/meus-fretes/${frete.id}`)}
+              className="flex w-full items-center justify-between gap-3 border-t border-white/10 px-4 py-2.5 text-left transition-colors enabled:hover:bg-white/5 disabled:cursor-default"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Package className="size-4 shrink-0 text-[#4cc488]" />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-x-1.5 text-sm">
+                    <span>{frete.cidadeOrigem}</span>
+                    <span className="font-mono text-[11px] text-white/50">{frete.estadoOrigem}</span>
+                    <ArrowRight className="size-3.5 shrink-0 text-white/50" />
+                    <span>{frete.cidadeDestino}</span>
+                    <span className="font-mono text-[11px] text-white/50">{frete.estadoDestino}</span>
+                  </span>
+                  <span className="block truncate text-xs text-white/50">{frete.descricaoCarga}</span>
                 </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="tabular font-display text-base font-medium text-[#4cc488]">
+                  {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
+                </span>
+                {souDono && <ChevronRight className="size-4 text-white/50" />}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {podeAvaliarCliente && (
+          <div className="flex items-center justify-between gap-3 border-b border-rodovia/30 bg-rodovia/10 px-4 py-2.5">
+            <span className="flex items-center gap-2.5 text-sm">
+              <Star className="size-4 shrink-0 text-rodovia-500" />
+              <span>
+                Frete concluído. <span className="text-muted-foreground">Conte como foi atender {nomeOutro}.</span>
               </span>
             </span>
             <Button variant="primary" size="sm" onClick={() => setAvaliarAberto(true)}>
               Avaliar
             </Button>
           </div>
+        )}
+
+        {/* Mensagens */}
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f3ee]">
+          <div className="flex flex-col gap-2 px-3 py-4 sm:px-5">
+            {mensagens.length === 0 && (
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                Diga olá e combine os detalhes do frete.
+              </p>
+            )}
+            {mensagens.map((m) => (
+              <MensagemBolha key={m.id} mensagem={m} minha={m.autorUid === perfil.uid} />
+            ))}
+            <div ref={fimRef} />
+          </div>
         </div>
-      )}
 
-      {frete && (
-        <AvaliarClienteDialog
-          freteId={frete.id}
-          clienteNome={nomeOutro}
-          open={avaliarAberto}
-          onOpenChange={setAvaliarAberto}
-          onAvaliado={() => setClienteAvaliadoLocal(true)}
-        />
-      )}
-
-      <div className="flex-1 overflow-y-auto">
-        <div className="container flex max-w-2xl flex-col gap-2 py-4">
-          {mensagens.length === 0 && (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              Diga olá e combine os detalhes do frete.
-            </p>
-          )}
-          {mensagens.map((m) => (
-            <MensagemBolha key={m.id} mensagem={m} minha={m.autorUid === perfil.uid} />
-          ))}
-          <div ref={fimRef} />
-        </div>
-      </div>
-
-      <div className="border-t border-border bg-card">
-        <div className="container max-w-2xl py-3">
+        {/* Caixa de envio */}
+        <div className="border-t border-foreground/10 bg-card px-3 py-3 sm:px-4">
           {aviso && (
             <p className="mb-2 rounded-lg border border-trajetto/30 bg-trajetto/10 px-3 py-2 text-xs text-trajetto">
               {aviso}
@@ -341,12 +292,9 @@ export default function ConversaPage() {
               disabled={enviandoAnexo}
               aria-label="Anexar foto ou documento"
               title="Anexar foto ou documento"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
             >
-              {enviandoAnexo ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <Paperclip className="size-4" />
-              )}
+              {enviandoAnexo ? <Loader2 className="animate-spin" /> : <Paperclip className="size-4" />}
             </Button>
             <Input
               value={texto}
@@ -362,18 +310,38 @@ export default function ConversaPage() {
               }}
               placeholder="Escreva uma mensagem..."
               autoComplete="off"
+              className="rounded-full border-foreground/15 bg-[#f5f3ee] px-4"
             />
             <Button
               size="icon"
               onClick={enviar}
               disabled={enviando || !texto.trim()}
               aria-label="Enviar"
+              className="shrink-0 rounded-full"
             >
               {enviando ? <Loader2 className="animate-spin" /> : <SendHorizonal className="size-4" />}
             </Button>
           </div>
         </div>
       </div>
+
+      <ReputacaoDialog
+        dados={reputacao}
+        nome={nomeOutro}
+        carregando={repCarregando}
+        open={reputacaoAberta}
+        onOpenChange={setReputacaoAberta}
+      />
+
+      {frete && (
+        <AvaliarClienteDialog
+          freteId={frete.id}
+          clienteNome={nomeOutro}
+          open={avaliarAberto}
+          onOpenChange={setAvaliarAberto}
+          onAvaliado={() => setClienteAvaliadoLocal(true)}
+        />
+      )}
     </div>
   );
 }

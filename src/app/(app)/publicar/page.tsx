@@ -15,12 +15,12 @@ export default function PublicarPage() {
       </p>
 
       {ehMotorista ? (
-        <div className="mt-6 rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+        <div className="surface mt-6 rounded-2xl p-5 text-sm text-muted-foreground">
           Sua conta é de motorista. A publicação de fretes é para clientes que
           precisam enviar carga. Use a busca para encontrar cargas disponíveis.
         </div>
       ) : (
-        <div className="mt-8">
+        <div className="surface mt-8 rounded-2xl p-5 sm:p-7">
           <PublicarFreteForm />
         </div>
       )}

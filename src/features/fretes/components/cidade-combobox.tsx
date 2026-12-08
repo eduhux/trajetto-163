@@ -61,7 +61,7 @@ export function CidadeCombobox({
           }
         }}
         className={cn(
-          "flex h-11 w-full items-center justify-between rounded-lg border bg-background px-3.5 text-left text-sm transition-colors",
+          "flex h-11 w-full items-center justify-between rounded-lg border bg-card px-3.5 text-left text-sm transition-colors",
           invalido ? "border-destructive" : "border-input",
           semEstado ? "cursor-not-allowed opacity-60" : "hover:border-trajetto/40",
         )}

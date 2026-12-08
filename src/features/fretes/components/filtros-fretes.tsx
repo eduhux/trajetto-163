@@ -33,7 +33,7 @@ export const FILTROS_PADRAO: FiltrosFrete = {
 };
 
 const selectCls =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-trajetto";
+  "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus:border-trajetto";
 
 function temFiltroAtivo(f: FiltrosFrete): boolean {
   return (

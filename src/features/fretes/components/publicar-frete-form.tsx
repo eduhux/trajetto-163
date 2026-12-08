@@ -121,8 +121,10 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-4 rounded-xl border border-border p-4">
-          <p className="font-mono text-xs text-trajetto">Origem</p>
+        <div className="space-y-4 rounded-xl bg-secondary p-4">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <span className="size-2.5 rounded-full border-2 border-foreground/50" /> Origem
+          </p>
           <Field label="Estado" htmlFor="estadoOrigem" error={errors.estadoOrigem?.message}>
             <Select id="estadoOrigem" defaultValue="" aria-invalid={!!errors.estadoOrigem} {...register("estadoOrigem")}>
               <option value="" disabled>UF</option>
@@ -147,8 +149,10 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
           </Field>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-border p-4">
-          <p className="font-mono text-xs text-trajetto">Destino</p>
+        <div className="space-y-4 rounded-xl bg-secondary p-4">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <span className="size-2.5 rounded-full bg-trajetto" /> Destino
+          </p>
           <Field label="Estado" htmlFor="estadoDestino" error={errors.estadoDestino?.message}>
             <Select id="estadoDestino" defaultValue="" aria-invalid={!!errors.estadoDestino} {...register("estadoDestino")}>
               <option value="" disabled>UF</option>
@@ -197,7 +201,7 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
         </Field>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background/30 p-3 text-sm">
+      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-secondary p-3.5 text-sm">
         <input
           type="checkbox"
           className="size-4 shrink-0 cursor-pointer accent-trajetto"
