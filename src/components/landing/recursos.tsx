@@ -13,6 +13,7 @@ import {
 import { Reveal } from "@/components/shared/reveal";
 import { MarcoKm } from "@/components/shared/marco-km";
 import { cn } from "@/lib/utils";
+import { MiniChatAnimado, MiniMapaAnimado } from "@/components/landing/vitrine-animada";
 
 type Plano = "gratis" | "premium";
 type Publico = "Cliente" | "Motorista";
@@ -36,12 +37,13 @@ function Recurso({
   return (
     <article
       className={cn(
-        "surface flex h-full flex-col overflow-hidden rounded-3xl",
-        plano === "premium" && "premium-borda",
+        "flex h-full flex-col overflow-hidden rounded-3xl shadow-[0_1px_2px_rgba(31,36,33,0.06),0_22px_44px_-26px_rgba(31,36,33,0.45)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgba(31,36,33,0.06),0_30px_56px_-26px_rgba(31,36,33,0.55)]",
+        // Premium: borda dourada (a classe já pinta o fundo); grátis: borda neutra.
+        plano === "premium" ? "premium-borda" : "border border-foreground/[0.09] bg-card",
         className,
       )}
     >
-      <div className="relative flex min-h-[200px] flex-1 items-center justify-center overflow-hidden bg-secondary/70 p-5 sm:p-6">
+      <div className="relative flex min-h-[200px] flex-1 items-center justify-center overflow-hidden border-b border-foreground/[0.07] bg-[#efece4] p-5 sm:p-6">
         {children}
       </div>
       <div className="p-5 sm:p-6">
@@ -72,29 +74,9 @@ function Recurso({
 
 function MiniCustoViagem() {
   return (
-    <div className="grid w-full max-w-[560px] gap-3 sm:grid-cols-[1.3fr_1fr]">
-      {/* Mapa desenhado */}
-      <div className="relative h-44 overflow-hidden rounded-2xl bg-[#ecebe6] sm:h-full">
-        <svg viewBox="0 0 300 200" className="absolute inset-0 size-full" aria-hidden>
-          <path d="M20 160 C 70 150, 90 120, 130 112 S 200 70, 280 40" fill="none" stroke="#1f2421" strokeOpacity="0.15" strokeWidth="9" strokeLinecap="round" />
-          <path d="M20 160 C 70 150, 90 120, 130 112 S 200 70, 280 40" fill="none" stroke="#0b6b3a" strokeWidth="4" strokeLinecap="round" />
-          {[
-            [70, 146],
-            [118, 115],
-            [168, 96],
-            [214, 70],
-            [252, 52],
-          ].map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="5" fill="#e8a317" stroke="#fff" strokeWidth="2" />
-          ))}
-          <circle cx="20" cy="160" r="7" fill="#0b6b3a" stroke="#fff" strokeWidth="3" />
-          <circle cx="280" cy="40" r="7" fill="#fff" stroke="#1f2421" strokeWidth="3" />
-        </svg>
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-carbon-900 px-2.5 py-1 font-mono text-[11px] text-white">930 km</span>
-          <span className="rounded-full bg-rodovia-300 px-2.5 py-1 text-[11px] font-medium text-[#3b2800]">14 pedágios</span>
-        </div>
-      </div>
+    <div className="grid w-full max-w-[620px] gap-3 sm:grid-cols-[1.45fr_1fr]">
+      {/* Mapa com o trajeto */}
+      <MiniMapaAnimado />
       {/* Contas */}
       <div className="rounded-2xl bg-carbon-900 p-4 text-white">
         <p className="font-mono text-[11px] text-white/55">Custo da viagem</p>
@@ -172,22 +154,6 @@ function MiniBusca() {
             <Calendar className="size-2.5" /> 18/12
           </span>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function MiniChat() {
-  return (
-    <div className="w-full max-w-[290px] space-y-2">
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-foreground/10 bg-card px-3 py-2 text-xs">
-        Boa tarde! Consigo carregar dia 18 cedo em Cajamar.
-      </div>
-      <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-trajetto px-3 py-2 text-xs text-white">
-        Fechado. Descarga com hora marcada em Campo Grande.
-      </div>
-      <div className="max-w-[60%] rounded-2xl rounded-bl-md border border-foreground/10 bg-card px-3 py-2 text-xs">
-        Pode mandar a nota por aqui.
       </div>
     </div>
   );
@@ -293,7 +259,7 @@ export function Recursos() {
   return (
     <section
       id="recursos"
-      className="relative border-y border-foreground/[0.06] bg-secondary/50 py-20 md:py-28"
+      className="relative border-y border-foreground/[0.06] bg-[#e7e3d9] py-20 md:py-28"
     >
       <div className="container">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -358,7 +324,7 @@ export function Recursos() {
               plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
-              <MiniChat />
+              <MiniChatAnimado />
             </Recurso>
           </Reveal>
           <Reveal className="md:col-span-2" delay={0.12}>
