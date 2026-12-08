@@ -35,11 +35,17 @@ service firebase.storage {
     }
 
     // Anexos do chat (fotos/documentos trocados na negociacao do frete).
-    // Apenas usuarios logados. O link so aparece dentro da conversa, que e
-    // protegida no Firestore (somente os participantes a leem).
+    // So os dois participantes da conversa (lidos no Firestore) enviam e
+    // abrem os arquivos. Anexo enviado nao pode ser trocado nem apagado.
     match /conversas/{conversaId}/{arquivo} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn() && anexoChatValido();
+      function ehParticipante() {
+        return isSignedIn() && request.auth.uid in
+          firestore.get(/databases/(default)/documents/conversas/$(conversaId))
+            .data.participantes;
+      }
+      allow read: if ehParticipante();
+      allow create: if ehParticipante() && anexoChatValido() && resource == null;
+      allow update, delete: if false;
     }
   }
 }
