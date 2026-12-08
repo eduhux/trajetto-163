@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -13,6 +14,7 @@ import {
   Shield,
   Calculator,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { sair } from "@/features/auth/services/auth-service";
@@ -49,6 +51,15 @@ export function AppHeader() {
     NAV.push({ href: "/admin", label: "Admin", icon: Shield });
   }
 
+  // No celular, centraliza o item ativo na faixa do menu.
+  const menuMobileRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = menuMobileRef.current;
+    const ativo = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !ativo) return;
+    nav.scrollLeft = ativo.offsetLeft - (nav.clientWidth - ativo.offsetWidth) / 2;
+  }, [pathname]);
+
   // Mantem o contador global de mensagens nao lidas atualizado.
   useTotalNaoLidas();
 
@@ -57,36 +68,78 @@ export function AppHeader() {
     router.replace("/");
   }
 
-  function Badge() {
+  function Badge({ escuro }: { escuro?: boolean }) {
     if (naoLidas <= 0) return null;
     return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-trajetto text-xs font-semibold text-white">
+      <span
+        className={cn(
+          "flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold",
+          escuro ? "bg-[#4cc488] text-carbon-900" : "bg-trajetto text-white",
+        )}
+      >
         {naoLidas > 9 ? "9+" : naoLidas}
       </span>
+    );
+  }
+
+  /** Ponto dourado que marca o recurso Premium no menu. */
+  function PontoPremium() {
+    return (
+      <span
+        aria-hidden
+        className="selo-premium block size-1.5 rounded-full border-0 p-0 shadow-none"
+      />
     );
   }
 
   return (
     <header className="glass sticky top-0 z-40">
       <div className="container flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6">
           <Logo size="sm" />
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Menu principal"
+            className="hidden items-center gap-0.5 rounded-full border border-foreground/[0.08] bg-card/80 p-1 shadow-[0_1px_2px_rgba(31,36,33,0.05),0_6px_18px_-12px_rgba(31,36,33,0.35)] md:flex"
+          >
             {NAV.map((n) => {
               const ativo = pathname === n.href || pathname.startsWith(n.href + "/");
               return (
                 <Link
                   key={n.href}
                   href={n.href}
+                  title={n.label}
+                  aria-current={ativo ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                    "group relative flex h-9 items-center gap-2 rounded-full px-3 text-sm transition-colors duration-200",
                     ativo
-                      ? "bg-secondary text-foreground shadow-[inset_0_0_0_1px_rgba(31,36,33,0.08)]"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "text-white"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                   )}
                 >
-                  <n.icon className="size-4" /> {n.label}
-                  {n.href === "/mensagens" && <Badge />}
+                  {ativo && (
+                    <motion.span
+                      layoutId="menu-ativo"
+                      className="absolute inset-0 rounded-full bg-carbon-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_14px_-6px_rgba(31,36,33,0.55)]"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <n.icon
+                    className={cn(
+                      "relative size-4 transition-transform duration-200 group-hover:scale-110",
+                      ativo && "text-[#4cc488]",
+                    )}
+                  />
+                  <span className="relative hidden xl:inline">{n.label}</span>
+                  {n.href === "/frete-liquido" && (
+                    <span className="relative">
+                      <PontoPremium />
+                    </span>
+                  )}
+                  {n.href === "/mensagens" && (
+                    <span className="relative">
+                      <Badge escuro={ativo} />
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -119,20 +172,42 @@ export function AppHeader() {
       </div>
 
       {/* Navegação mobile */}
-      <nav className="flex items-center gap-1 overflow-x-auto border-t border-border px-3 py-2 md:hidden">
+      <nav
+        ref={menuMobileRef}
+        aria-label="Menu principal"
+        className="relative flex items-center gap-1 overflow-x-auto border-t border-border px-3 py-2 [scrollbar-width:none] md:hidden"
+      >
         {NAV.map((n) => {
           const ativo = pathname === n.href || pathname.startsWith(n.href + "/");
           return (
             <Link
               key={n.href}
               href={n.href}
+              aria-current={ativo ? "page" : undefined}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors",
-                ativo ? "bg-secondary text-foreground" : "text-muted-foreground",
+                "relative flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs transition-colors",
+                ativo ? "text-white" : "text-muted-foreground",
               )}
             >
-              <n.icon className="size-3.5" /> {n.label}
-              {n.href === "/mensagens" && <Badge />}
+              {ativo && (
+                <motion.span
+                  layoutId="menu-ativo-mobile"
+                  className="absolute inset-0 rounded-full bg-carbon-900"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <n.icon className={cn("relative size-3.5", ativo && "text-[#4cc488]")} />
+              <span className="relative">{n.label}</span>
+              {n.href === "/frete-liquido" && (
+                <span className="relative">
+                  <PontoPremium />
+                </span>
+              )}
+              {n.href === "/mensagens" && (
+                <span className="relative">
+                  <Badge escuro={ativo} />
+                </span>
+              )}
             </Link>
           );
         })}
