@@ -149,10 +149,16 @@ export function FreteCard({
             {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
           </p>
           <p className="truncate text-xs text-muted-foreground">por {frete.clienteNome}</p>
-          {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
         </div>
         {acao && <div className="shrink-0">{acao}</div>}
       </div>
+
+      {/* Frete liquido: Premium ve o valor, os demais veem o convite */}
+      {!frete.valorACombinar && (
+        <div className="-mt-2 px-5 pb-5">
+          <LinhaFreteLiquido valor={frete.valorFrete} />
+        </div>
+      )}
     </article>
   );
 }

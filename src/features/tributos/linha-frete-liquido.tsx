@@ -32,16 +32,25 @@ export function LinhaFreteLiquido({ valor }: { valor: number }) {
     return (
       <Link
         href={href}
-        className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        className="flex w-full items-center justify-between gap-2 rounded-lg border border-rodovia/35 bg-rodovia/10 px-3 py-2 text-xs font-medium text-[#8a5d05] transition-colors hover:bg-rodovia/20"
       >
-        <Lock className="size-3" /> Quanto sobra depois da CBS e do IBS
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Lock className="size-3.5 shrink-0" />
+          <span className="truncate">Veja quanto sobra depois da CBS e do IBS</span>
+        </span>
+        <span className="shrink-0 rounded-md bg-rodovia-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+          Premium
+        </span>
       </Link>
     );
   }
 
   if (regime !== "regular") {
     return (
-      <Link href={href} className="mt-2 block text-xs text-muted-foreground hover:text-foreground">
+      <Link
+        href={href}
+        className="block rounded-lg border border-trajetto/20 bg-trajetto/[0.07] px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-trajetto/[0.12]"
+      >
         Sem CBS e IBS por fora no seu regime
       </Link>
     );
@@ -51,11 +60,20 @@ export function LinhaFreteLiquido({ valor }: { valor: number }) {
   return (
     <Link
       href={href}
-      className="mt-2 block text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="flex w-full items-center justify-between gap-3 rounded-lg border border-trajetto/20 bg-trajetto/[0.07] px-3 py-2 transition-colors hover:bg-trajetto/[0.12]"
     >
-      Líquido em {ANO_PADRAO}{" "}
-      <span className="tabular font-mono text-foreground">{formatCurrencyBRL(r.liquido)}</span>
-      <span className="text-muted-foreground/70"> · CBS e IBS {formatCurrencyBRL(r.impostos)}</span>
+      <span className="min-w-0">
+        <span className="block text-[11px] text-muted-foreground">Líquido em {ANO_PADRAO}</span>
+        <span className="tabular block font-mono text-sm font-semibold text-trajetto">
+          {formatCurrencyBRL(r.liquido)}
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="block text-[11px] text-muted-foreground">CBS e IBS</span>
+        <span className="tabular block font-mono text-xs text-foreground/80">
+          {formatCurrencyBRL(r.impostos)}
+        </span>
+      </span>
     </Link>
   );
 }
