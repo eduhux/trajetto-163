@@ -13,6 +13,7 @@ import {
   PackageCheck,
   Shield,
   Calculator,
+  type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/shared/logo";
@@ -23,6 +24,14 @@ import { useTotalNaoLidas } from "@/features/chat/hooks/use-total-nao-lidas";
 import { useUIStore } from "@/stores";
 import { cn } from "@/lib/utils";
 
+interface ItemMenu {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Outras páginas que acendem este item. */
+  tambem?: string[];
+}
+
 export function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
@@ -30,12 +39,12 @@ export function AppHeader() {
   const { perfil } = useAuth();
 
   const ehMotorista = perfil?.tipoConta === "motorista";
-  const NAV = ehMotorista
+  const NAV: ItemMenu[] = ehMotorista
     ? [
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
-        { href: "/frete-liquido", label: "Frete líquido", icon: Calculator },
+        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
       ]
     : [
@@ -43,12 +52,12 @@ export function AppHeader() {
         { href: "/publicar", label: "Publicar frete", icon: PlusCircle },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/meus-fretes", label: "Meus fretes", icon: Boxes },
-        { href: "/frete-liquido", label: "Frete líquido", icon: Calculator },
+        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
       ];
 
   if (perfil?.admin) {
-    NAV.push({ href: "/admin", label: "Admin", icon: Shield });
+    NAV.push({ href: "/admin", label: "Admin", icon: Shield, tambem: [] });
   }
 
   // No celular, centraliza o item ativo na faixa do menu.
@@ -102,7 +111,10 @@ export function AppHeader() {
             className="hidden items-center gap-0.5 rounded-full border border-foreground/[0.08] bg-card/80 p-1 shadow-[0_1px_2px_rgba(31,36,33,0.05),0_6px_18px_-12px_rgba(31,36,33,0.35)] md:flex"
           >
             {NAV.map((n) => {
-              const ativo = pathname === n.href || pathname.startsWith(n.href + "/");
+              const ativo =
+                pathname === n.href ||
+                pathname.startsWith(n.href + "/") ||
+                (n.tambem ?? []).some((t) => pathname.startsWith(t));
               return (
                 <Link
                   key={n.href}
@@ -130,7 +142,7 @@ export function AppHeader() {
                     )}
                   />
                   <span className="relative hidden xl:inline">{n.label}</span>
-                  {n.href === "/frete-liquido" && (
+                  {n.href === "/custo-viagem" && (
                     <span className="relative">
                       <PontoPremium />
                     </span>
@@ -178,7 +190,10 @@ export function AppHeader() {
         className="relative flex items-center gap-1 overflow-x-auto border-t border-border px-3 py-2 [scrollbar-width:none] md:hidden"
       >
         {NAV.map((n) => {
-          const ativo = pathname === n.href || pathname.startsWith(n.href + "/");
+          const ativo =
+                pathname === n.href ||
+                pathname.startsWith(n.href + "/") ||
+                (n.tambem ?? []).some((t) => pathname.startsWith(t));
           return (
             <Link
               key={n.href}
@@ -198,7 +213,7 @@ export function AppHeader() {
               )}
               <n.icon className={cn("relative size-3.5", ativo && "text-[#4cc488]")} />
               <span className="relative">{n.label}</span>
-              {n.href === "/frete-liquido" && (
+              {n.href === "/custo-viagem" && (
                 <span className="relative">
                   <PontoPremium />
                 </span>

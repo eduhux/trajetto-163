@@ -477,3 +477,12 @@
     animation: none !important;
   }
 }
+
+/* Mapa da rota: fundo em tons neutros para a rota verde se destacar */
+.mapa-rota .mapa-rota-tiles {
+  filter: grayscale(0.9) contrast(0.95) brightness(1.04);
+}
+.mapa-rota.leaflet-container {
+  font-family: inherit;
+  background: #ecebe6;
+}

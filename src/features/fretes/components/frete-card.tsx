@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Calendar, CheckCircle2, ChevronDown, Clock, Sparkles, Weight, XCircle } from "lucide-react";
+import Link from "next/link";
+import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Weight, XCircle } from "lucide-react";
 import { formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
@@ -173,7 +174,15 @@ export function FreteCard({
       <div className="mt-auto space-y-2.5 px-4 pb-4 pt-3">
         {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
+          <div className="flex flex-col items-start gap-1.5">
+            <Link
+              href={`/custo-viagem?de=${encodeURIComponent(`${frete.estadoOrigem}|${frete.cidadeOrigem}`)}&para=${encodeURIComponent(`${frete.estadoDestino}|${frete.cidadeDestino}`)}${frete.valorACombinar ? "" : `&valor=${frete.valorFrete}`}`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-trajetto underline-offset-4 hover:underline"
+            >
+              <Route className="size-3.5" /> Custo da viagem e piso ANTT
+            </Link>
+            <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
+          </div>
           {acao && <div className="ml-auto shrink-0">{acao}</div>}
         </div>
       </div>

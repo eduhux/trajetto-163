@@ -27,6 +27,7 @@ import {
 import { lerRegimeSalvo, lerValorDigitado, salvarRegime } from "@/features/tributos/regime-salvo";
 import { cn, formatCurrencyBRL } from "@/lib/utils";
 import { EntendaImposto } from "@/features/tributos/entenda-imposto-dialog";
+import { AbasCalculadoras } from "@/features/custos/abas-calculadoras";
 
 const MODOS: { id: ModoCalculo; titulo: string; ajuda: string }[] = [
   { id: "recebo", titulo: "Quanto sobra", ajuda: "Você já tem o valor do frete" },
@@ -121,11 +122,8 @@ export default function FreteLiquidoPage() {
 
   return (
     <main className="container max-w-4xl py-10">
-      <div className="flex items-center gap-2">
-        <span className="selo-premium rounded-md px-2 py-0.5 text-xs font-semibold">Premium</span>
-        <span className="font-mono text-xs text-muted-foreground">Reforma Tributária</span>
-      </div>
-      <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
+      <AbasCalculadoras />
+      <h1 className="mt-5 font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
       <p className="mt-1 max-w-xl text-muted-foreground">
         Veja quanto sobra de um frete depois da CBS e do IBS, ou quanto cobrar para receber o
         valor que você quer.
@@ -354,7 +352,8 @@ function Convite() {
   const exemplo = calcularFrete({ modo: "recebo", valor: 5000, ano: ANO_PADRAO, regime: "regular" });
   return (
     <main className="container max-w-2xl py-10">
-      <h1 className="font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
+      <AbasCalculadoras />
+      <h1 className="mt-5 font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
       <p className="mt-1 text-muted-foreground">
         A partir de {ANO_PADRAO} a CBS passa a ser cobrada de verdade. Saiba quanto sobra de cada
         frete e quanto cobrar para não sair no prejuízo.

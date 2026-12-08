@@ -29,6 +29,7 @@ const CARDS: {
       "Publicações ilimitadas",
       "Anúncios em destaque",
       "Selo Premium e prioridade na busca",
+      "Custo da viagem com mapa e piso ANTT",
       "Frete líquido com CBS e IBS",
       "Relatório e planilha para o contador",
       "Estatísticas avançadas",
