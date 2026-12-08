@@ -28,7 +28,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="area-app min-h-screen">
       <AppHeader />
       <FaixaConfirmarEmail />
       {children}

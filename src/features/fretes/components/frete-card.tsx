@@ -52,42 +52,44 @@ export function FreteCard({
         ativo ? "surface-hover" : "opacity-75 transition-opacity hover:opacity-100",
       )}
     >
-      <div className="p-5">
-        {/* Cabecalho da ordem */}
+      {/* Faixa grafite: numero da ordem e a rota */}
+      <div className="rounded-t-[15px] bg-carbon-900 px-5 pb-5 pt-4 text-white">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-xs text-muted-foreground">
-            Ordem <span className="tabular text-foreground/80">{numeroOrdem(frete.id)}</span>
+          <span className="font-mono text-xs text-white/55">
+            Ordem <span className="tabular text-white/85">{numeroOrdem(frete.id)}</span>
           </span>
           {finalizado ? (
-            <Badge variant="success">
+            <Badge className="border-[#4cc488]/40 bg-[#4cc488]/15 text-[#4cc488]">
               <CheckCircle2 className="size-3" /> Finalizado
             </Badge>
           ) : cancelado ? (
-            <Badge variant="destructive">
+            <Badge className="border-red-300/40 bg-red-400/15 text-red-300">
               <XCircle className="size-3" /> Cancelado
             </Badge>
           ) : frete.destaque ? (
-            <Badge variant="lime">Destaque</Badge>
+            <Badge className="border-rodovia/40 bg-rodovia/20 text-rodovia-300">Destaque</Badge>
           ) : null}
         </div>
 
         {/* Rota: um trecho de estrada entre origem e destino */}
         <div className="mt-4 grid grid-cols-[12px_1fr] gap-x-3">
-          <span className="mt-[7px] size-2.5 rounded-full border-2 border-muted-foreground" />
+          <span className="mt-[7px] size-2.5 rounded-full border-2 border-white/60" />
           <p className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-lg font-medium leading-tight">{frete.cidadeOrigem}</span>
-            <span className="font-mono text-xs text-muted-foreground">{frete.estadoOrigem}</span>
+            <span className="font-mono text-xs text-white/55">{frete.estadoOrigem}</span>
           </p>
-          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-foreground/25" />
+          <span className="mx-auto my-1 h-4 w-px border-l border-dashed border-white/30" />
           <span />
-          <span className={cn("mt-[7px] size-2.5 rounded-full", ativo ? "bg-trajetto" : "bg-muted-foreground")} />
+          <span className={cn("mt-[7px] size-2.5 rounded-full", ativo ? "bg-[#4cc488]" : "bg-white/50")} />
           <p className="flex min-w-0 items-baseline gap-2">
             <span className="truncate text-lg font-medium leading-tight">{frete.cidadeDestino}</span>
-            <span className="font-mono text-xs text-muted-foreground">{frete.estadoDestino}</span>
+            <span className="font-mono text-xs text-white/55">{frete.estadoDestino}</span>
           </p>
         </div>
+      </div>
 
-        <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">{frete.descricaoCarga}</p>
+      <div className="px-5 pb-5 pt-4">
+        <p className="line-clamp-2 text-sm text-muted-foreground">{frete.descricaoCarga}</p>
 
         {/* Dados da carga */}
         <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
@@ -139,8 +141,8 @@ export function FreteCard({
           <p className="text-xs text-muted-foreground">Valor do frete</p>
           <p
             className={cn(
-              "tabular font-display text-2xl font-medium tracking-tight",
-              frete.valorACombinar ? "text-muted-foreground" : "text-foreground",
+              "tabular font-display text-3xl font-medium tracking-tight",
+              frete.valorACombinar ? "text-foreground/70" : "text-trajetto",
             )}
           >
             {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}

@@ -178,6 +178,29 @@
     box-shadow: 0 6px 20px -10px rgba(31, 36, 33, 0.18);
   }
 
+  /* Area interna (painel, fretes, chat): fundo areia mais escuro e cartoes
+     brancos com borda e sombra nitidas, para nada se misturar com o fundo. */
+  .area-app {
+    --background: 40 14% 88%;
+    --card: 0 0% 100%;
+    --secondary: 40 16% 93%;
+    --muted: 40 16% 93%;
+    --border: 40 10% 78%;
+    background-color: hsl(var(--background));
+  }
+  .area-app .surface {
+    border-color: rgba(31, 36, 33, 0.13);
+    box-shadow:
+      0 1px 2px rgba(31, 36, 33, 0.06),
+      0 8px 24px -14px rgba(31, 36, 33, 0.22);
+  }
+  .area-app .surface-hover:hover {
+    border-color: rgba(31, 36, 33, 0.26);
+    box-shadow:
+      0 1px 2px rgba(31, 36, 33, 0.08),
+      0 14px 32px -14px rgba(31, 36, 33, 0.3);
+  }
+
   /* Ordem de carga: picote entre o corpo e o canhoto do card de frete */
   .picote {
     position: relative;

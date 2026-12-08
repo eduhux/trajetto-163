@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
 import {
   PlusCircle,
   Search,
@@ -17,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FreteCard } from "@/features/fretes/components/frete-card";
+import { StatCard, AcaoCard } from "@/features/painel/components/cartoes-painel";
 import { OnboardingTutorial } from "@/components/shared/onboarding-tutorial";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useUIStore } from "@/stores";
@@ -118,9 +118,9 @@ export default function PainelPage() {
       </p>
 
       {/* Números úteis */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <StatCard key={s.rotulo} {...s} />
+      <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
+        {stats.map((s, i) => (
+          <StatCard key={s.rotulo} {...s} destaque={i === 0} />
         ))}
       </div>
 
@@ -132,6 +132,7 @@ export default function PainelPage() {
             icone={PlusCircle}
             titulo="Publicar um frete"
             descricao="Anuncie uma carga em menos de 1 minuto."
+            principal
           />
         )}
         <AcaoCard
@@ -139,6 +140,7 @@ export default function PainelPage() {
           icone={Search}
           titulo="Buscar fretes"
           descricao="Veja as cargas disponíveis no corredor SP ⇄ MS."
+          principal={ehMotorista}
         />
       </div>
 
@@ -186,7 +188,7 @@ export default function PainelPage() {
       {!isPremium(perfil.plano) && (
         <div className="surface relative mt-4 flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-rodovia/15 text-rodovia-500">
               <Sparkles className="size-5" />
             </span>
             <div>
@@ -206,53 +208,6 @@ export default function PainelPage() {
         <OnboardingTutorial tipoConta={perfil.tipoConta} onClose={fecharTutorial} />
       )}
     </main>
-  );
-}
-
-function StatCard({
-  icone: Icone,
-  valor,
-  rotulo,
-  sub,
-}: {
-  icone: LucideIcon;
-  valor: string;
-  rotulo: string;
-  sub?: string;
-}) {
-  return (
-    <div className="surface rounded-2xl p-5">
-      <span className="inline-flex size-9 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground">
-        <Icone className="size-[18px]" strokeWidth={1.5} />
-      </span>
-      <p className="tabular mt-4 font-display text-3xl font-medium tracking-tight">{valor}</p>
-      <p className="text-sm text-muted-foreground">{rotulo}</p>
-      {sub && <p className="mt-0.5 text-xs text-muted-foreground/70">{sub}</p>}
-    </div>
-  );
-}
-
-function AcaoCard({
-  href,
-  icone: Icone,
-  titulo,
-  descricao,
-}: {
-  href: string;
-  icone: LucideIcon;
-  titulo: string;
-  descricao: string;
-}) {
-  return (
-    <Link href={href} className="surface surface-hover group flex items-center gap-4 rounded-2xl p-5">
-      <span className="flex size-10 items-center justify-center rounded-lg border border-foreground/[0.08] bg-secondary text-muted-foreground transition-colors group-hover:text-foreground">
-        <Icone className="size-5" />
-      </span>
-      <div>
-        <p className="font-medium">{titulo}</p>
-        <p className="text-sm text-muted-foreground">{descricao}</p>
-      </div>
-    </Link>
   );
 }
 
