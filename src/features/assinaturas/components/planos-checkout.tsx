@@ -28,6 +28,7 @@ const CARDS: {
       "Publicações ilimitadas",
       "Anúncios em destaque",
       "Selo Premium e prioridade na busca",
+      "Frete líquido com CBS e IBS",
       "Estatísticas avançadas",
       "Suporte prioritário",
     ],

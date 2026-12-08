@@ -194,7 +194,7 @@ export default function PainelPage() {
             <div>
               <p className="font-medium">Seja Premium</p>
               <p className="text-sm text-muted-foreground">
-                Publicações ilimitadas e destaque nos anúncios.
+                Publicações ilimitadas, destaque e o frete líquido com CBS e IBS.
               </p>
             </div>
           </div>

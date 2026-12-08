@@ -11,6 +11,7 @@ import {
   MessageSquare,
   PackageCheck,
   Shield,
+  Calculator,
 } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function AppHeader() {
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
+        { href: "/frete-liquido", label: "Frete líquido", icon: Calculator },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
       ]
     : [
@@ -39,6 +41,7 @@ export function AppHeader() {
         { href: "/publicar", label: "Publicar frete", icon: PlusCircle },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/meus-fretes", label: "Meus fretes", icon: Boxes },
+        { href: "/frete-liquido", label: "Frete líquido", icon: Calculator },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
       ];
 

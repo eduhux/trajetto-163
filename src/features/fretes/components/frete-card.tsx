@@ -8,6 +8,7 @@ import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
+import { LinhaFreteLiquido } from "@/features/tributos/linha-frete-liquido";
 
 const URGENCIA: Record<Urgencia, { label: string; ponto: string | null }> = {
   normal: { label: "Coleta normal", ponto: null },
@@ -148,6 +149,7 @@ export function FreteCard({
             {frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete)}
           </p>
           <p className="truncate text-xs text-muted-foreground">por {frete.clienteNome}</p>
+          {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
         </div>
         {acao && <div className="shrink-0">{acao}</div>}
       </div>
