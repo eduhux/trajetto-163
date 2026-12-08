@@ -78,3 +78,10 @@ export const CONSUMO_PADRAO: Record<Eixos, number> = {
   7: 2.1,
   9: 1.9,
 };
+
+/**
+ * Tarifa média de pedágio por eixo, em R$, usada na estimativa automática.
+ * Em SP e nas federais, caminhão paga a tarifa base vezes o número de eixos.
+ * Cada praça tem seu preço; por isso a pessoa pode ajustar a média na tela.
+ */
+export const TARIFA_MEDIA_POR_EIXO = 13;

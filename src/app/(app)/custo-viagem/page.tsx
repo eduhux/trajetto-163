@@ -17,6 +17,7 @@ import {
   CONSUMO_PADRAO,
   DIESEL_REFERENCIA,
   EIXOS,
+  TARIFA_MEDIA_POR_EIXO,
   TIPOS_CARGA,
   pisoAntt,
   type Eixos,
@@ -24,6 +25,7 @@ import {
 } from "@/config/custos-viagem";
 import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { decodificarPolyline } from "@/lib/rotas/polyline";
+import type { PracaMapa } from "@/features/custos/mapa-rota";
 import { lerValorDigitado } from "@/features/tributos/regime-salvo";
 import { cn, formatCurrencyBRL } from "@/lib/utils";
 import type { EstadoUF } from "@/types";
@@ -38,6 +40,8 @@ interface Rota {
   horas: number;
   temPedagio: boolean;
   shape: string;
+  pracas: PracaMapa[];
+  pracasContadas: boolean;
   origem: [number, number];
   destino: [number, number];
 }
@@ -64,6 +68,7 @@ export default function CustoViagemPage() {
   const [consumo, setConsumo] = useState(String(CONSUMO_PADRAO[5]).replace(".", ","));
   const [diesel, setDiesel] = useState(num(DIESEL_REFERENCIA, 2));
   const [pedagio, setPedagio] = useState("");
+  const [tarifaEixo, setTarifaEixo] = useState(num(TARIFA_MEDIA_POR_EIXO, 2));
   const [outros, setOutros] = useState("");
   const [valorFrete, setValorFrete] = useState("");
   const [idaVolta, setIdaVolta] = useState(false);
@@ -145,7 +150,13 @@ export default function CustoViagemPage() {
     const preco = lerValorDigitado(diesel);
     const litros = kmL > 0 ? km / kmL : 0;
     const custoDiesel = preco > 0 ? litros * preco : 0;
-    const ped = (lerValorDigitado(pedagio) || 0) * (idaVolta ? 2 : 1);
+    // Pedágio: o valor digitado manda; em branco, estima pelas praças da rota.
+    const nPracas = rota.pracas?.length ?? 0;
+    const tarifa = lerValorDigitado(tarifaEixo) || 0;
+    const pedDigitado = lerValorDigitado(pedagio);
+    const pedEstimado = nPracas * tarifa * eixos;
+    const manual = pedDigitado > 0;
+    const ped = (manual ? pedDigitado : pedEstimado) * (idaVolta ? 2 : 1);
     const out = lerValorDigitado(outros) || 0;
     const total = custoDiesel + ped + out;
     const frete = lerValorDigitado(valorFrete);
@@ -155,6 +166,10 @@ export default function CustoViagemPage() {
       litros,
       custoDiesel,
       ped,
+      nPracas,
+      tarifa,
+      pedEstimado,
+      pedManual: manual,
       out,
       total,
       porKm: km > 0 ? total / km : 0,
@@ -162,7 +177,7 @@ export default function CustoViagemPage() {
       lucro: frete > 0 ? frete - total : null,
       piso,
     };
-  }, [rota, idaVolta, consumo, diesel, pedagio, outros, valorFrete, eixos, tipo]);
+  }, [rota, idaVolta, consumo, diesel, pedagio, tarifaEixo, outros, valorFrete, eixos, tipo]);
 
   if (!perfil) return null;
   if (!premium) return <Convite />;
@@ -263,13 +278,28 @@ export default function CustoViagemPage() {
                 <Field label="Diesel (R$/L)" htmlFor="diesel">
                   <Input id="diesel" inputMode="decimal" value={diesel} onChange={(e) => setDiesel(e.target.value)} className="tabular font-mono" />
                 </Field>
-                <Field label="Pedágios (R$)" htmlFor="pedagio">
-                  <Input id="pedagio" inputMode="decimal" placeholder="0" value={pedagio} onChange={(e) => setPedagio(e.target.value)} className="tabular font-mono" />
+                <Field label="Pedágio por eixo (R$)" htmlFor="tarifa">
+                  <Input id="tarifa" inputMode="decimal" value={tarifaEixo} onChange={(e) => setTarifaEixo(e.target.value)} className="tabular font-mono" />
                 </Field>
                 <Field label="Outros (R$)" htmlFor="outros">
                   <Input id="outros" inputMode="decimal" placeholder="Diária, Arla..." value={outros} onChange={(e) => setOutros(e.target.value)} className="tabular font-mono" />
                 </Field>
               </div>
+              <Field
+                label="Pedágio total (R$)"
+                htmlFor="pedagio"
+                className="mt-3"
+                hint="Deixe em branco para usar a estimativa pelas praças da rota."
+              >
+                <Input
+                  id="pedagio"
+                  inputMode="decimal"
+                  placeholder={contas && contas.pedEstimado > 0 ? `Estimado: ${num(contas.pedEstimado, 2)}` : "Automático"}
+                  value={pedagio}
+                  onChange={(e) => setPedagio(e.target.value)}
+                  className="tabular font-mono"
+                />
+              </Field>
               <Field label="Valor do frete (R$)" htmlFor="frete" className="mt-3" hint="Para ver o lucro e comparar com o piso da ANTT.">
                 <Input id="frete" inputMode="decimal" placeholder="Ex.: 6.300" value={valorFrete} onChange={(e) => setValorFrete(e.target.value)} className="tabular font-mono" />
               </Field>
@@ -285,7 +315,12 @@ export default function CustoViagemPage() {
         <section className="flex min-w-0 flex-col gap-4">
           <div ref={mapaRef} className="surface relative h-[280px] scroll-mt-24 overflow-hidden rounded-2xl sm:h-[360px]">
             {rota ? (
-              <MapaRota pontos={pontos} origem={rota.origem} destino={rota.destino} />
+              <MapaRota
+                pontos={pontos}
+                origem={rota.origem}
+                destino={rota.destino}
+                pracas={rota.pracas ?? []}
+              />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 bg-secondary/60 p-6 text-center">
                 <MapPinned className="size-8 text-muted-foreground/60" />
@@ -306,7 +341,9 @@ export default function CustoViagemPage() {
                 </span>
                 {rota.temPedagio && (
                   <span className="rounded-full bg-rodovia-300 px-3 py-1.5 text-xs font-medium text-[#3b2800] shadow">
-                    Rota com pedágio
+                    {rota.pracas?.length
+                      ? `${rota.pracas.length} ${rota.pracas.length === 1 ? "pedágio" : "pedágios"} no caminho`
+                      : "Rota com pedágio"}
                   </span>
                 )}
               </div>
@@ -328,7 +365,20 @@ export default function CustoViagemPage() {
                 </p>
                 <dl className="mt-5 space-y-2.5 text-sm">
                   <Linha rotulo={`Diesel · ${num(contas.litros)} L`} valor={formatCurrencyBRL(contas.custoDiesel)} />
-                  <Linha rotulo="Pedágios" valor={contas.ped > 0 ? formatCurrencyBRL(contas.ped) : "—"} />
+                  <Linha
+                    rotulo={
+                      contas.pedManual
+                        ? "Pedágios (informado)"
+                        : `Pedágios · ${contas.nPracas} ${contas.nPracas === 1 ? "praça" : "praças"}`
+                    }
+                    valor={contas.ped > 0 ? formatCurrencyBRL(contas.ped) : "—"}
+                  />
+                  {!contas.pedManual && contas.nPracas > 0 && (
+                    <p className="text-right font-mono text-[11px] text-white/45">
+                      estimativa: {contas.nPracas} × R$ {num(contas.tarifa, 2)} × {eixos} eixos
+                      {idaVolta ? " × 2" : ""}
+                    </p>
+                  )}
                   <Linha rotulo="Outros" valor={contas.out > 0 ? formatCurrencyBRL(contas.out) : "—"} />
                 </dl>
                 {contas.lucro !== null && (
@@ -346,10 +396,11 @@ export default function CustoViagemPage() {
                     )}
                   </div>
                 )}
-                {rota.temPedagio && !(contas.ped > 0) && (
+                {rota.temPedagio && !rota.pracasContadas && !contas.pedManual && (
                   <p className="mt-4 flex items-start gap-1.5 text-xs text-rodovia-300">
                     <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-                    A rota passa por pedágio. Some o valor das praças no campo Pedágios.
+                    A rota tem pedágio, mas não deu para contar as praças agora. Informe o total no
+                    campo Pedágio total ou trace de novo.
                   </p>
                 )}
               </div>
@@ -394,8 +445,9 @@ export default function CustoViagemPage() {
           )}
 
           <p className="text-xs text-muted-foreground">
-            Rota calculada pelo Valhalla (OpenStreetMap) com perfil de caminhão. Distância e tempo são
-            estimativas; o consumo e o diesel vêm preenchidos com médias e podem ser ajustados.
+            Rota e praças de pedágio pelo Valhalla (OpenStreetMap), com perfil de caminhão. Distância,
+            tempo e pedágio são estimativas: o pedágio usa uma tarifa média por eixo e cada praça tem
+            seu preço. Consumo, diesel e tarifa podem ser ajustados.
           </p>
         </section>
       </div>

@@ -8,14 +8,23 @@ import type { Map as MapaLeaflet } from "leaflet";
  * Mapa com a rota desenhada. Usa o Leaflet com o mapa do OpenStreetMap
  * (gratuito, com o crédito obrigatório no canto).
  */
+export interface PracaMapa {
+  lat: number;
+  lon: number;
+  rodovia: string;
+  tipo: "cabine" | "portico";
+}
+
 export function MapaRota({
   pontos,
   origem,
   destino,
+  pracas = [],
 }: {
   pontos: [number, number][];
   origem: [number, number];
   destino: [number, number];
+  pracas?: PracaMapa[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<MapaLeaflet | null>(null);
@@ -49,6 +58,22 @@ export function MapaRota({
       L.polyline(pontos, { color: "#1f2421", weight: 9, opacity: 0.18 }).addTo(mapa);
       const linha = L.polyline(pontos, { color: "#0b6b3a", weight: 4.5, opacity: 0.95 }).addTo(mapa);
 
+      // Praças de pedágio no caminho
+      pracas.forEach((p, i) => {
+        L.circleMarker([p.lat, p.lon], {
+          radius: 5,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: "#e8a317",
+          fillOpacity: 1,
+        })
+          .bindTooltip(
+            `Pedágio ${i + 1}${p.tipo === "portico" ? " (free flow)" : ""}<br/>${p.rodovia}`,
+            { direction: "top", offset: [0, -4] },
+          )
+          .addTo(mapa);
+      });
+
       L.circleMarker(origem, {
         radius: 7,
         color: "#1f2421",
@@ -76,7 +101,7 @@ export function MapaRota({
       mapaRef.current?.remove();
       mapaRef.current = null;
     };
-  }, [pontos, origem, destino]);
+  }, [pontos, origem, destino, pracas]);
 
   return <div ref={ref} className="mapa-rota h-full w-full" aria-label="Mapa da rota" />;
 }
