@@ -23,6 +23,18 @@ const cabecalhosSeguranca = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Endereço antigo leva para o domínio próprio. As rotas /api ficam de fora
+  // para o aviso de pagamento do Mercado Pago continuar chegando.
+  async redirects() {
+    return [
+      {
+        source: "/:caminho((?!api/).*)",
+        has: [{ type: "host", value: "trajetto-163.vercel.app" }],
+        destination: "https://trajjeto163.com.br/:caminho",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: cabecalhosSeguranca }];
   },
