@@ -27,7 +27,7 @@ export function CtaFinal() {
             </div>
           </div>
           <div className="relative min-h-64 md:min-h-full">
-            <VideoEstrada className="absolute inset-0 size-full object-cover object-[38%_center]" />
+            <VideoEstrada className="absolute inset-0 size-full object-cover object-[32%_center]" />
           </div>
         </Reveal>
       </div>

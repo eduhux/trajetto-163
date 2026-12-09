@@ -43,7 +43,7 @@ export function VideoEstrada({ className = "" }: { className?: string }) {
       playsInline
       preload="none"
       poster="/estrada-carreta.webp"
-      aria-label="Carreta baú seguindo pela rodovia no fim da tarde"
+      aria-label="Carreta baú Scania numa rodovia brasileira"
       onLoadedData={(e) => e.currentTarget.play().catch(() => {})}
       className={className}
     >
