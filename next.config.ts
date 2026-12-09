@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  // Coloca título e imagem de prévia já no início da página, para todos.
+  // O WhatsApp (principalmente no computador) só lê o começo do HTML; sem isso
+  // o link do frete aparecia sem foto e sem título.
+  htmlLimitedBots: /.*/,
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },

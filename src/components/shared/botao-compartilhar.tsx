@@ -16,6 +16,18 @@ export interface FreteCompartilhavel {
   valorACombinar?: boolean;
 }
 
+/** Mensagem do frete para o WhatsApp (os asteriscos viram negrito lá). */
+function textoDoFrete(frete: FreteCompartilhavel, url: string) {
+  const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
+  return (
+    `*Frete disponível*\n` +
+    `*${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}*\n\n` +
+    `Carga: ${frete.descricaoCarga}\n` +
+    `Valor: *${valor}*\n\n` +
+    `Veja os detalhes e fale direto com quem anunciou:\n${url}`
+  );
+}
+
 export function BotaoCompartilhar({ frete }: { frete: FreteCompartilhavel }) {
   const [copiado, setCopiado] = useState(false);
 
@@ -23,13 +35,7 @@ export function BotaoCompartilhar({ frete }: { frete: FreteCompartilhavel }) {
     process.env.NEXT_PUBLIC_APP_URL ??
     (typeof window !== "undefined" ? window.location.origin : "");
   const url = `${base}/frete/${frete.id}`;
-  const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
-  const texto =
-    `Frete · MS, MT, SP e MG\n` +
-    `${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}\n` +
-    `Carga: ${frete.descricaoCarga}\n` +
-    `Valor: ${valor}\n\n` +
-    `Ver no Trajjeto 163: ${url}`;
+  const texto = textoDoFrete(frete, url);
 
   async function compartilhar() {
     if (typeof navigator !== "undefined" && navigator.share) {
@@ -72,13 +78,7 @@ export function CompartilharWhatsapp({ frete }: { frete: FreteCompartilhavel }) 
   function abrir() {
     const base =
       process.env.NEXT_PUBLIC_APP_URL ?? (typeof window !== "undefined" ? window.location.origin : "");
-    const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
-    const texto =
-      `Frete · MS, MT, SP e MG\n` +
-      `${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}\n` +
-      `Carga: ${frete.descricaoCarga}\n` +
-      `Valor: ${valor}\n\n` +
-      `${base}/frete/${frete.id}`;
+    const texto = textoDoFrete(frete, `${base}/frete/${frete.id}`);
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   }
   return (
