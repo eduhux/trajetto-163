@@ -51,6 +51,7 @@ export interface AdminMotorista {
 
 export interface AdminResumo {
   usuarios: number;
+  motoristas: number;
   novos7d: number;
   motoristasPendentes: number;
   fretesAtivos: number;

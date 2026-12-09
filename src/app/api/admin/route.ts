@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
       totalUsers,
       novosUsers,
       fretesAtivos,
+      totalMotoristas,
     ] = await Promise.all([
       db.collection(COLLECTIONS.fretes).orderBy("criadoEm", "desc").limit(200).get(),
       db.collection(COLLECTIONS.users).orderBy("criadoEm", "desc").limit(300).get(),
@@ -83,6 +84,7 @@ export async function GET(req: NextRequest) {
       db.collection(COLLECTIONS.users).count().get(),
       db.collection(COLLECTIONS.users).where("criadoEm", ">=", seteDias).count().get(),
       db.collection(COLLECTIONS.fretes).where("status", "==", "ativo").count().get(),
+      db.collection(COLLECTIONS.users).where("tipoConta", "==", "motorista").count().get(),
     ]);
 
     const fretes = fretesSnap.docs.map((d) => {
@@ -185,7 +187,8 @@ export async function GET(req: NextRequest) {
           nomeCompleto: u.nomeCompleto ?? "Usuário",
           email: u.email ?? "",
           plano: efetivo,
-          cortesia: u.planoCortesia === true,
+          // Premium sem assinatura no Mercado Pago foi dado à mão: conta como cortesia.
+          cortesia: u.planoCortesia === true || !a,
           cancelado: u.planoCancelado === true,
           expiraEm: ms(u.planoExpiraEm),
           statusMp: a?.status ?? null,
@@ -227,6 +230,7 @@ export async function GET(req: NextRequest) {
 
     const resumo = {
       usuarios: totalUsers.data().count,
+      motoristas: totalMotoristas.data().count,
       novos7d: novosUsers.data().count,
       motoristasPendentes: motoristas.filter((m) => !m.verificado && !m.recusado).length,
       fretesAtivos: fretesAtivos.data().count,
@@ -368,7 +372,11 @@ export async function POST(req: NextRequest) {
       }
       case "premium_remover_cortesia": {
         const u = (await userRef.get()).data();
-        if (!u?.planoCortesia) {
+        // Premium dado à mão (sem assinatura no Mercado Pago) também pode ser retirado.
+        const temAssinatura = !(
+          await db.collection(COLLECTIONS.assinaturas).where("uid", "==", id).limit(1).get()
+        ).empty;
+        if (!u || (!u.planoCortesia && temAssinatura)) {
           return NextResponse.json({ erro: "Este usuário não tem cortesia." }, { status: 400 });
         }
         await userRef.set(

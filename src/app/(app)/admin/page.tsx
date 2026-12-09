@@ -14,7 +14,7 @@ import {
   acaoAdmin,
   type DadosAdmin,
 } from "@/features/admin/services/admin-service";
-import { ResumoAdmin } from "@/features/admin/components/resumo-admin";
+import { PainelAdmin } from "@/features/admin/components/painel-admin";
 import {
   AbaAssinantes,
   AbaDenuncias,
@@ -103,7 +103,6 @@ export default function AdminPage() {
             Admin
           </Badge>
           <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Administração</h1>
-          <p className="mt-1 text-muted-foreground">Como o Trajjeto está indo e o que espera por você.</p>
         </div>
         <Button variant="outline" size="sm" onClick={carregar} disabled={atualizando}>
           {atualizando && <Loader2 className="size-4 animate-spin" />}
@@ -119,7 +118,7 @@ export default function AdminPage() {
         dados && (
           <>
             <div className="mt-6">
-              <ResumoAdmin r={dados.resumo} onAbrir={(a) => abrir(a)} />
+              <PainelAdmin dados={dados} onAbrir={(a) => abrir(a)} />
             </div>
 
             <nav className="-mx-4 mt-8 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
