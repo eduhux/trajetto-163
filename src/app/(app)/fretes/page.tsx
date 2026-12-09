@@ -8,6 +8,8 @@ import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import { BotaoConversar } from "@/features/chat/components/botao-conversar";
+import { Denunciar } from "@/features/denuncias/denunciar";
+import { useAuthStore } from "@/stores";
 import {
   FiltrosFretes,
   FILTROS_PADRAO,
@@ -32,6 +34,7 @@ function normalizar(s: string): string {
 }
 
 export default function FretesPage() {
+  const meuUid = useAuthStore((st) => st.perfil?.uid);
   const [todos, setTodos] = useState<FreteDoc[] | null>(null);
   const [filtros, setFiltros] = useState<FiltrosFrete>(FILTROS_PADRAO);
   const [visiveis, setVisiveis] = useState(POR_PAGINA);
@@ -148,7 +151,12 @@ export default function FretesPage() {
                   <FreteCard
                     key={f.id}
                     frete={f}
-                    acao={<BotaoConversar frete={f} />}
+                    acao={
+                      <span className="flex items-center gap-1">
+                        {f.clienteUid !== meuUid && <Denunciar tipo="frete" alvoId={f.id} />}
+                        <BotaoConversar frete={f} />
+                      </span>
+                    }
                   />
                 ))}
               </div>

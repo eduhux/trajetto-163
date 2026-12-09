@@ -17,22 +17,31 @@ import { Select } from "@/components/ui/select";
 import { Field } from "@/components/ui/field";
 import { useAuthStore } from "@/stores";
 import { atualizarDadosPerfil } from "@/features/auth/services/foto-perfil-service";
-import type { UserDoc } from "@/types";
+import { atualizarDadosMotorista } from "@/features/auth/services/foto-perfil-service";
+import type { MotoristaDoc, UserDoc } from "@/types";
+
+const CATEGORIAS = ["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"];
 
 const schema = z.object({
   nomeCompleto: z.string().min(2, "Informe seu nome."),
   telefone: z.string().min(8, "Informe um telefone válido."),
   cidade: z.string().min(2, "Informe sua cidade."),
   estado: z.enum(["SP", "MS"]),
+  // Só para motorista ainda sem selo (depois do selo, CNH e placa ficam travadas).
+  cnhNumero: z.string().optional(),
+  cnhCategoria: z.string().optional(),
+  placa: z.string().optional(),
 });
 type FormData = z.infer<typeof schema>;
 
 export function EditarPerfilDialog({
   perfil,
+  motorista = null,
   open,
   onOpenChange,
 }: {
   perfil: UserDoc;
+  motorista?: MotoristaDoc | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
@@ -49,14 +58,34 @@ export function EditarPerfilDialog({
       telefone: perfil.telefone,
       cidade: perfil.cidade,
       estado: perfil.estado,
+      cnhNumero: motorista?.cnhNumero ?? "",
+      cnhCategoria: motorista?.cnhCategoria ?? "",
+      placa: motorista?.placa ?? "",
     },
   });
+  const editaVeiculo = !!motorista && !motorista.verificado;
 
   async function onSubmit(data: FormData) {
     setErro(null);
+    const { cnhNumero = "", cnhCategoria = "", placa = "", ...base } = data;
+    const placaLimpa = placa.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const cnhLimpa = cnhNumero.replace(/\D/g, "");
+    if (editaVeiculo) {
+      if (cnhLimpa.length < 9 || cnhLimpa.length > 11) return setErro("Número de CNH inválido.");
+      if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placaLimpa)) return setErro("Placa inválida (padrão Mercosul ou antigo).");
+      if (!CATEGORIAS.includes(cnhCategoria)) return setErro("Escolha a categoria da CNH.");
+    }
     try {
-      await atualizarDadosPerfil(perfil.uid, data);
-      useAuthStore.getState().setPerfil({ ...perfil, ...data });
+      await atualizarDadosPerfil(perfil.uid, base);
+      useAuthStore.getState().setPerfil({ ...perfil, ...base });
+      if (editaVeiculo && motorista) {
+        const veiculo = { cnhNumero: cnhLimpa, cnhCategoria, placa: placaLimpa };
+        await atualizarDadosMotorista(perfil.uid, veiculo);
+        // Corrigiu os dados: volta para a fila de conferência.
+        useAuthStore
+          .getState()
+          .setMotorista({ ...motorista, ...veiculo, cnhCategoria: veiculo.cnhCategoria as MotoristaDoc["cnhCategoria"], recusado: false, motivoRecusa: null });
+      }
       onOpenChange(false);
     } catch {
       setErro("Não foi possível salvar. Tente novamente.");
@@ -68,7 +97,7 @@ export function EditarPerfilDialog({
       <DialogContent>
         <DialogTitle className="font-display text-lg font-semibold">Editar dados</DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
-          Atualize seu nome, telefone e localização.
+          {editaVeiculo ? "Atualize seus dados, a CNH e a placa. Ao salvar, o cadastro volta para a conferência." : "Atualize seu nome, telefone e localização."}
         </DialogDescription>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
@@ -98,6 +127,25 @@ export function EditarPerfilDialog({
               </Select>
             </Field>
           </div>
+
+          {editaVeiculo && (
+            <div className="grid gap-4 border-t border-foreground/[0.08] pt-4 sm:grid-cols-3">
+              <Field label="Número da CNH" htmlFor="cnhNumero">
+                <Input id="cnhNumero" inputMode="numeric" {...register("cnhNumero")} />
+              </Field>
+              <Field label="Categoria" htmlFor="cnhCategoria">
+                <Select id="cnhCategoria" {...register("cnhCategoria")}>
+                  <option value="" disabled>—</option>
+                  {CATEGORIAS.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Placa" htmlFor="placa">
+                <Input id="placa" placeholder="ABC1D23" className="uppercase" {...register("placa")} />
+              </Field>
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" size="md" onClick={() => onOpenChange(false)} disabled={isSubmitting}>

@@ -10,6 +10,7 @@ import {
   PainelDeBordo,
   type Indicador,
 } from "@/features/painel/components/cartoes-painel";
+import { AvisoVerificacao } from "@/features/painel/components/aviso-verificacao";
 import { OnboardingTutorial } from "@/components/shared/onboarding-tutorial";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useUIStore } from "@/stores";
@@ -171,6 +172,12 @@ export default function PainelPage() {
           )}
         </div>
       </div>
+
+      {ehMotorista && (
+        <div className="mt-8">
+          <AvisoVerificacao motorista={motorista} />
+        </div>
+      )}
 
       {/* Painel de bordo */}
       <div className="mt-8">

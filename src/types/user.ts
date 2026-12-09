@@ -64,6 +64,9 @@ export interface MotoristaDoc extends BaseDocument {
   totalFretesRealizados: number;
   // Selo "Verificado": marcado so pela administracao (via servidor).
   verificado?: boolean;
+  /** Recusado pela administração, com o motivo para o motorista corrigir. */
+  recusado?: boolean;
+  motivoRecusa?: string | null;
 }
 
 /** Documento `assinaturas/{id}`. Espelha o estado no Mercado Pago. */

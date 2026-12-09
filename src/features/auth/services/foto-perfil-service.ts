@@ -75,3 +75,16 @@ export async function removerFotoPerfil(uid: string): Promise<void> {
     atualizadoEm: serverTimestamp(),
   });
 }
+
+/** Motorista corrige CNH e placa (só antes do selo). Volta para a conferência. */
+export async function atualizarDadosMotorista(
+  uid: string,
+  dados: { cnhNumero: string; cnhCategoria: string; placa: string },
+): Promise<void> {
+  await updateDoc(doc(db, COLLECTIONS.motoristas, uid), {
+    ...dados,
+    recusado: false,
+    motivoRecusa: null,
+    atualizadoEm: serverTimestamp(),
+  });
+}

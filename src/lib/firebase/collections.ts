@@ -11,6 +11,8 @@ export const COLLECTIONS = {
   notificacoes: "notificacoes",
   banners: "banners",
   configuracoes: "configuracoes",
+  denuncias: "denuncias",
+  adminLogs: "admin_logs",
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];

@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
           plano,
           planoExpiraEm: expira,
           planoCancelado: false,
+          planoCortesia: false,
           atualizadoEm: FieldValue.serverTimestamp(),
         },
         { merge: true },

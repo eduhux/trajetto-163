@@ -1,44 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, ShieldAlert, Package, User, Ban, RotateCcw, XCircle, Truck, BadgeCheck } from "lucide-react";
-import { SeloVerificado } from "@/components/shared/selo-verificado";
+import { motion } from "framer-motion";
+import { Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TelaCarregando } from "@/components/shared/loading";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import {
   buscarDadosAdmin,
   acaoAdmin,
-  type AcaoAdmin,
-  type AdminFrete,
-  type AdminMotorista,
-  type AdminUsuario,
+  type DadosAdmin,
 } from "@/features/admin/services/admin-service";
+import { ResumoAdmin } from "@/features/admin/components/resumo-admin";
+import {
+  AbaAssinantes,
+  AbaDenuncias,
+  AbaFretes,
+  AbaHistorico,
+  AbaMotoristas,
+  AbaUsuarios,
+  type AbaAdmin,
+  type Executar,
+} from "@/features/admin/components/abas";
 
 export default function AdminPage() {
   const { perfil } = useAuth();
-  const [aba, setAba] = useState<"motoristas" | "fretes" | "usuarios">("motoristas");
-  const [motoristas, setMotoristas] = useState<AdminMotorista[]>([]);
-  const [fretes, setFretes] = useState<AdminFrete[]>([]);
-  const [usuarios, setUsuarios] = useState<AdminUsuario[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const [aba, setAba] = useState<AbaAdmin>("motoristas");
+  const [dados, setDados] = useState<DadosAdmin | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [processando, setProcessando] = useState<string | null>(null);
+  const [atualizando, setAtualizando] = useState(false);
+  // Ao clicar no alvo de uma denúncia, abre a aba certa já filtrada.
+  const [buscaAlvo, setBuscaAlvo] = useState("");
+
+  const carregar = useCallback(async () => {
+    setAtualizando(true);
+    try {
+      setDados(await buscarDadosAdmin());
+      setErro(null);
+    } catch {
+      setErro("Não foi possível carregar os dados.");
+    } finally {
+      setAtualizando(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!perfil?.admin) return;
-    buscarDadosAdmin()
-      .then((d) => {
-        setFretes(d.fretes);
-        setUsuarios(d.usuarios);
-        setMotoristas(d.motoristas ?? []);
-      })
-      .catch(() => setErro("Não foi possível carregar os dados."))
-      .finally(() => setCarregando(false));
-  }, [perfil]);
+    if (perfil?.admin) carregar();
+  }, [perfil, carregar]);
+
+  const executar: Executar = useCallback(
+    async (tipo, id, extra) => {
+      try {
+        await acaoAdmin(tipo, id, extra);
+      } catch (e) {
+        alert(e instanceof Error ? e.message : "Falha na ação.");
+        throw e;
+      }
+      // Ver dados só grava no histórico; o resto atualiza a tela toda.
+      if (tipo !== "dados_ver") await carregar();
+    },
+    [carregar],
+  );
 
   if (!perfil) return null;
 
@@ -55,249 +80,105 @@ export default function AdminPage() {
     );
   }
 
-  async function executar(tipo: AcaoAdmin, id: string, confirma: string) {
-    if (!window.confirm(confirma)) return;
-    setProcessando(id + tipo);
-    try {
-      await acaoAdmin(tipo, id);
-      if (tipo.startsWith("motorista_")) {
-        setMotoristas((lista) =>
-          lista.map((m) =>
-            m.uid === id ? { ...m, verificado: tipo === "motorista_verificar" } : m,
-          ),
-        );
-      } else if (tipo.startsWith("frete_")) {
-        setFretes((lista) =>
-          lista.map((f) =>
-            f.id === id
-              ? { ...f, status: tipo === "frete_cancelar" ? "cancelado" : "ativo" }
-              : f,
-          ),
-        );
-      } else {
-        setUsuarios((lista) =>
-          lista.map((u) =>
-            u.uid === id ? { ...u, suspenso: tipo === "user_suspender" } : u,
-          ),
-        );
-      }
-    } catch (e) {
-      alert(e instanceof Error ? e.message : "Falha na ação.");
-    } finally {
-      setProcessando(null);
-    }
+  const r = dados?.resumo;
+  const abas: { id: AbaAdmin; rotulo: string; qtd?: number }[] = [
+    { id: "motoristas", rotulo: "Motoristas", qtd: r?.motoristasPendentes },
+    { id: "assinantes", rotulo: "Assinantes" },
+    { id: "denuncias", rotulo: "Denúncias", qtd: r?.denunciasAbertas },
+    { id: "fretes", rotulo: "Fretes" },
+    { id: "usuarios", rotulo: "Usuários" },
+    { id: "historico", rotulo: "Histórico" },
+  ];
+
+  function abrir(a: AbaAdmin, busca = "") {
+    setBuscaAlvo(busca);
+    setAba(a);
   }
 
   return (
-    <main className="container max-w-4xl py-10">
-      <div className="flex items-center gap-2">
-        <Badge variant="lime" className="font-mono">
-          <ShieldAlert className="size-3" /> Admin
-        </Badge>
-      </div>
-      <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Moderação</h1>
-      <p className="mt-1 text-muted-foreground">
-        Confira motoristas e gerencie fretes e usuários da plataforma.
-      </p>
-
-      {/* Abas */}
-      <div className="mt-6 flex gap-1 rounded-xl bg-background/40 p-1 ring-1 ring-inset ring-border">
-        <button
-          onClick={() => setAba("motoristas")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${aba === "motoristas" ? "bg-trajetto/15 text-trajetto" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          <Truck className="size-4" /> Motoristas
-          {motoristas.some((m) => !m.verificado) && (
-            <span className="tabular rounded-full bg-rodovia/20 px-1.5 text-xs text-rodovia-500">
-              {motoristas.filter((m) => !m.verificado).length}
-            </span>
-          )}
-        </button>
-        <button
-          onClick={() => setAba("fretes")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${aba === "fretes" ? "bg-trajetto/15 text-trajetto" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          <Package className="size-4" /> Fretes
-        </button>
-        <button
-          onClick={() => setAba("usuarios")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${aba === "usuarios" ? "bg-trajetto/15 text-trajetto" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          <User className="size-4" /> Usuários
-        </button>
+    <main className="container max-w-5xl py-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Badge variant="lime" className="font-mono">
+            Admin
+          </Badge>
+          <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">Administração</h1>
+          <p className="mt-1 text-muted-foreground">Como o Trajjeto está indo e o que espera por você.</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={carregar} disabled={atualizando}>
+          {atualizando && <Loader2 className="size-4 animate-spin" />}
+          Atualizar
+        </Button>
       </div>
 
-      {carregando ? (
-        <TelaCarregando texto="Carregando..." />
-      ) : erro ? (
-        <p className="mt-10 text-center text-sm text-destructive">{erro}</p>
-      ) : aba === "motoristas" ? (
-        <div className="mt-6 space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Confira CNH, placa e telefone antes de verificar (por exemplo, pedindo foto da CNH e do
-            documento do veículo pelo WhatsApp). O selo aparece para os clientes no chat.
-          </p>
-          {motoristas.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">Nenhum motorista cadastrado.</p>
-          )}
-          {motoristas.map((m) => (
-            <div key={m.uid} className="surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{m.nomeCompleto}</span>
-                  {m.verificado ? (
-                    <SeloVerificado />
-                  ) : (
-                    <Badge variant="outline" className="border-rodovia/50 text-rodovia-500">Pendente</Badge>
-                  )}
-                </div>
-                <dl className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-0.5 text-sm text-muted-foreground sm:grid-cols-2">
-                  <div><dt className="inline">CPF/CNPJ: </dt><dd className="tabular inline text-foreground/85">{m.documento || "não informado"}</dd></div>
-                  <div><dt className="inline">Telefone: </dt><dd className="tabular inline text-foreground/85">{m.telefone || "não informado"}</dd></div>
-                  <div><dt className="inline">CNH: </dt><dd className="tabular inline text-foreground/85">{m.cnhNumero || "não informada"} · cat. {m.cnhCategoria || "?"}</dd></div>
-                  <div><dt className="inline">Placa: </dt><dd className="tabular inline uppercase text-foreground/85">{m.placa || "não informada"}</dd></div>
-                  <div><dt className="inline">Veículo: </dt><dd className="inline text-foreground/85">{m.tipoVeiculo || "?"} · {m.capacidadeCargaKg.toLocaleString("pt-BR")} kg</dd></div>
-                  <div><dt className="inline">Cidade: </dt><dd className="inline text-foreground/85">{m.cidade}/{m.estado}</dd></div>
-                </dl>
-                <p className="mt-1 truncate text-xs text-muted-foreground/70">{m.email}</p>
-              </div>
-              <div className="shrink-0">
-                {m.verificado ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    disabled={processando === m.uid + "motorista_desverificar"}
-                    onClick={() => executar("motorista_desverificar", m.uid, `Tirar o selo de verificado de ${m.nomeCompleto}?`)}
-                  >
-                    {processando === m.uid + "motorista_desverificar" ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
-                    Tirar selo
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={processando === m.uid + "motorista_verificar"}
-                    onClick={() => executar("motorista_verificar", m.uid, `Confirmar que você conferiu os dados de ${m.nomeCompleto} e dar o selo de verificado?`)}
-                  >
-                    {processando === m.uid + "motorista_verificar" ? <Loader2 className="size-4 animate-spin" /> : <BadgeCheck className="size-4" />}
-                    Verificar
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : aba === "fretes" ? (
-        <div className="mt-6 space-y-3">
-          {fretes.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">Nenhum frete.</p>
-          )}
-          {fretes.map((f) => (
-            <div key={f.id} className="surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">
-                    {f.cidadeOrigem}/{f.estadoOrigem} → {f.cidadeDestino}/{f.estadoDestino}
-                  </span>
-                  <StatusBadge status={f.status} />
-                </div>
-                <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                  {f.descricaoCarga} · {formatCurrencyBRL(f.valorFrete)} · {f.clienteNome}
-                </p>
-                <p className="mt-0.5 font-mono text-xs text-muted-foreground/60">
-                  {formatDateBR(f.criadoEm)}
-                </p>
-              </div>
-              <div className="shrink-0">
-                {f.status === "cancelado" ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={processando === f.id + "frete_reativar"}
-                    onClick={() => executar("frete_reativar", f.id, "Reativar este frete?")}
-                  >
-                    {processando === f.id + "frete_reativar" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
-                    Reativar
-                  </Button>
-                ) : f.status === "ativo" ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    disabled={processando === f.id + "frete_cancelar"}
-                    onClick={() => executar("frete_cancelar", f.id, "Cancelar (tirar do ar) este frete?")}
-                  >
-                    {processando === f.id + "frete_cancelar" ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
-                    Cancelar
-                  </Button>
-                ) : (
-                  <span className="text-xs text-muted-foreground">finalizado</span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+      {!dados && !erro ? (
+        <TelaCarregando />
+      ) : erro && !dados ? (
+        <p className="py-10 text-center text-destructive">{erro}</p>
       ) : (
-        <div className="mt-6 space-y-3">
-          {usuarios.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted-foreground">Nenhum usuário.</p>
-          )}
-          {usuarios.map((u) => (
-            <div key={u.uid} className="surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{u.nomeCompleto}</span>
-                  <Badge variant="outline" className="">{u.tipoConta === "motorista" ? "Motorista" : "Cliente"}</Badge>
-                  <Badge variant="outline" className="">{u.plano}</Badge>
-                  {u.admin && <Badge variant="lime" className="">Admin</Badge>}
-                  {u.suspenso && <Badge variant="outline" className="border-destructive/40 text-destructive">Suspenso</Badge>}
-                </div>
-                <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                  {u.email} · {u.cidade}/{u.estado}
-                </p>
-              </div>
-              <div className="shrink-0">
-                {u.admin ? (
-                  <span className="text-xs text-muted-foreground">—</span>
-                ) : u.suspenso ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={processando === u.uid + "user_reativar"}
-                    onClick={() => executar("user_reativar", u.uid, `Reativar ${u.nomeCompleto}?`)}
-                  >
-                    {processando === u.uid + "user_reativar" ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
-                    Reativar
-                  </Button>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
-                    disabled={processando === u.uid + "user_suspender"}
-                    onClick={() => executar("user_suspender", u.uid, `Suspender ${u.nomeCompleto}? Ele não poderá publicar fretes.`)}
-                  >
-                    {processando === u.uid + "user_suspender" ? <Loader2 className="size-4 animate-spin" /> : <Ban className="size-4" />}
-                    Suspender
-                  </Button>
-                )}
-              </div>
+        dados && (
+          <>
+            <div className="mt-6">
+              <ResumoAdmin r={dados.resumo} onAbrir={(a) => abrir(a)} />
             </div>
-          ))}
-        </div>
+
+            <nav className="-mx-4 mt-8 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+              <div className="inline-flex min-w-full gap-1 rounded-full border border-foreground/[0.08] bg-card p-1 sm:flex">
+                {abas.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => abrir(a.id)}
+                    className={cn(
+                      "relative flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm transition-colors sm:flex-1",
+                      aba === a.id ? "text-white" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {aba === a.id && (
+                      <motion.span
+                        layoutId="aba-admin"
+                        className="absolute inset-0 rounded-full bg-carbon-900"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{a.rotulo}</span>
+                    {!!a.qtd && (
+                      <span className="tabular relative rounded-full bg-[#f2b134] px-1.5 font-mono text-[10px] font-semibold leading-4 text-carbon-900">
+                        {a.qtd}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </nav>
+
+            <div className="mt-6">
+              {aba === "motoristas" && <AbaMotoristas lista={dados.motoristas} executar={executar} />}
+              {aba === "assinantes" && (
+                <AbaAssinantes lista={dados.assinantes} usuarios={dados.usuarios} executar={executar} />
+              )}
+              {aba === "denuncias" && (
+                <AbaDenuncias
+                  lista={dados.denuncias}
+                  executar={executar}
+                  onVerAlvo={(d) =>
+                    d.tipo === "frete"
+                      ? abrir("fretes", d.alvoId)
+                      : abrir("usuarios", d.alvoNome)
+                  }
+                />
+              )}
+              {aba === "fretes" && (
+                <AbaFretes key={buscaAlvo} lista={dados.fretes} executar={executar} buscaInicial={buscaAlvo} />
+              )}
+              {aba === "usuarios" && (
+                <AbaUsuarios key={buscaAlvo} lista={dados.usuarios} executar={executar} buscaInicial={buscaAlvo} />
+              )}
+              {aba === "historico" && <AbaHistorico lista={dados.historico} />}
+            </div>
+          </>
+        )
       )}
     </main>
-  );
-}
-
-function StatusBadge({ status }: { status: AdminFrete["status"] }) {
-  if (status === "ativo") return <Badge variant="lime" className="">Ativo</Badge>;
-  if (status === "finalizado")
-    return <Badge variant="outline" className="">Finalizado</Badge>;
-  return (
-    <Badge variant="outline" className="border-destructive/40 text-destructive">
-      Cancelado
-    </Badge>
   );
 }

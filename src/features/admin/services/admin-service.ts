@@ -19,6 +19,8 @@ export interface AdminUsuario {
   uid: string;
   nomeCompleto: string;
   email: string;
+  documento: string;
+  telefone: string;
   tipoConta: "cliente" | "motorista";
   plano: string;
   cidade: string;
@@ -42,7 +44,67 @@ export interface AdminMotorista {
   placa: string;
   capacidadeCargaKg: number;
   verificado: boolean;
+  recusado: boolean;
+  motivoRecusa: string;
   criadoEm: number;
+}
+
+export interface AdminResumo {
+  usuarios: number;
+  novos7d: number;
+  motoristasPendentes: number;
+  fretesAtivos: number;
+  premiumPagos: number;
+  cortesias: number;
+  receitaMensal: number;
+  cancelamentos30d: number;
+  denunciasAbertas: number;
+}
+
+export interface AdminAssinante {
+  uid: string;
+  nomeCompleto: string;
+  email: string;
+  plano: string;
+  cortesia: boolean;
+  cancelado: boolean;
+  expiraEm: number;
+  statusMp: string | null;
+  valor: number;
+  desde: number;
+}
+
+export interface AdminDenuncia {
+  id: string;
+  tipo: "frete" | "usuario";
+  alvoId: string;
+  alvoNome: string;
+  motivo: string;
+  detalhe: string;
+  autorUid: string;
+  autorNome: string;
+  status: "aberta" | "procedente" | "improcedente";
+  resolucao: string;
+  criadoEm: number;
+}
+
+export interface AdminLog {
+  id: string;
+  acao: string;
+  alvoNome: string;
+  detalhe: string;
+  adminNome: string;
+  em: number;
+}
+
+export interface DadosAdmin {
+  resumo: AdminResumo;
+  fretes: AdminFrete[];
+  usuarios: AdminUsuario[];
+  motoristas: AdminMotorista[];
+  assinantes: AdminAssinante[];
+  denuncias: AdminDenuncia[];
+  historico: AdminLog[];
 }
 
 export type AcaoAdmin =
@@ -51,7 +113,13 @@ export type AcaoAdmin =
   | "frete_cancelar"
   | "frete_reativar"
   | "user_suspender"
-  | "user_reativar";
+  | "user_reativar"
+  | "motorista_recusar"
+  | "premium_cortesia"
+  | "premium_remover_cortesia"
+  | "denuncia_procedente"
+  | "denuncia_improcedente"
+  | "dados_ver";
 
 async function token(): Promise<string> {
   const user = auth.currentUser;
@@ -59,11 +127,7 @@ async function token(): Promise<string> {
   return user.getIdToken();
 }
 
-export async function buscarDadosAdmin(): Promise<{
-  fretes: AdminFrete[];
-  usuarios: AdminUsuario[];
-  motoristas: AdminMotorista[];
-}> {
+export async function buscarDadosAdmin(): Promise<DadosAdmin> {
   const res = await fetch("/api/admin", {
     headers: { Authorization: `Bearer ${await token()}` },
   });
@@ -71,14 +135,18 @@ export async function buscarDadosAdmin(): Promise<{
   return res.json();
 }
 
-export async function acaoAdmin(tipo: AcaoAdmin, id: string): Promise<void> {
+export async function acaoAdmin(
+  tipo: AcaoAdmin,
+  id: string,
+  extra: { dias?: number; motivo?: string } = {},
+): Promise<void> {
   const res = await fetch("/api/admin", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${await token()}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ tipo, id }),
+    body: JSON.stringify({ tipo, id, ...extra }),
   });
   const data = (await res.json()) as { ok?: boolean; erro?: string };
   if (!res.ok || !data.ok) {

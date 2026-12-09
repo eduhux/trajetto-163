@@ -1,6 +1,7 @@
 "use client";
 
 import { SeloVerificado } from "@/components/shared/selo-verificado";
+import { Denunciar } from "@/features/denuncias/denunciar";
 import {
   AVISO_EMAIL_NAO_CONFIRMADO,
   emailEstaConfirmado,
@@ -208,6 +209,7 @@ export default function ConversaPage() {
                 )}
               </button>
             </div>
+            {outroUid && <Denunciar tipo="usuario" alvoId={outroUid} variante="claro" />}
           </div>
 
           {/* Frete desta conversa. Para o dono abre em "Meus fretes". */}

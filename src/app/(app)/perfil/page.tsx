@@ -15,7 +15,7 @@ import {
 } from "@/features/auth/services/foto-perfil-service";
 
 export default function PerfilPage() {
-  const { perfil } = useAuth();
+  const { perfil, motorista } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -142,7 +142,7 @@ export default function PerfilPage() {
         </p>
       </section>
 
-      <EditarPerfilDialog perfil={u} open={editarAberto} onOpenChange={setEditarAberto} />
+      <EditarPerfilDialog perfil={u} motorista={motorista} open={editarAberto} onOpenChange={setEditarAberto} />
 
       <section className="mt-10 rounded-3xl border border-destructive/25 p-7">
         <h2 className="font-display text-lg font-medium">Excluir conta</h2>
