@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
 import { MarcoKm } from "@/components/shared/marco-km";
+import { VideoEstrada } from "@/components/landing/video-estrada";
 
 export function CtaFinal() {
   return (
@@ -27,14 +27,7 @@ export function CtaFinal() {
             </div>
           </div>
           <div className="relative min-h-64 md:min-h-full">
-            <Image
-              src="/estrada-ms-2.webp"
-              alt="Rodovia de Mato Grosso do Sul seguindo até o horizonte no pôr do sol"
-              fill
-              quality={90}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover object-[40%_center]"
-            />
+            <VideoEstrada className="absolute inset-0 size-full object-cover object-[38%_center]" />
           </div>
         </Reveal>
       </div>
