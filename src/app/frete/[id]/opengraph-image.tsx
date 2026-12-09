@@ -7,10 +7,10 @@ export const alt = "Frete entre MS, MT, SP e MG · Trajjeto 163";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const LIME = "#9eff00";
-const FUNDO = "#0a0c0a";
-const TEXTO = "#f2f5f3";
-const MUTED = "#8a948c";
+const LIME = "#0b6b3a";
+const FUNDO = "#f4f2ec";
+const TEXTO = "#1f2421";
+const MUTED = "#6b716c";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,7 +35,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: FUNDO,
-          backgroundImage: `radial-gradient(900px 380px at 50% -10%, rgba(158,255,0,0.16), transparent), radial-gradient(700px 400px at 100% 120%, rgba(34,211,238,0.08), transparent)`,
           padding: 72,
           color: TEXTO,
           fontFamily: "sans-serif",
@@ -44,8 +43,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         {/* topo: marca */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 34, fontWeight: 800, letterSpacing: 1 }}>
-            <span>TRAJJETO</span>
-            <span style={{ color: LIME, marginLeft: 10 }}>163</span>
+            <span style={{ color: LIME }}>TRAJJETO 163</span>
           </div>
           <div style={{ display: "flex", color: LIME, fontSize: 22, letterSpacing: 4 }}>
             FRETE · MS MT SP MG

@@ -41,8 +41,40 @@ export const metadata: Metadata = {
   description:
     "O marketplace de fretes de carga pesada entre todas as cidades de São Paulo e Mato Grosso do Sul. Motoristas e embarcadores conectados direto, sem intermediário.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://trajjeto163.com.br",
   ),
+  applicationName: "Trajjeto 163",
+  keywords: [
+    "frete",
+    "fretes",
+    "frete carreta",
+    "carga pesada",
+    "frete de retorno",
+    "frete MS",
+    "frete MT",
+    "frete SP",
+    "frete MG",
+    "frete Campo Grande",
+    "frete Cuiabá",
+    "frete Uberlândia",
+    "marketplace de fretes",
+    "BR-163",
+    "piso ANTT",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Trajjeto 163",
+    url: "/",
+    title: "Trajjeto 163: fretes de carga pesada entre MS, MT, SP e MG",
+    description:
+      "Quem tem carga encontra quem roda de carreta, direto e sem comissão. Alerta de frete na rota, custo da viagem e piso ANTT.",
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICACAO
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICACAO }
+    : undefined,
 };
 
 export const viewport: Viewport = {

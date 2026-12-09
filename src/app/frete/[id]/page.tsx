@@ -34,7 +34,9 @@ export async function generateMetadata({
   return {
     title: titulo,
     description: descricao,
-    openGraph: { title: titulo, description: descricao, type: "website" },
+    openGraph: { title: titulo, description: descricao, type: "website", url: `/frete/${id}` },
+    alternates: { canonical: `/frete/${id}` },
+    robots: { index: f.status === "ativo", follow: true },
   };
 }
 
