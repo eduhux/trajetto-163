@@ -413,7 +413,7 @@ export function MiniEntregaAnimada() {
         })}
       </ol>
       <p className="mt-3 rounded-lg bg-secondary px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground">
-        trajetto-163.vercel.app/acompanhar/…
+        trajjeto163.com.br/acompanhar/…
       </p>
     </div>
   );
