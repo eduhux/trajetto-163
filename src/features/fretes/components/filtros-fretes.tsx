@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { CidadeCombobox } from "@/features/fretes/components/cidade-combobox";
 import type { EstadoUF, Urgencia } from "@/types";
+import { ESTADOS } from "@/types";
 
 export type Ordenacao = "destaque" | "recentes" | "maior_valor" | "menor_valor";
 
@@ -184,8 +185,9 @@ export function FiltrosFretes({
             onChange={(v) => onChange({ ...valor, origem: v as FiltrosFrete["origem"], cidadeOrigem: "" })}
           >
             <option value="">SP ou MS</option>
-            <option value="SP">SP</option>
-            <option value="MS">MS</option>
+            {ESTADOS.map((uf) => (
+              <option key={uf} value={uf}>{uf}</option>
+            ))}
           </SelectPilula>
           <SelectPilula
             rotulo="Para"
@@ -194,8 +196,9 @@ export function FiltrosFretes({
             onChange={(v) => onChange({ ...valor, destino: v as FiltrosFrete["destino"], cidadeDestino: "" })}
           >
             <option value="">SP ou MS</option>
-            <option value="SP">SP</option>
-            <option value="MS">MS</option>
+            {ESTADOS.map((uf) => (
+              <option key={uf} value={uf}>{uf}</option>
+            ))}
           </SelectPilula>
           <SelectPilula
             rotulo="Ordem"

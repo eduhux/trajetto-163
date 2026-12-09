@@ -3,8 +3,11 @@
  */
 import type { Timestamp } from "firebase/firestore";
 
-/** Estados atendidos pelo corredor logistico. */
-export type EstadoUF = "SP" | "MS";
+/** Estados atendidos pelo Trajjeto. */
+export type EstadoUF = "MS" | "MT" | "SP" | "MG";
+
+/** Lista em ordem de exibição (seletores e filtros). */
+export const ESTADOS: EstadoUF[] = ["MS", "MT", "SP", "MG"];
 
 /** Papel do usuario no sistema. */
 export type TipoConta = "cliente" | "motorista";

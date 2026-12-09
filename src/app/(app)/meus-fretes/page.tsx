@@ -151,7 +151,7 @@ export default function MeusFretesPage() {
         <EstadoVazio
           icone={Inbox}
           titulo="Nenhum frete publicado ainda"
-          descricao="Publique sua primeira carga e os motoristas que rodam SP ⇄ MS vão ver o anúncio."
+          descricao="Publique sua primeira carga e os motoristas que rodam MS, MT, SP e MG vão ver o anúncio."
           acao={
             <Button asChild variant="primary" size="md">
               <Link href="/publicar">

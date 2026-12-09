@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { CidadeCombobox } from "@/features/fretes/components/cidade-combobox";
 import { desligarPush, estadoPush, ligarPush, type EstadoPush } from "@/features/alertas/push";
 import type { EstadoUF } from "@/types";
+import { ESTADOS } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface Rota {
@@ -215,8 +216,9 @@ function MinhasRotas() {
             <div className="grid grid-cols-[84px_1fr] gap-2">
               <Field label="Saindo de" htmlFor="ufO">
                 <Select id="ufO" value={form.ufOrigem} onChange={(e) => setForm({ ...form, ufOrigem: e.target.value as EstadoUF, cidadeOrigem: "" })}>
-                  <option value="SP">SP</option>
-                  <option value="MS">MS</option>
+                  {ESTADOS.map((uf) => (
+                    <option key={uf} value={uf}>{uf}</option>
+                  ))}
                 </Select>
               </Field>
               <Field label="Cidade" htmlFor="cidO">
@@ -226,8 +228,9 @@ function MinhasRotas() {
             <div className="grid grid-cols-[84px_1fr] gap-2">
               <Field label="Indo para" htmlFor="ufD">
                 <Select id="ufD" value={form.ufDestino} onChange={(e) => setForm({ ...form, ufDestino: e.target.value as EstadoUF, cidadeDestino: "" })}>
-                  <option value="SP">SP</option>
-                  <option value="MS">MS</option>
+                  {ESTADOS.map((uf) => (
+                    <option key={uf} value={uf}>{uf}</option>
+                  ))}
                 </Select>
               </Field>
               <Field label="Cidade" htmlFor="cidD">

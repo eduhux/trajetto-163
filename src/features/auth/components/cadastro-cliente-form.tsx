@@ -1,5 +1,6 @@
 "use client";
 
+import { ESTADOS } from "@/types";
 import { useState } from "react";
 import { AceiteTermos } from "@/features/auth/components/aceite-termos";
 import { useRouter } from "next/navigation";
@@ -84,8 +85,9 @@ export function CadastroClienteForm() {
         <Field label="Estado" htmlFor="estado" error={errors.estado?.message}>
           <Select id="estado" defaultValue="" aria-invalid={!!errors.estado} {...register("estado")}>
             <option value="" disabled>UF</option>
-            <option value="MS">MS</option>
-            <option value="SP">SP</option>
+            {ESTADOS.map((uf) => (
+              <option key={uf} value={uf}>{uf}</option>
+            ))}
           </Select>
         </Field>
       </div>

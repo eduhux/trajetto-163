@@ -24,6 +24,7 @@ import {
 } from "@/features/auth/services/auth-service";
 import { useAuthStore } from "@/stores";
 import type { TipoConta } from "@/types";
+import { ESTADOS } from "@/types";
 
 const VEICULOS = [
   ["moto", "Moto"], ["carro", "Carro"], ["utilitario", "Utilitário"],
@@ -121,8 +122,9 @@ export function CompletarCadastroForm() {
         <Field label="Estado" htmlFor="estado" error={errors.estado?.message}>
           <Select id="estado" defaultValue="" aria-invalid={!!errors.estado} {...register("estado")}>
             <option value="" disabled>UF</option>
-            <option value="MS">MS</option>
-            <option value="SP">SP</option>
+            {ESTADOS.map((uf) => (
+              <option key={uf} value={uf}>{uf}</option>
+            ))}
           </Select>
         </Field>
       </div>

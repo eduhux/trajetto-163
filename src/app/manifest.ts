@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Trajjeto 163 — Fretes entre SP e MS",
+    name: "Trajjeto 163 — Fretes entre MS, MT, SP e MG",
     short_name: "Trajjeto 163",
     description:
       "Marketplace de fretes de carga pesada entre todas as cidades de São Paulo e Mato Grosso do Sul.",

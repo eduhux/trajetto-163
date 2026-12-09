@@ -15,9 +15,9 @@ interface Numero {
 // So numeros reais do produto: nada de "milhares de usuarios".
 const NUMEROS: Numero[] = [
   {
-    rotulo: "Municípios no corredor",
-    valor: 724,
-    texto: "Todas as cidades de São Paulo e Mato Grosso do Sul, da capital ao interior.",
+    rotulo: "Municípios atendidos",
+    valor: 1719,
+    texto: "Todas as cidades de MS, MT, SP e MG, da capital ao interior.",
   },
   {
     rotulo: "Comissão sobre o frete",
@@ -33,7 +33,7 @@ const NUMEROS: Numero[] = [
   {
     rotulo: "Rodovias federais no mapa",
     valor: 4,
-    texto: "BR-163, BR-262, BR-267 e BR-158 ligando os dois estados.",
+    texto: "BR-163, BR-262, BR-050 e BR-381 ligando os quatro estados.",
   },
 ];
 
@@ -85,7 +85,7 @@ export function Numeros() {
             </span>
           </h2>
           <p className="mx-auto mt-6 max-w-lg leading-relaxed text-muted-foreground">
-            O Trajjeto 163 liga embarcadores e motoristas de carga pesada em SP e MS. A
+            O Trajjeto 163 liga embarcadores e motoristas de carga pesada em MS, MT, SP e MG. A
             negociação é direta, pelo chat, sem atravessador.
           </p>
         </motion.div>

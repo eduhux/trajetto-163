@@ -10,7 +10,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { id: "corredor", label: "O corredor" },
+  { id: "corredor", label: "Onde atendemos" },
   { id: "como-funciona", label: "Como funciona" },
   { id: "recursos", label: "Recursos" },
   { id: "planos", label: "Planos" },

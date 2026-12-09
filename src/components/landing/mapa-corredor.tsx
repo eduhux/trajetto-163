@@ -3,15 +3,14 @@
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import {
   CIDADES,
-  CONTORNO_MS,
-  CONTORNO_SP,
+  CONTORNOS,
   EIXOS,
   ESTADOS_VIZINHOS,
   KM_POR_PX,
   MAPA_ALTURA,
   MAPA_LARGURA,
   MUNICIPIOS,
-} from "./mapa-dados";
+} from "./mapa-regiao";
 
 const VERDE = "#0b6b3a";
 const AMBAR = "#c98a0c";
@@ -33,8 +32,8 @@ function comprimento(pts: [number, number][]) {
 const ESCALA_PX = Math.round(100 / KM_POR_PX);
 
 /**
- * Mapa geografico real do corredor SP-MS: contornos dos estados, a sede de
- * cada um dos 724 municipios e os principais eixos rodoviarios, com cargas
+ * Mapa geografico real de MS, MT, SP e MG: contornos dos estados, a sede de
+ * cada um dos 1.719 municipios e os principais eixos rodoviarios, com cargas
  * circulando nos dois sentidos.
  */
 export function MapaCorredor() {
@@ -45,28 +44,37 @@ export function MapaCorredor() {
       viewBox={`0 0 ${MAPA_LARGURA} ${MAPA_ALTURA}`}
       className="mapa-corredor h-auto w-full"
       role="img"
-      aria-label="Mapa de Mato Grosso do Sul e São Paulo com os 724 municípios e os principais eixos rodoviários entre os dois estados"
+      aria-label="Mapa de Mato Grosso do Sul, Mato Grosso, São Paulo e Minas Gerais com os 1.719 municípios e os principais eixos rodoviários"
     >
       {/* Fundo e estados vizinhos, como num mapa impresso */}
       <rect width={MAPA_LARGURA} height={MAPA_ALTURA} fill="#ebe7dc" />
       <path d={ESTADOS_VIZINHOS} fill="#e2ddd0" stroke="#cdc7b8" strokeWidth={1} />
 
-      {/* SP e MS */}
-      <path d={CONTORNO_MS} fill="#fbfaf6" stroke={GRAFITE} strokeOpacity={0.45} strokeWidth={1.2} />
-      <path d={CONTORNO_SP} fill="#fbfaf6" stroke={GRAFITE} strokeOpacity={0.45} strokeWidth={1.2} />
+      {/* Os quatro estados atendidos */}
+      {CONTORNOS.map((c) => (
+        <path key={c.uf} d={c.d} fill="#fbfaf6" stroke={GRAFITE} strokeOpacity={0.45} strokeWidth={1.2} />
+      ))}
 
       {/* Nome dos estados */}
-      <text x={64} y={330} className="font-display" fontSize={20} fill={GRAFITE} fillOpacity={0.22}>
-        Mato Grosso do Sul
-      </text>
-      <text x={590} y={525} className="font-display" fontSize={20} fill={GRAFITE} fillOpacity={0.22}>
-        São Paulo
-      </text>
+      {CONTORNOS.map((c) => (
+        <text
+          key={`nome-${c.uf}`}
+          x={c.rotulo[0]}
+          y={c.rotulo[1]}
+          textAnchor="middle"
+          className="font-display"
+          fontSize={c.uf === "MS" ? 18 : 22}
+          fill={GRAFITE}
+          fillOpacity={0.22}
+        >
+          {c.nome}
+        </text>
+      ))}
 
-      {/* Os 724 municipios */}
+      {/* Os 1.719 municipios */}
       <g fill={GRAFITE} fillOpacity={0.28}>
         {MUNICIPIOS.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={1.5} />
+          <circle key={i} cx={x} cy={y} r={1.3} />
         ))}
       </g>
 
@@ -80,7 +88,10 @@ export function MapaCorredor() {
 
       {/* Escudos das rodovias */}
       {EIXOS.map((e) => {
-        const [x, y] = e.pontos[Math.floor(e.pontos.length / 2) - (e.nome === "BR-163" ? 2 : 0)];
+        // Escudo no meio de um trecho, nunca em cima de uma cidade.
+        const k = e.nome === "BR-262" ? 1 : Math.max(0, Math.floor(e.pontos.length / 2) - 1);
+        const [a, b] = [e.pontos[k], e.pontos[k + 1] ?? e.pontos[k]];
+        const [x, y] = [(a[0] + b[0]) / 2 + 18, (a[1] + b[1]) / 2 + 14];
         return (
           <g key={`escudo-${e.nome}`} transform={`translate(${x - 17} ${y - 26})`}>
             <rect width={34} height={16} rx={3} fill={VERDE} />
@@ -127,7 +138,7 @@ export function MapaCorredor() {
             paintOrder="stroke"
             className={c.polo ? "rotulo-polo" : "rotulo-cidade"}
           >
-            {c.nome === "Presidente Prudente" ? "Pres. Prudente" : c.nome === "São José do Rio Preto" ? "S. J. do Rio Preto" : c.nome}
+            {c.nome === "Presidente Prudente" ? "Pres. Prudente" : c.nome}
           </text>
         </g>
       ))}

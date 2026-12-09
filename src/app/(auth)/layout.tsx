@@ -32,7 +32,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <Logo size="md" />
         </div>
         <p className="mb-8 text-center font-mono text-xs text-muted-foreground">
-          Fretes de carreta · SP ⇄ MS
+          Fretes de carreta · MS, MT, SP e MG
         </p>
 
         <div className="surface relative rounded-2xl p-6 sm:p-8">

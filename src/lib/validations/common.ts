@@ -33,8 +33,8 @@ export function isCnpjValido(cnpj: string): boolean {
   return calc(12) === +c[12] && calc(13) === +c[13];
 }
 
-export const estadoUFSchema = z.enum(["SP", "MS"], {
-  errorMap: () => ({ message: "Selecione SP ou MS." }),
+export const estadoUFSchema = z.enum(["MS", "MT", "SP", "MG"], {
+  errorMap: () => ({ message: "Selecione o estado." }),
 });
 
 export const telefoneSchema = z

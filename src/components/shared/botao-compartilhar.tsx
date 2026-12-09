@@ -25,7 +25,7 @@ export function BotaoCompartilhar({ frete }: { frete: FreteCompartilhavel }) {
   const url = `${base}/frete/${frete.id}`;
   const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
   const texto =
-    `Frete no corredor SP ⇄ MS\n` +
+    `Frete · MS, MT, SP e MG\n` +
     `${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}\n` +
     `Carga: ${frete.descricaoCarga}\n` +
     `Valor: ${valor}\n\n` +
@@ -74,7 +74,7 @@ export function CompartilharWhatsapp({ frete }: { frete: FreteCompartilhavel }) 
       process.env.NEXT_PUBLIC_APP_URL ?? (typeof window !== "undefined" ? window.location.origin : "");
     const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
     const texto =
-      `Frete no corredor SP ⇄ MS\n` +
+      `Frete · MS, MT, SP e MG\n` +
       `${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}\n` +
       `Carga: ${frete.descricaoCarga}\n` +
       `Valor: ${valor}\n\n` +

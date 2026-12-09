@@ -331,7 +331,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2">
             <Recurso
               titulo="Busca por rota e cidade"
-              desc="As 724 cidades de SP e MS. Filtre por origem, destino, valor e urgência e veja só o que serve para o seu caminhão."
+              desc="As 1.719 cidades de MS, MT, SP e MG. Filtre por origem, destino, valor e urgência e veja só o que serve para o seu caminhão."
               plano="gratis"
               publico={["Motorista"]}
             >

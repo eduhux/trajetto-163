@@ -19,6 +19,7 @@ import { useUIStore } from "@/stores";
 import { publicarFreteSchema, type PublicarFreteInput } from "@/lib/validations";
 import { publicarFrete, atualizarFrete } from "@/features/fretes/services/frete-service";
 import type { EstadoUF, FreteDoc } from "@/types";
+import { ESTADOS } from "@/types";
 
 function paraInputDate(v: FreteDoc["dataColeta"]): string {
   const ms = v instanceof Timestamp ? v.toMillis() : typeof v === "number" ? v : 0;
@@ -131,8 +132,9 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           <Field label="Estado" htmlFor="estadoOrigem" error={errors.estadoOrigem?.message}>
             <Select id="estadoOrigem" defaultValue="" aria-invalid={!!errors.estadoOrigem} {...register("estadoOrigem")}>
               <option value="" disabled>UF</option>
-              <option value="MS">MS</option>
-              <option value="SP">SP</option>
+              {ESTADOS.map((uf) => (
+                <option key={uf} value={uf}>{uf}</option>
+              ))}
             </Select>
           </Field>
           <Field label="Cidade de origem" htmlFor="cidadeOrigem" error={errors.cidadeOrigem?.message}>
@@ -159,8 +161,9 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           <Field label="Estado" htmlFor="estadoDestino" error={errors.estadoDestino?.message}>
             <Select id="estadoDestino" defaultValue="" aria-invalid={!!errors.estadoDestino} {...register("estadoDestino")}>
               <option value="" disabled>UF</option>
-              <option value="MS">MS</option>
-              <option value="SP">SP</option>
+              {ESTADOS.map((uf) => (
+                <option key={uf} value={uf}>{uf}</option>
+              ))}
             </Select>
           </Field>
           <Field label="Cidade de destino" htmlFor="cidadeDestino" error={errors.cidadeDestino?.message}>

@@ -21,8 +21,8 @@ function CadastroConteudo() {
         <h1 className="font-display text-2xl font-medium tracking-tight">Criar conta</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {tipo === "cliente"
-            ? "Para quem precisa mover carga pesada entre SP e MS."
-            : "Para quem roda de carreta no corredor SP ⇄ MS."}
+            ? "Para quem precisa mover carga pesada entre MS, MT, SP e MG."
+            : "Para quem roda de carreta entre MS, MT, SP e MG."}
         </p>
       </div>
 

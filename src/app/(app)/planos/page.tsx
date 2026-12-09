@@ -8,7 +8,7 @@ export default function PlanosPage() {
     <main className="container max-w-3xl py-10">
       <h1 className="font-display text-3xl font-medium tracking-tight">Seja Premium</h1>
       <p className="mt-1 text-muted-foreground">
-        Publique sem limites e ganhe destaque no corredor SP ⇄ MS.
+        Publique sem limites e ganhe destaque em MS, MT, SP e MG.
       </p>
       <div className="mt-8">
         <PlanosCheckout />

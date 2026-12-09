@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const LIMITE_ROTAS = 6;
-const UFS = ["SP", "MS"];
+const UFS = ["MS", "MT", "SP", "MG"];
 
 async function quem(req: NextRequest) {
   const authHeader = req.headers.get("authorization") ?? "";

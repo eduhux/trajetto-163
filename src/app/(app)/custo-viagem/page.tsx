@@ -29,6 +29,7 @@ import type { PracaMapa } from "@/features/custos/mapa-rota";
 import { lerValorDigitado } from "@/features/tributos/regime-salvo";
 import { cn, formatCurrencyBRL } from "@/lib/utils";
 import type { EstadoUF } from "@/types";
+import { ESTADOS } from "@/types";
 
 const MapaRota = dynamic(() => import("@/features/custos/mapa-rota").then((m) => m.MapaRota), {
   ssr: false,
@@ -85,12 +86,12 @@ export default function CustoViagemPage() {
     const de = q.get("de")?.split("|");
     const para = q.get("para")?.split("|");
     const v = q.get("valor");
-    if (de?.length === 2 && (de[0] === "SP" || de[0] === "MS")) {
-      setUfOrigem(de[0]);
+    if (de?.length === 2 && ESTADOS.includes(de[0] as EstadoUF)) {
+      setUfOrigem(de[0] as EstadoUF);
       setCidadeOrigem(de[1]);
     }
-    if (para?.length === 2 && (para[0] === "SP" || para[0] === "MS")) {
-      setUfDestino(para[0]);
+    if (para?.length === 2 && ESTADOS.includes(para[0] as EstadoUF)) {
+      setUfDestino(para[0] as EstadoUF);
       setCidadeDestino(para[1]);
     }
     if (v && Number(v) > 0) setValorFrete(Number(v).toLocaleString("pt-BR"));
@@ -478,8 +479,9 @@ function Trecho({
       </p>
       <div className="grid grid-cols-[4.5rem_1fr] gap-2">
         <Select value={uf} onChange={(e) => onUf(e.target.value as EstadoUF)} aria-label={`Estado de ${titulo.toLowerCase()}`}>
-          <option value="SP">SP</option>
-          <option value="MS">MS</option>
+          {ESTADOS.map((uf) => (
+            <option key={uf} value={uf}>{uf}</option>
+          ))}
         </Select>
         <CidadeCombobox estado={uf} value={cidade} onChange={onCidade} />
       </div>

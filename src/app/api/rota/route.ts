@@ -95,7 +95,7 @@ interface Ponto {
 
 function lerPonto(v: unknown): Ponto | null {
   const p = v as Partial<Ponto> | null;
-  if (!p || (p.uf !== "SP" && p.uf !== "MS") || typeof p.cidade !== "string") return null;
+  if (!p || typeof p.uf !== "string" || !["MS", "MT", "SP", "MG"].includes(p.uf) || typeof p.cidade !== "string") return null;
   return { uf: p.uf, cidade: p.cidade.slice(0, 80) };
 }
 

@@ -36,7 +36,7 @@ export function SiteFooter() {
           <div>
             <Logo size="md" href={null} />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-              Conectando fretes entre São Paulo e Mato Grosso do Sul.
+              Conectando fretes entre Mato Grosso do Sul, Mato Grosso, São Paulo e Minas Gerais.
             </p>
           </div>
           {COLS.map((col) => (
@@ -62,7 +62,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>© {new Date().getFullYear()} Trajjeto 163. Todos os direitos reservados.</p>
-          <span className="flex items-center gap-2 text-muted-foreground"><SeloBR163 className="h-6" /> <span className="font-mono">SP ⇄ MS, todas as cidades</span></span>
+          <span className="flex items-center gap-2 text-muted-foreground"><SeloBR163 className="h-6" /> <span className="font-mono">MS, MT, SP e MG, todas as cidades</span></span>
         </div>
       </div>
     </footer>

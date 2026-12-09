@@ -30,8 +30,8 @@ export default function TermosPage() {
       <Secao numero={2} titulo="O que a plataforma faz e o que não faz">
         <p>
           O {LEGAL.nomeServico} aproxima quem tem carga para enviar (o <strong>cliente</strong>)
-          de quem transporta carga pesada (o <strong>motorista</strong>) no corredor entre São
-          Paulo e Mato Grosso do Sul. Oferecemos o espaço para publicar fretes, buscar cargas,
+          de quem transporta carga pesada (o <strong>motorista</strong>) entre Mato Grosso do Sul,
+          Mato Grosso, São Paulo e Minas Gerais. Oferecemos o espaço para publicar fretes, buscar cargas,
           conversar pelo chat e avaliar quem trabalhou com você.
         </p>
         <p>

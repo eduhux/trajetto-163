@@ -9,14 +9,14 @@ export function CartaCorredor() {
       <div className="container">
         <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
           <div>
-            <MarcoKm km={0} rotulo="O corredor" />
+            <MarcoKm km={0} rotulo="Onde atendemos" />
             <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
-              Os 724 municípios de MS e SP, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">ligados pelas rodovias que você já roda</em>
+              Os 1.719 municípios de MS, MT, SP e MG, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">ligados pelas rodovias que você já roda</em>
             </h2>
           </div>
           <p className="text-muted-foreground">
             Cada ponto é a sede de um município, na posição real. As linhas verdes são os
-            principais eixos entre os dois estados.
+            principais eixos entre os quatro estados.
           </p>
         </Reveal>
 

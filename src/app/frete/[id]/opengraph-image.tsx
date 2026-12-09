@@ -3,7 +3,7 @@ import { buscarFretePublico } from "@/lib/fretes/frete-publico";
 import { formatCurrencyBRL } from "@/lib/utils";
 
 export const runtime = "nodejs";
-export const alt = "Frete no corredor SP ⇄ MS — Trajjeto 163";
+export const alt = "Frete entre MS, MT, SP e MG · Trajjeto 163";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,7 +18,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   const origem = f ? `${f.cidadeOrigem}, ${f.estadoOrigem}` : "São Paulo";
   const destino = f ? `${f.cidadeDestino}, ${f.estadoDestino}` : "Mato Grosso do Sul";
-  const carga = f?.descricaoCarga ?? "Fretes de carga pesada entre SP e MS";
+  const carga = f?.descricaoCarga ?? "Fretes de carga pesada entre MS, MT, SP e MG";
   const valor = !f
     ? ""
     : f.valorACombinar
@@ -48,7 +48,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             <span style={{ color: LIME, marginLeft: 10 }}>163</span>
           </div>
           <div style={{ display: "flex", color: LIME, fontSize: 22, letterSpacing: 4 }}>
-            FRETE SP-MS
+            FRETE · MS MT SP MG
           </div>
         </div>
 
@@ -81,7 +81,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               </>
             ) : (
               <span style={{ display: "flex", fontSize: 30, color: TEXTO }}>
-                Marketplace de fretes do corredor BR-163
+                Marketplace de fretes de MS, MT, SP e MG
               </span>
             )}
           </div>

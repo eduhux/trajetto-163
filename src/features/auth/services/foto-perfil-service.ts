@@ -1,5 +1,6 @@
 "use client";
 
+import type { EstadoUF } from "@/types";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { storage, db } from "@/lib/firebase/client";
@@ -56,7 +57,7 @@ export async function atualizarDadosPerfil(
     nomeCompleto: string;
     telefone: string;
     cidade: string;
-    estado: "SP" | "MS";
+    estado: EstadoUF;
   },
 ): Promise<void> {
   await updateDoc(doc(db, COLLECTIONS.users, uid), {
