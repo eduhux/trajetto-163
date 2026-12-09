@@ -3,12 +3,13 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Weight, XCircle } from "lucide-react";
+import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Star, Weight, XCircle } from "lucide-react";
 import { formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
 import { LinhaFreteLiquido } from "@/features/tributos/linha-frete-liquido";
+import { LinhaValeAPena } from "@/features/custos/linha-vale-a-pena";
 import { EntendaImposto } from "@/features/tributos/entenda-imposto-dialog";
 import { ValorAnimado } from "@/components/shared/valor-animado";
 
@@ -46,9 +47,15 @@ function Etiqueta({ children }: { children: ReactNode }) {
 export function FreteCard({
   frete,
   acao,
+  pagador,
+  mostrarLucro = false,
 }: {
   frete: FreteDoc;
   acao?: ReactNode;
+  /** Nota do cliente como pagador (avaliada pelos motoristas). */
+  pagador?: { nota: number; total: number } | null;
+  /** Mostra o "Vale a pena?" (para motoristas Premium). */
+  mostrarLucro?: boolean;
 }) {
   const [verObs, setVerObs] = useState(false);
 
@@ -118,6 +125,21 @@ export function FreteCard({
             <p className="max-w-[9rem] truncate text-[11px] text-muted-foreground">
               por {frete.clienteNome}
             </p>
+            {pagador && pagador.total > 0 && (
+              <p
+                className={cn(
+                  "mt-0.5 inline-flex items-center gap-1 rounded px-1 text-[10px] font-medium",
+                  pagador.nota >= 4.5 && pagador.total >= 2
+                    ? "bg-[#15803d]/10 text-[#15803d]"
+                    : "text-muted-foreground",
+                )}
+                title={`${pagador.total} ${pagador.total === 1 ? "avaliação" : "avaliações"} de motoristas`}
+              >
+                <Star className="size-2.5 fill-current" />
+                <span className="tabular font-mono">{pagador.nota.toFixed(1).replace(".", ",")}</span>
+                {pagador.nota >= 4.5 && pagador.total >= 2 ? "bom pagador" : `${pagador.total} aval.`}
+              </p>
+            )}
           </div>
         </div>
 
@@ -172,6 +194,7 @@ export function FreteCard({
 
       {/* Canhoto: imposto e ações */}
       <div className="mt-auto space-y-2.5 px-4 pb-4 pt-3">
+        {mostrarLucro && ativo && <LinhaValeAPena frete={frete} />}
         {!frete.valorACombinar && <LinhaFreteLiquido valor={frete.valorFrete} />}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col items-start gap-1.5">

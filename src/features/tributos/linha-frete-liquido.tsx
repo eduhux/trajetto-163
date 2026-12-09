@@ -36,7 +36,7 @@ export function LinhaFreteLiquido({ valor }: { valor: number }) {
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <Lock className="size-3.5 shrink-0" />
-          <span className="truncate">Veja quanto sobra depois da CBS e do IBS</span>
+          <span className="truncate">Veja o lucro da viagem e o que sobra de imposto</span>
         </span>
         <span className="selo-premium shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
           Premium

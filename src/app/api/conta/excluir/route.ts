@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 3) Busca tudo o que cita a pessoa.
-    const [fretes, conversas, avaliacoesFeitas, avaliacoesRecebidasComoCliente, notificacoes, uso] =
+    const [fretes, conversas, avaliacoesFeitas, avaliacoesRecebidasComoCliente, notificacoes, uso, rotas, push] =
       await Promise.all([
         db.collection(COLLECTIONS.fretes).where("clienteUid", "==", uid).get(),
         db.collection(COLLECTIONS.conversas).where("participantes", "array-contains", uid).get(),
@@ -94,6 +94,8 @@ export async function POST(req: NextRequest) {
         db.collection(COLLECTIONS.avaliacoesCliente).where("avaliadorUid", "==", uid).get(),
         db.collection(COLLECTIONS.notificacoes).where("destinatarioUid", "==", uid).get(),
         db.collection("uso_publicacoes").where("uid", "==", uid).get(),
+        db.collection(COLLECTIONS.rotasMotorista).where("uid", "==", uid).get(),
+        db.collection(COLLECTIONS.inscricoesPush).where("uid", "==", uid).get(),
       ]);
 
     const ops: Array<(b: FirebaseFirestore.WriteBatch) => void> = [];
@@ -134,6 +136,8 @@ export async function POST(req: NextRequest) {
     const apagar: DocumentReference[] = [
       ...notificacoes.docs.map((d) => d.ref),
       ...uso.docs.map((d) => d.ref),
+      ...rotas.docs.map((d) => d.ref),
+      ...push.docs.map((d) => d.ref),
       db.collection(COLLECTIONS.motoristas).doc(uid),
       db.collection(COLLECTIONS.users).doc(uid),
     ];

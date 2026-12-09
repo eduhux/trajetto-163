@@ -2,6 +2,7 @@
 
 import { SeloVerificado } from "@/components/shared/selo-verificado";
 import { Denunciar } from "@/features/denuncias/denunciar";
+import { AcompanhamentoEntrega } from "@/features/entregas/acompanhamento";
 import {
   AVISO_EMAIL_NAO_CONFIRMADO,
   emailEstaConfirmado,
@@ -242,6 +243,14 @@ export default function ConversaPage() {
             </button>
           )}
         </div>
+
+        {frete && (
+          <AcompanhamentoEntrega
+            conversaId={conversaId}
+            souCliente={souDono}
+            freteAtivo={frete.status === "ativo"}
+          />
+        )}
 
         {podeAvaliarCliente && (
           <div className="flex items-center justify-between gap-3 border-b border-rodovia/30 bg-rodovia/10 px-4 py-2.5">

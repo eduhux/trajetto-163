@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PlusCircle, Inbox, Pencil, XCircle, Loader2, Crown, FileDown } from "lucide-react";
+import { PlusCircle, Inbox, Pencil, XCircle, Loader2, Crown, FileDown, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TelaCarregando } from "@/components/shared/loading";
@@ -190,7 +190,13 @@ export default function MeusFretesPage() {
                     </Button>
                     <BotaoConcluirFrete frete={f} onConcluido={carregar} />
                   </div>
-                ) : undefined
+                ) : (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/publicar?copiar=${f.id}`}>
+                      <Repeat className="size-4" /> Repetir
+                    </Link>
+                  </Button>
+                )
               }
             />
           ))}

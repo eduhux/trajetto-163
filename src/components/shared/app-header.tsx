@@ -1,5 +1,6 @@
 "use client";
 
+import { CentralAvisos } from "@/features/alertas/central-avisos";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -158,6 +159,7 @@ export function AppHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          <CentralAvisos />
           <Link
             href="/perfil"
             aria-label="Meu perfil"

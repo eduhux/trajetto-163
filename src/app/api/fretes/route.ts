@@ -5,6 +5,7 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
 import { regrasDoPlano } from "@/config/planos";
 import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { publicarFreteSchema } from "@/lib/validations";
+import { avisarMotoristasDaRota } from "@/lib/alertas/enviar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -143,6 +144,20 @@ export async function POST(req: NextRequest) {
         { status: resultado.status },
       );
     }
+
+    // Avisa os motoristas que acompanham essa rota (não atrasa a resposta se falhar).
+    await avisarMotoristasDaRota({
+      id: freteRef.id,
+      clienteUid: uid,
+      estadoOrigem: input.estadoOrigem,
+      cidadeOrigem: input.cidadeOrigem,
+      estadoDestino: input.estadoDestino,
+      cidadeDestino: input.cidadeDestino,
+      descricaoCarga: input.descricaoCarga,
+      valorTexto: input.valorACombinar
+        ? "valor a combinar"
+        : `R$ ${Number(input.valorFrete ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+    }).catch((e) => console.error("Falha ao avisar motoristas:", e));
 
     return NextResponse.json({ id: freteRef.id });
   } catch (e) {

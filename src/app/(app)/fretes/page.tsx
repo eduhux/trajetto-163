@@ -9,7 +9,9 @@ import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import { BotaoConversar } from "@/features/chat/components/botao-conversar";
 import { Denunciar } from "@/features/denuncias/denunciar";
+import { CompartilharWhatsapp } from "@/components/shared/botao-compartilhar";
 import { useAuthStore } from "@/stores";
+import { auth } from "@/lib/firebase/client";
 import {
   FiltrosFretes,
   FILTROS_PADRAO,
@@ -39,6 +41,26 @@ export default function FretesPage() {
   const [filtros, setFiltros] = useState<FiltrosFrete>(FILTROS_PADRAO);
   const [visiveis, setVisiveis] = useState(POR_PAGINA);
   const sentinelaRef = useRef<HTMLDivElement>(null);
+
+  const ehMotorista = useAuthStore((st) => st.perfil?.tipoConta === "motorista");
+  const [notas, setNotas] = useState<Record<string, { nota: number; total: number }>>({});
+
+  // Nota de pagador de cada cliente que aparece na lista.
+  useEffect(() => {
+    if (!todos?.length) return;
+    const uids = [...new Set(todos.map((f) => f.clienteUid))];
+    (async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const r = await fetch("/api/reputacao/clientes", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ uids }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { notas?: typeof notas };
+      setNotas(d.notas ?? {});
+    })().catch(() => {});
+  }, [todos]);
 
   useEffect(() => {
     listarFretesAtivos()
@@ -151,8 +173,11 @@ export default function FretesPage() {
                   <FreteCard
                     key={f.id}
                     frete={f}
+                    pagador={notas[f.clienteUid] ?? null}
+                    mostrarLucro={ehMotorista}
                     acao={
                       <span className="flex items-center gap-1">
+                        <CompartilharWhatsapp frete={{ ...f, id: f.id }} />
                         {f.clienteUid !== meuUid && <Denunciar tipo="frete" alvoId={f.id} />}
                         <BotaoConversar frete={f} />
                       </span>

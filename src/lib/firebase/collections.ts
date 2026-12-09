@@ -13,6 +13,9 @@ export const COLLECTIONS = {
   configuracoes: "configuracoes",
   denuncias: "denuncias",
   adminLogs: "admin_logs",
+  entregas: "entregas", // acompanhamento da entrega (só servidor)
+  rotasMotorista: "rotas_motorista", // alertas de frete na rota
+  inscricoesPush: "inscricoes_push", // aparelhos que recebem aviso (só servidor)
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];

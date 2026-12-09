@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calculator, PlusCircle, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, Calculator, PlusCircle, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import {
@@ -176,6 +176,21 @@ export default function PainelPage() {
       {ehMotorista && (
         <div className="mt-8">
           <AvisoVerificacao motorista={motorista} />
+          <Link
+            href="/alertas"
+            className="group mt-3 flex items-center justify-between gap-4 rounded-2xl border border-trajetto/20 bg-trajetto/[0.05] p-4 transition-colors hover:bg-trajetto/[0.09]"
+          >
+            <span className="flex gap-3">
+              <BellRing className="mt-0.5 size-5 shrink-0 text-trajetto" />
+              <span>
+                <span className="block font-medium">Não volte vazio</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">
+                  Salve suas rotas, ida e volta, e receba no celular o aviso de cada frete que aparecer nelas.
+                </span>
+              </span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-trajetto transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       )}
 

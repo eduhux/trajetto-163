@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/field";
+import { PrecoReferencia } from "@/features/fretes/components/preco-referencia";
 import { CidadeCombobox } from "@/features/fretes/components/cidade-combobox";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useUIStore } from "@/stores";
@@ -28,7 +29,7 @@ function paraInputDate(v: FreteDoc["dataColeta"]): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
+export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?: FreteDoc }) {
   const router = useRouter();
   const { perfil } = useAuth();
   const abrirModal = useUIStore((s) => s.abrirModal);
@@ -36,21 +37,23 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
 
   const ehEdicao = !!frete;
 
+  // "Repetir frete": copia tudo do anterior, menos a data de coleta.
+  const base = frete ?? modelo;
   const valoresIniciais = (
-    frete
+    base
       ? {
-          estadoOrigem: frete.estadoOrigem,
-          estadoDestino: frete.estadoDestino,
-          cidadeOrigem: frete.cidadeOrigem,
-          cidadeDestino: frete.cidadeDestino,
-          descricaoCarga: frete.descricaoCarga,
-          pesoKg: String(frete.pesoKg),
-          volumeM3: frete.volumeM3 != null ? String(frete.volumeM3) : "",
-          valorACombinar: frete.valorACombinar ?? false,
-          valorFrete: frete.valorACombinar ? "" : String(frete.valorFrete),
-          dataColeta: paraInputDate(frete.dataColeta),
-          observacoes: frete.observacoes ?? "",
-          urgencia: frete.urgencia,
+          estadoOrigem: base.estadoOrigem,
+          estadoDestino: base.estadoDestino,
+          cidadeOrigem: base.cidadeOrigem,
+          cidadeDestino: base.cidadeDestino,
+          descricaoCarga: base.descricaoCarga,
+          pesoKg: String(base.pesoKg),
+          volumeM3: base.volumeM3 != null ? String(base.volumeM3) : "",
+          valorACombinar: base.valorACombinar ?? false,
+          valorFrete: base.valorACombinar ? "" : String(base.valorFrete),
+          dataColeta: frete ? paraInputDate(frete.dataColeta) : "",
+          observacoes: base.observacoes ?? "",
+          urgencia: base.urgencia,
         }
       : { urgencia: "normal", valorACombinar: false }
   ) as unknown as DefaultValues<PublicarFreteInput>;
@@ -214,6 +217,16 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
           </span>
         </span>
       </label>
+
+      {!valorACombinar && (
+        <PrecoReferencia
+          ufOrigem={estadoOrigem || undefined}
+          cidadeOrigem={watch("cidadeOrigem")}
+          ufDestino={estadoDestino || undefined}
+          cidadeDestino={watch("cidadeDestino")}
+          valorDigitado={String(watch("valorFrete") ?? "")}
+        />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Data da coleta" htmlFor="dataColeta" error={errors.dataColeta?.message}>

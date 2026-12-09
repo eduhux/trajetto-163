@@ -5,6 +5,7 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
 import { isPremium } from "@/config/planos";
 import { planoEfetivo, paraMs } from "@/lib/assinaturas/vencimento";
 import type { Plano } from "@/types";
+import { avisar } from "@/lib/alertas/enviar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -322,20 +323,15 @@ export async function POST(req: NextRequest) {
           motivoRecusa: recusar ? motivo : null,
           ...carimbo,
         });
-        // Aviso para o motorista (aparece no painel dele).
+        // Aviso para o motorista (central de avisos e celular).
         if (verificar || recusar) {
-          await db.collection(COLLECTIONS.notificacoes).add({
-            destinatarioUid: id,
-            tipo: "sistema",
+          await avisar([id], {
             titulo: verificar ? "Cadastro verificado" : "Cadastro não aprovado",
             corpo: verificar
               ? "Seu cadastro foi conferido. O selo de verificado já aparece para os clientes."
-              : `Motivo: ${motivo}. Corrija os dados no seu perfil e fale com a gente.`,
-            lida: false,
-            href: "/perfil",
-            criadoEm: FieldValue.serverTimestamp(),
-            atualizadoEm: FieldValue.serverTimestamp(),
-          });
+              : `Motivo: ${motivo}. Corrija os dados no seu perfil.`,
+            href: verificar ? "/painel" : "/perfil",
+          }).catch(() => {});
         }
         await registrar(auth, tipo, id, await nomeDe(id), motivo);
         break;

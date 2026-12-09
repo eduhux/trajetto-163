@@ -66,3 +66,30 @@ export function BotaoCompartilhar({ frete }: { frete: FreteCompartilhavel }) {
     </div>
   );
 }
+
+/** Versão compacta para o card: um toque e abre o WhatsApp com o frete pronto. */
+export function CompartilharWhatsapp({ frete }: { frete: FreteCompartilhavel }) {
+  function abrir() {
+    const base =
+      process.env.NEXT_PUBLIC_APP_URL ?? (typeof window !== "undefined" ? window.location.origin : "");
+    const valor = frete.valorACombinar ? "A combinar" : formatCurrencyBRL(frete.valorFrete);
+    const texto =
+      `Frete no corredor SP ⇄ MS\n` +
+      `${frete.cidadeOrigem}/${frete.estadoOrigem} → ${frete.cidadeDestino}/${frete.estadoDestino}\n` +
+      `Carga: ${frete.descricaoCarga}\n` +
+      `Valor: ${valor}\n\n` +
+      `${base}/frete/${frete.id}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  }
+  return (
+    <button
+      type="button"
+      onClick={abrir}
+      title="Mandar no WhatsApp"
+      aria-label="Mandar no WhatsApp"
+      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-[#25d366]/10 hover:text-[#128c4a]"
+    >
+      <Share2 className="size-4" />
+    </button>
+  );
+}
