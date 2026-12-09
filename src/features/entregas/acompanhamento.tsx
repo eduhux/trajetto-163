@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Loader2, Share2 } from "lucide-react";
+import { Check, Copy, Loader2, Map as MapaIcone, Share2 } from "lucide-react";
 import { auth } from "@/lib/firebase/client";
 import { Button } from "@/components/ui/button";
 import { ETAPAS, type EtapaEntrega } from "@/lib/entregas/etapas";
 import { cn } from "@/lib/utils";
+import { LocalizacaoMotorista } from "./localizacao-motorista";
 
 interface Entrega {
   motoristaUid: string;
@@ -138,6 +139,13 @@ export function AcompanhamentoEntrega({
         )}
         {url && (
           <span className="flex items-center gap-1">
+            {entrega?.etapas.em_viagem && !entrega.etapas.entregue && (
+              <Button asChild variant="outline" size="sm">
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  <MapaIcone className="size-4" /> Ver no mapa
+                </a>
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={copiar}>
               {copiado ? <Check className="size-4" /> : <Copy className="size-4" />}
               {copiado ? "Copiado" : "Link de acompanhamento"}
@@ -154,6 +162,9 @@ export function AcompanhamentoEntrega({
           </span>
         )}
       </div>
+      {!souCliente && entrega?.etapas.em_viagem && !entrega.etapas.entregue && (
+        <LocalizacaoMotorista conversaId={conversaId} />
+      )}
       {!entrega && !souCliente && (
         <p className="mt-2 text-xs text-muted-foreground">
           Fechou este frete? Marque cada etapa e o cliente acompanha sem precisar ligar.

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { timingSafeEqual } from "crypto";
 import { Check } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
-import { getAdminDb } from "@/lib/firebase/admin";
-import { COLLECTIONS } from "@/lib/firebase/collections";
+import { lerEntregaPublica } from "@/lib/entregas/acompanhar";
+import { MapaEntregaCliente } from "@/features/entregas/mapa-entrega-cliente";
 import { ETAPAS } from "@/lib/entregas/etapas";
 import { paraMs } from "@/lib/assinaturas/vencimento";
 import { cn } from "@/lib/utils";
@@ -18,12 +17,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function igual(a: string, b: string) {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
 /** Página pública do link de acompanhamento. Só abre com o código certo. */
 export default async function AcompanharPage({
   params,
@@ -34,16 +27,9 @@ export default async function AcompanharPage({
 }) {
   const { id } = await params;
   const { t = "" } = await searchParams;
-  const d =
-    id.length < 64 && /^[A-Za-z0-9]+$/.test(id)
-      ? await getAdminDb()
-          .collection(COLLECTIONS.entregas)
-          .doc(id)
-          .get()
-          .then((s) => s.data())
-          .catch(() => undefined)
-      : undefined;
-  const valido = !!d && typeof d.token === "string" && !!t && igual(d.token, t);
+  const lido = await lerEntregaPublica(id, t);
+  const valido = !!lido;
+  const d = lido?.dados;
 
   const etapas = ETAPAS.map((e) => ({ ...e, em: valido ? paraMs(d![e.id]) : null }));
   const atual = [...etapas].reverse().find((e) => e.em);
@@ -119,8 +105,11 @@ export default async function AcompanharPage({
                 ))}
               </ol>
             </div>
+            {lido!.rastreio.etapas.em_viagem && !lido!.rastreio.etapas.entregue && (
+              <MapaEntregaCliente id={id} token={t} inicial={lido!.rastreio} />
+            )}
             <p className="mt-4 text-xs text-muted-foreground">
-              As etapas são marcadas pelo motorista no Trajjeto 163. Atualize a página para ver a situação mais recente.
+              As etapas e a localização são enviadas pelo motorista no Trajjeto 163. Atualize a página para ver as etapas mais recentes.
             </p>
           </>
         )}

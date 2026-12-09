@@ -125,3 +125,83 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "Falha ao marcar a etapa." }, { status: 500 });
   }
 }
+
+/** Distância em metros entre dois pontos (fórmula de haversine). */
+function metros(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r;
+  const dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.asin(Math.sqrt(h));
+}
+
+const MAX_TRILHA = 150;
+
+/**
+ * Motorista manda a posição do celular enquanto a carga está em viagem.
+ * Corpo: { conversaId, lat, lon, precisao } ou { conversaId, parar: true }.
+ */
+export async function PUT(req: NextRequest) {
+  try {
+    const corpo = (await req.json().catch(() => ({}))) as {
+      conversaId?: string;
+      lat?: number;
+      lon?: number;
+      precisao?: number;
+      parar?: boolean;
+    };
+    const c = await contexto(req, corpo.conversaId ?? "");
+    if ("erro" in c) return NextResponse.json({ erro: c.erro }, { status: c.status });
+    const ref = c.db.collection(COLLECTIONS.entregas).doc(c.freteId);
+    const atual = (await ref.get()).data();
+    if (!atual || atual.motoristaUid !== c.uid) {
+      return NextResponse.json({ erro: "Só o motorista desta entrega manda a localização." }, { status: 403 });
+    }
+
+    if (corpo.parar) {
+      await ref.set({ compartilhando: false }, { merge: true });
+      return NextResponse.json({ ok: true });
+    }
+    if (!atual.em_viagem || atual.entregue) {
+      return NextResponse.json({ erro: "A localização vale só enquanto a carga está em viagem." }, { status: 400 });
+    }
+
+    const lat = Number(corpo.lat);
+    const lon = Number(corpo.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      return NextResponse.json({ erro: "Posição inválida." }, { status: 400 });
+    }
+    // Brasil e arredores: evita lixo e posição falsa muito fora.
+    if (lat > 6 || lat < -35 || lon > -28 || lon < -75) {
+      return NextResponse.json({ erro: "Posição fora do Brasil." }, { status: 400 });
+    }
+
+    const agora = Date.now();
+    const ultima = paraMs(atual.posicao?.em) ?? 0;
+    // No máximo uma gravação a cada 40 segundos.
+    if (agora - ultima < 40_000) return NextResponse.json({ ok: true, ignorado: true });
+
+    const ponto = { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5 };
+    const trilha: { lat: number; lon: number }[] = Array.isArray(atual.trilha) ? atual.trilha : [];
+    const ultimoPonto = trilha.at(-1);
+    // Só guarda no trajeto quando andou pelo menos 300 m.
+    const novaTrilha = !ultimoPonto || metros(ultimoPonto, ponto) >= 300 ? [...trilha, ponto].slice(-MAX_TRILHA) : trilha;
+
+    await ref.set(
+      {
+        posicao: {
+          ...ponto,
+          precisao: Math.min(Math.round(Number(corpo.precisao) || 0), 100000),
+          em: FieldValue.serverTimestamp(),
+        },
+        trilha: novaTrilha,
+        compartilhando: true,
+      },
+      { merge: true },
+    );
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    console.error("Erro entrega PUT:", e);
+    return NextResponse.json({ erro: "Falha ao enviar a localização." }, { status: 500 });
+  }
+}
