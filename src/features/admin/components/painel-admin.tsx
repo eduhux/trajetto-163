@@ -62,14 +62,14 @@ function Numero({
       </span>
     </>
   );
-  const classe = cn("group flex min-w-0 flex-col text-left", CARTAO);
+  const classe = "cartao-vidro group flex min-w-0 flex-col rounded-2xl p-4 text-left sm:p-5";
   return onClick ? (
     <button
       type="button"
       onClick={onClick}
       className={cn(
         classe,
-        "transition-all hover:-translate-y-px hover:border-foreground/15 hover:shadow-[0_14px_28px_-20px_rgba(22,26,23,0.45)]",
+        "transition-all hover:-translate-y-px hover:bg-white/70",
       )}
     >
       {conteudo}

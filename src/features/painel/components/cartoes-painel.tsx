@@ -56,14 +56,14 @@ export function PainelDeBordo({ indicadores }: { indicadores: Indicador[] }) {
           </>
         );
         const classe =
-          "group flex min-w-0 flex-col rounded-2xl border border-foreground/[0.08] bg-card p-3 text-left shadow-[0_1px_2px_rgba(22,26,23,0.04)] sm:p-5";
+          "cartao-vidro group flex min-w-0 flex-col rounded-2xl p-3 text-left sm:p-5";
         return i.href ? (
           <Link
             key={i.rotulo}
             href={i.href}
             className={cn(
               classe,
-              "transition-all hover:-translate-y-px hover:border-foreground/15 hover:shadow-[0_14px_28px_-20px_rgba(22,26,23,0.45)]",
+              "transition-all hover:-translate-y-px hover:bg-white/70",
             )}
           >
             {conteudo}

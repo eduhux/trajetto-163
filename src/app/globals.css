@@ -486,3 +486,27 @@
   font-family: inherit;
   background: #ecebe6;
 }
+
+/* Cartão de número com um toque de vidro líquido: fundo translúcido,
+   desfoque do que está atrás, reflexo branco no alto e borda clara. */
+.cartao-vidro {
+  position: relative;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(22, 26, 23, 0.04),
+    0 10px 30px -18px rgba(22, 26, 23, 0.35);
+}
+.cartao-vidro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 45%);
+}
