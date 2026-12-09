@@ -194,7 +194,7 @@ export function PublicarFreteForm({ frete }: { frete?: FreteDoc }) {
             id="valorFrete"
             inputMode="numeric"
             disabled={valorACombinar}
-            placeholder={valorACombinar ? "A combinar" : "Ex.: 6300"}
+            placeholder={valorACombinar ? "A combinar" : "Ex.: 12000"}
             aria-invalid={!!errors.valorFrete}
             {...register("valorFrete")}
           />

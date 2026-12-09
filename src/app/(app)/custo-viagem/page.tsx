@@ -301,7 +301,7 @@ export default function CustoViagemPage() {
                 />
               </Field>
               <Field label="Valor do frete (R$)" htmlFor="frete" className="mt-3" hint="Para ver o lucro e comparar com o piso da ANTT.">
-                <Input id="frete" inputMode="decimal" placeholder="Ex.: 6.300" value={valorFrete} onChange={(e) => setValorFrete(e.target.value)} className="tabular font-mono" />
+                <Input id="frete" inputMode="decimal" placeholder="Ex.: 12.000" value={valorFrete} onChange={(e) => setValorFrete(e.target.value)} className="tabular font-mono" />
               </Field>
               <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm">
                 <input type="checkbox" checked={idaVolta} onChange={(e) => setIdaVolta(e.target.checked)} className="size-4 accent-trajetto" />

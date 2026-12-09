@@ -168,7 +168,7 @@ const CONVERSA: { meu: boolean; texto: string }[] = [
   { meu: false, texto: "Boa tarde! Vi o frete Cajamar → Campo Grande. Consigo carregar dia 18 cedo." },
   { meu: true, texto: "Fechado. Descarga com hora marcada em Campo Grande, tudo bem?" },
   { meu: false, texto: "Tudo certo. Pode mandar a nota por aqui." },
-  { meu: true, texto: "Combinado, R$ 6.300 direto com você." },
+  { meu: true, texto: "Combinado, R$ 12.000 direto com você." },
 ];
 
 export function MiniChatAnimado() {

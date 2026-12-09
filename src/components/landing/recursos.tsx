@@ -144,7 +144,7 @@ function MiniBusca() {
             <br />
             Campo Grande <span className="font-mono text-[10px] text-muted-foreground">MS</span>
           </div>
-          <span className="tabular font-display text-base font-medium text-trajetto">R$ 6.300</span>
+          <span className="tabular font-display text-base font-medium text-trajetto">R$ 12.000</span>
         </div>
         <div className="flex gap-1.5 px-3 pb-3">
           <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
@@ -184,9 +184,9 @@ function MiniReputacao() {
 
 function MiniRelatorio() {
   const linhas = [
-    ["12/06", "R$ 6.300,00", "R$ 56,14"],
+    ["12/06", "R$ 12.000,00", "R$ 106,93"],
     ["03/02", "R$ 5.000,00", "R$ 503,14"],
-    ["18/03", "R$ 6.300,00", "R$ 633,96"],
+    ["18/03", "R$ 12.000,00", "R$ 1.207,55"],
   ];
   return (
     <div className="w-full max-w-[300px] overflow-hidden rounded-2xl border border-foreground/10 bg-card">
@@ -229,7 +229,7 @@ function MiniDestaque() {
       </div>
       <div className="flex items-center justify-between p-3">
         <span className="text-[13px] font-medium">Primeiro na busca</span>
-        <span className="tabular font-display text-base font-medium text-trajetto">R$ 6.300</span>
+        <span className="tabular font-display text-base font-medium text-trajetto">R$ 12.000</span>
       </div>
     </div>
   );
@@ -241,7 +241,7 @@ function MiniPublicar() {
       {[
         ["Origem", "Cajamar · SP"],
         ["Destino", "Campo Grande · MS"],
-        ["Valor", "R$ 6.300"],
+        ["Valor", "R$ 12.000"],
       ].map(([r, v]) => (
         <div key={r} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 text-xs">
           <span className="text-muted-foreground">{r}</span>
