@@ -263,3 +263,158 @@ export function MiniChatAnimado() {
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Alerta de frete na rota: avisos chegam na tela do celular           */
+/* ------------------------------------------------------------------ */
+
+const AVISOS_ROTA = [
+  { rota: "Campinas → Campo Grande", detalhe: "Paletes · R$ 11.400" },
+  { rota: "Cajamar → Dourados", detalhe: "Eletros · R$ 9.800" },
+  { rota: "Campinas → Campo Grande", detalhe: "Fertilizante · R$ 12.000" },
+];
+const QUANDO = ["agora", "4 min", "11 min"];
+
+/** Notificações de frete na rota caindo na tela, em loop. */
+export function MiniAlertaAnimado() {
+  const ref = useRef<HTMLDivElement>(null);
+  const visivel = useInView(ref, { margin: "-60px" });
+  const reduzir = useReducedMotion();
+  const [qtd, setQtd] = useState(0);
+
+  useEffect(() => {
+    if (reduzir) {
+      setQtd(AVISOS_ROTA.length);
+      return;
+    }
+    if (!visivel) return;
+    let n = 0;
+    setQtd(0);
+    const t = setInterval(() => {
+      n = n >= AVISOS_ROTA.length + 2 ? 0 : n + 1;
+      setQtd(Math.min(n, AVISOS_ROTA.length));
+    }, 1400);
+    return () => clearInterval(t);
+  }, [visivel, reduzir]);
+
+  // O mais novo fica em cima.
+  const lista = AVISOS_ROTA.slice(0, qtd).reverse();
+
+  return (
+    <div ref={ref} className="grid w-full max-w-[620px] items-center gap-4 sm:grid-cols-[1fr_1.15fr]">
+      <div className="space-y-2">
+        <p className="text-[11px] font-medium text-muted-foreground">Minhas rotas</p>
+        {[
+          ["Campinas", "SP", "Campo Grande", "MS"],
+          ["Qualquer cidade", "SP", "Dourados", "MS"],
+        ].map(([a, ua, b, ub]) => (
+          <div key={a + b} className="flex items-center gap-1.5 rounded-xl border border-foreground/10 bg-card px-3 py-2 text-[12px]">
+            <span className="truncate">{a}</span>
+            <span className="font-mono text-[9px] text-muted-foreground">{ua}</span>
+            <span className="text-trajetto">→</span>
+            <span className="truncate">{b}</span>
+            <span className="font-mono text-[9px] text-muted-foreground">{ub}</span>
+          </div>
+        ))}
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-trajetto/10 px-2.5 py-1 text-[11px] font-medium text-trajetto">
+          <span className="size-1.5 rounded-full bg-trajetto" /> Avisos no celular ligados
+        </p>
+      </div>
+
+      <div className="relative h-[232px] overflow-hidden rounded-[22px] border border-foreground/10 bg-carbon-900 p-2.5">
+        <p className="mb-2 text-center font-mono text-[10px] text-white/40">09:41</p>
+        <div className="space-y-1.5">
+          <AnimatePresence initial={false}>
+            {lista.map((a, pos) => (
+              <motion.div
+                key={a.detalhe}
+                layout
+                initial={{ opacity: 0, y: -18, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                className="rounded-xl bg-white/[0.08] px-2.5 py-2 text-white backdrop-blur"
+              >
+                <p className="flex items-center justify-between text-[9px] text-white/50">
+                  <span>TRAJJETO 163</span>
+                  <span>{QUANDO[pos]}</span>
+                </p>
+                <p className="mt-0.5 truncate text-[11.5px] font-medium">Frete na sua rota: {a.rota}</p>
+                <p className="truncate text-[10.5px] text-white/60">{a.detalhe}</p>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Acompanhamento da entrega: as etapas vão sendo marcadas             */
+/* ------------------------------------------------------------------ */
+
+const ETAPAS_DEMO = [
+  { rotulo: "Carregado", hora: "09/12 07:40" },
+  { rotulo: "Em viagem", hora: "09/12 08:15" },
+  { rotulo: "Entregue", hora: "10/12 06:50" },
+];
+
+export function MiniEntregaAnimada() {
+  const ref = useRef<HTMLDivElement>(null);
+  const visivel = useInView(ref, { margin: "-60px" });
+  const reduzir = useReducedMotion();
+  const [feitas, setFeitas] = useState(0);
+
+  useEffect(() => {
+    if (reduzir) {
+      setFeitas(3);
+      return;
+    }
+    if (!visivel) return;
+    let n = 0;
+    setFeitas(0);
+    const t = setInterval(() => {
+      n = n >= 5 ? 0 : n + 1;
+      setFeitas(Math.min(n, 3));
+    }, 1300);
+    return () => clearInterval(t);
+  }, [visivel, reduzir]);
+
+  return (
+    <div ref={ref} className="w-full max-w-[280px] rounded-2xl border border-foreground/10 bg-card p-4">
+      <p className="text-[11px] text-muted-foreground">Situação agora</p>
+      <p className="mt-0.5 font-display text-lg font-medium">
+        {feitas === 0 ? "Aguardando coleta" : ETAPAS_DEMO[feitas - 1].rotulo}
+      </p>
+      <ol className="mt-3">
+        {ETAPAS_DEMO.map((e, i) => {
+          const feito = i < feitas;
+          return (
+            <li key={e.rotulo} className="relative flex gap-2.5 pb-3 last:pb-0">
+              {i < ETAPAS_DEMO.length - 1 && (
+                <span
+                  className={`absolute left-[9px] top-5 h-[calc(100%-1rem)] w-px transition-colors duration-500 ${feito ? "bg-trajetto/60" : "bg-foreground/10"}`}
+                />
+              )}
+              <span
+                className={`relative flex size-[19px] shrink-0 items-center justify-center rounded-full border text-[9px] transition-colors duration-500 ${feito ? "border-trajetto bg-trajetto text-white" : "border-foreground/20 bg-card text-muted-foreground"}`}
+              >
+                {feito ? "✓" : i + 1}
+              </span>
+              <span className="leading-tight">
+                <span className={`block text-[12px] ${feito ? "font-medium" : "text-muted-foreground"}`}>{e.rotulo}</span>
+                <span className={`block font-mono text-[10px] text-muted-foreground transition-opacity ${feito ? "opacity-100" : "opacity-0"}`}>
+                  {e.hora}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 rounded-lg bg-secondary px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground">
+        trajetto-163.vercel.app/acompanhar/…
+      </p>
+    </div>
+  );
+}

@@ -13,7 +13,7 @@ import {
 import { Reveal } from "@/components/shared/reveal";
 import { MarcoKm } from "@/components/shared/marco-km";
 import { cn } from "@/lib/utils";
-import { MiniChatAnimado, MiniMapaAnimado } from "@/components/landing/vitrine-animada";
+import { MiniAlertaAnimado, MiniChatAnimado, MiniEntregaAnimada, MiniMapaAnimado } from "@/components/landing/vitrine-animada";
 
 type Plano = "gratis" | "premium";
 type Publico = "Cliente" | "Motorista";
@@ -289,7 +289,7 @@ export function Recursos() {
           <Reveal className="md:col-span-4">
             <Recurso
               titulo="Custo da viagem com mapa"
-              desc="Rota de caminhão desenhada, km, diesel pelo consumo, praças de pedágio contadas sozinhas e o piso mínimo da ANTT para saber se o frete vale a pena."
+              desc="Rota de caminhão desenhada, km, diesel, pedágio e piso da ANTT. E em cada frete da busca, o quanto sobra da viagem antes de você chamar o cliente."
               plano="premium"
               publico={["Motorista", "Cliente"]}
             >
@@ -304,6 +304,27 @@ export function Recursos() {
               publico={["Motorista", "Cliente"]}
             >
               <MiniFreteLiquido />
+            </Recurso>
+          </Reveal>
+
+          <Reveal className="md:col-span-4">
+            <Recurso
+              titulo="Alerta de frete na rota"
+              desc="Salve as rotas que você roda, ida e volta. Saiu frete nelas, o aviso chega na hora no celular, mesmo com o site fechado. Chega de voltar vazio."
+              plano="gratis"
+              publico={["Motorista"]}
+            >
+              <MiniAlertaAnimado />
+            </Recurso>
+          </Reveal>
+          <Reveal className="md:col-span-2" delay={0.06}>
+            <Recurso
+              titulo="Acompanhamento da entrega"
+              desc="O motorista marca carregado, em viagem e entregue. O cliente acompanha e manda o link para quem vai receber, sem ficar ligando."
+              plano="gratis"
+              publico={["Motorista", "Cliente"]}
+            >
+              <MiniEntregaAnimada />
             </Recurso>
           </Reveal>
 
@@ -330,7 +351,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2" delay={0.12}>
             <Recurso
               titulo="Reputação e selo verificado"
-              desc="Nota a cada frete entregue e selo para motorista com CNH e veículo conferidos. Você sabe com quem está fechando."
+              desc="Selo para motorista com CNH e veículo conferidos, e selo de bom pagador para o cliente que paga em dia. Você sabe com quem está fechando."
               plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
@@ -341,7 +362,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2">
             <Recurso
               titulo="Anúncio em menos de um minuto"
-              desc="Origem, destino, carga e valor. O frete já aparece para quem roda o corredor."
+              desc="Origem, destino, carga e valor, com o piso da ANTT e quanto fretes parecidos pagaram. Frete que se repete sai com um clique."
               plano="gratis"
               publico={["Cliente"]}
             >

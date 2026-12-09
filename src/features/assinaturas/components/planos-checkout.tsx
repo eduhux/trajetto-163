@@ -30,6 +30,7 @@ const CARDS: {
       "Anúncios em destaque",
       "Selo Premium e prioridade na busca",
       "Custo da viagem com mapa e piso ANTT",
+      "Quanto sobra em cada frete da busca",
       "Frete líquido com CBS e IBS",
       "Relatório e planilha para o contador",
       "Estatísticas avançadas",

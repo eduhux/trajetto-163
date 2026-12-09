@@ -28,7 +28,13 @@ const CARDS: PlanoCard[] = [
     preco: formatCurrencyBRL(0),
     periodo: "para sempre",
     resumo: "Para começar a usar o corredor.",
-    beneficios: ["Até 3 publicações por mês", "Buscar e visualizar fretes", "Chat básico"],
+    beneficios: [
+      "Até 3 publicações por mês",
+      "Buscar e visualizar fretes",
+      "Alerta de frete na rota no celular",
+      "Acompanhamento da entrega",
+      "Chat básico",
+    ],
     cta: "Começar grátis",
   },
   {
@@ -43,6 +49,7 @@ const CARDS: PlanoCard[] = [
       "Anúncios em destaque",
       "Selo Premium e prioridade na busca",
       "Custo da viagem com mapa e piso ANTT",
+      "Quanto sobra em cada frete da busca",
       "Frete líquido com CBS e IBS",
       "Relatório e planilha para o contador",
       "Estatísticas avançadas",
