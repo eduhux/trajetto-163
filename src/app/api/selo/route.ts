@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     const admins = await db.collection(COLLECTIONS.users).where("admin", "==", true).limit(5).get();
     await avisar(
       admins.docs.map((d) => d.id),
-      { titulo: "Pedido de Selo Profissional", corpo: perfil.nomeCompleto ?? "Usuário", href: "/admin" },
+      { titulo: "Pedido de Selo Profissional", corpo: perfil.nomeCompleto ?? "Usuário", href: "/admin?aba=selos" },
     ).catch(() => {});
 
     return NextResponse.json({ ok: true, status: "pendente" });

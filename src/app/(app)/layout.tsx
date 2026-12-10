@@ -8,6 +8,7 @@ import { UpgradeModal } from "@/features/fretes/components/upgrade-modal";
 import { NotificacoesChat } from "@/features/chat/components/notificacoes-chat";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { FaixaConfirmarEmail } from "@/features/auth/components/faixa-confirmar-email";
+import { ChatSuporte } from "@/features/suporte/chat-suporte";
 
 /** Protege as rotas internas: exige login e cadastro completo. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -34,6 +35,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       {children}
       <UpgradeModal />
       <NotificacoesChat />
+      <ChatSuporte />
     </div>
   );
 }

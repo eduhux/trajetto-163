@@ -76,6 +76,7 @@ export async function GET(req: NextRequest) {
       fretesAtivos,
       totalMotoristas,
       selosSnap,
+      suporteAbertos,
     ] = await Promise.all([
       db.collection(COLLECTIONS.fretes).orderBy("criadoEm", "desc").limit(200).get(),
       db.collection(COLLECTIONS.users).orderBy("criadoEm", "desc").limit(300).get(),
@@ -89,6 +90,7 @@ export async function GET(req: NextRequest) {
       db.collection(COLLECTIONS.fretes).where("status", "==", "ativo").count().get(),
       db.collection(COLLECTIONS.users).where("tipoConta", "==", "motorista").count().get(),
       db.collection(COLLECTIONS.selos).limit(300).get(),
+      db.collection(COLLECTIONS.suporte).where("status", "==", "aberto").count().get(),
     ]);
 
     const selos = selosSnap.docs
@@ -261,6 +263,7 @@ export async function GET(req: NextRequest) {
       cancelamentos30d,
       denunciasAbertas: denuncias.filter((d) => d.status === "aberta").length,
       selosPendentes: selos.filter((x) => x.status === "pendente").length,
+      suporteAbertos: suporteAbertos.data().count,
     };
 
     return NextResponse.json({

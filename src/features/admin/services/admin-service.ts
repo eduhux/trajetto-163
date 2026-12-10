@@ -61,6 +61,7 @@ export interface AdminResumo {
   cancelamentos30d: number;
   denunciasAbertas: number;
   selosPendentes: number;
+  suporteAbertos: number;
 }
 
 export interface AdminAssinante {

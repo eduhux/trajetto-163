@@ -54,7 +54,8 @@ export type AbaAdmin =
   | "fretes"
   | "usuarios"
   | "historico"
-  | "selos";
+  | "selos"
+  | "suporte";
 
 export type Executar = (
   tipo: AcaoAdmin,

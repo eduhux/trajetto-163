@@ -15,6 +15,7 @@ import {
   type DadosAdmin,
 } from "@/features/admin/services/admin-service";
 import { PainelAdmin } from "@/features/admin/components/painel-admin";
+import { AbaSuporte } from "@/features/admin/components/aba-suporte";
 import {
   AbaAssinantes,
   AbaDenuncias,
@@ -35,6 +36,8 @@ export default function AdminPage() {
   const [atualizando, setAtualizando] = useState(false);
   // Ao clicar no alvo de uma denúncia, abre a aba certa já filtrada.
   const [buscaAlvo, setBuscaAlvo] = useState("");
+  // Quantas conversas de suporte esperam resposta (atualiza ao responder).
+  const [suporteAbertos, setSuporteAbertos] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
     setAtualizando(true);
@@ -51,6 +54,12 @@ export default function AdminPage() {
   useEffect(() => {
     if (perfil?.admin) carregar();
   }, [perfil, carregar]);
+
+  // Os avisos de suporte e de selo abrem direto na aba certa (?aba=suporte).
+  useEffect(() => {
+    const a = new URLSearchParams(window.location.search).get("aba");
+    if (a === "suporte" || a === "selos") setAba(a);
+  }, []);
 
   const executar: Executar = useCallback(
     async (tipo, id, extra) => {
@@ -83,6 +92,7 @@ export default function AdminPage() {
 
   const r = dados?.resumo;
   const abas: { id: AbaAdmin; rotulo: string; qtd?: number }[] = [
+    { id: "suporte", rotulo: "Suporte", qtd: suporteAbertos ?? r?.suporteAbertos },
     { id: "motoristas", rotulo: "Motoristas", qtd: r?.motoristasPendentes },
     { id: "selos", rotulo: "Selos", qtd: r?.selosPendentes },
     { id: "assinantes", rotulo: "Assinantes" },
@@ -176,6 +186,7 @@ export default function AdminPage() {
                 <AbaUsuarios key={buscaAlvo} lista={dados.usuarios} executar={executar} buscaInicial={buscaAlvo} />
               )}
               {aba === "historico" && <AbaHistorico lista={dados.historico} />}
+              {aba === "suporte" && <AbaSuporte onMudou={setSuporteAbertos} />}
               {aba === "selos" && <AbaSelos lista={dados.selos ?? []} executar={executar} />}
             </div>
           </>
