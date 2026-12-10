@@ -6,7 +6,7 @@ import { ESTADOS } from "@/types/common";
 import { COORDENADAS_CIDADES } from "@/lib/coordenadas-cidades";
 import { isPremium } from "@/config/planos";
 import { planoEfetivo, paraMs } from "@/lib/assinaturas/vencimento";
-import { CARROCERIAS, MAX_DESTINOS, REGRAS_DISPONIVEL } from "@/config/disponibilidade";
+import { VEICULOS_DISPONIVEL, CARROCERIAS, MAX_DESTINOS, REGRAS_DISPONIVEL } from "@/config/disponibilidade";
 import { contemContato } from "@/lib/moderacao/contato";
 import { selosAtivos } from "@/lib/selo/selo";
 
@@ -122,6 +122,8 @@ export async function POST(req: NextRequest) {
       ? [...new Set(b.destinos.map(String).filter((u) => (ESTADOS as string[]).includes(u)))]
       : [];
     const carroceria = String(b.carroceria ?? "");
+    const veiculo = String(b.veiculo ?? "");
+    const toneladas = Number(b.capacidadeT ?? 0);
     const saida = String(b.saida ?? "");
     const observacao = String(b.observacao ?? "").trim().slice(0, 240);
 
@@ -130,6 +132,12 @@ export async function POST(req: NextRequest) {
     }
     if (!qualquerDestino && (destinos.length < 1 || destinos.length > MAX_DESTINOS)) {
       return NextResponse.json({ erro: `Escolha de 1 a ${MAX_DESTINOS} estados de destino, ou "qualquer destino".` }, { status: 400 });
+    }
+    if (!VEICULOS_DISPONIVEL.some((v) => v.id === veiculo)) {
+      return NextResponse.json({ erro: "Escolha o tipo do caminhão." }, { status: 400 });
+    }
+    if (b.capacidadeT != null && b.capacidadeT !== "" && (!Number.isFinite(toneladas) || toneladas < 0 || toneladas > 80)) {
+      return NextResponse.json({ erro: "Capacidade deve ser de 0 a 80 toneladas." }, { status: 400 });
     }
     if (!(CARROCERIAS as readonly string[]).includes(carroceria)) {
       return NextResponse.json({ erro: "Escolha a carroceria." }, { status: 400 });
@@ -164,8 +172,8 @@ export async function POST(req: NextRequest) {
     const ref = await db.collection(COLLECTIONS.disponiveis).add({
       uid: eu.uid,
       nome: perfil.nomeCompleto ?? "Motorista",
-      veiculo: moto.tipoVeiculo ?? "",
-      capacidadeKg: Number(moto.capacidadeCargaKg ?? 0),
+      veiculo,
+      capacidadeKg: toneladas > 0 ? Math.round(toneladas * 1000) : Number(moto.capacidadeCargaKg ?? 0),
       carroceria,
       ufOrigem,
       cidadeOrigem,

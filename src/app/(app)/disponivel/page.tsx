@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { CidadeCombobox } from "@/features/fretes/components/cidade-combobox";
-import { CARROCERIAS, MAX_DESTINOS, REGRAS_DISPONIVEL } from "@/config/disponibilidade";
+import { CARROCERIAS, MAX_DESTINOS, REGRAS_DISPONIVEL, ROTULO_VEICULO, VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
 import { isPremium } from "@/config/planos";
 import { ESTADOS, type EstadoUF } from "@/types";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ interface Anuncio {
   ufOrigem: string;
   destinos: string[];
   qualquerDestino: boolean;
+  veiculo: string;
   carroceria: string;
   saida: string;
   expiraEm: number;
@@ -56,7 +57,9 @@ export default function DisponivelPage() {
   const [cidade, setCidade] = useState(perfil?.cidade ?? "");
   const [destinos, setDestinos] = useState<string[]>([]);
   const [qualquer, setQualquer] = useState(false);
+  const [veiculo, setVeiculo] = useState("");
   const [carroceria, setCarroceria] = useState("");
+  const [toneladas, setToneladas] = useState("");
   const [saida, setSaida] = useState(hojeISO());
   const [obs, setObs] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -96,7 +99,9 @@ export default function DisponivelPage() {
         cidadeOrigem: cidade,
         destinos,
         qualquerDestino: qualquer,
+        veiculo,
         carroceria,
+        capacidadeT: toneladas ? Number(toneladas.replace(",", ".")) : undefined,
         saida,
         observacao: obs,
       });
@@ -134,7 +139,7 @@ export default function DisponivelPage() {
                   {a.cidadeOrigem}/{a.ufOrigem} → {a.qualquerDestino ? "qualquer destino" : a.destinos.join(", ")}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {a.carroceria} · saída {dataBR(a.saida)} · no ar até{" "}
+                  {[ROTULO_VEICULO[a.veiculo], a.carroceria].filter(Boolean).join(" ")} · saída {dataBR(a.saida)} · no ar até{" "}
                   {new Date(a.expiraEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
                 </p>
               </div>
@@ -201,7 +206,17 @@ export default function DisponivelPage() {
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Tipo do caminhão" htmlFor="veiculo">
+            <Select id="veiculo" value={veiculo} onChange={(e) => setVeiculo(e.target.value)}>
+              <option value="">Escolha</option>
+              {VEICULOS_DISPONIVEL.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.rotulo}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label="Carroceria" htmlFor="carroceria">
             <Select id="carroceria" value={carroceria} onChange={(e) => setCarroceria(e.target.value)}>
               <option value="">Escolha</option>
@@ -212,10 +227,20 @@ export default function DisponivelPage() {
               ))}
             </Select>
           </Field>
-          <Field label="Saio a partir de" htmlFor="saida">
-            <Input id="saida" type="date" min={hojeISO()} value={saida} onChange={(e) => setSaida(e.target.value)} />
+          <Field label="Capacidade (toneladas)" htmlFor="toneladas" hint="Opcional">
+            <Input
+              id="toneladas"
+              inputMode="decimal"
+              placeholder="Ex.: 14"
+              value={toneladas}
+              onChange={(e) => setToneladas(e.target.value.replace(/[^\d,.]/g, "").slice(0, 5))}
+            />
           </Field>
         </div>
+
+        <Field label="Saio a partir de" htmlFor="saida">
+          <Input id="saida" type="date" min={hojeISO()} value={saida} onChange={(e) => setSaida(e.target.value)} />
+        </Field>
 
         <Field label="Observação (opcional)" htmlFor="obs" hint="Sem telefone: as empresas chamam pelo botão do WhatsApp.">
           <Textarea

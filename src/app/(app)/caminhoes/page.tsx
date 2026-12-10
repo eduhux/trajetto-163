@@ -14,7 +14,7 @@ import { SeloVerificado } from "@/components/shared/selo-verificado";
 import { SeloProfissional } from "@/components/shared/selo-profissional";
 import { IconeWhatsapp } from "@/features/fretes/components/botao-whatsapp";
 import { Denunciar } from "@/features/denuncias/denunciar";
-import { ROTULO_VEICULO } from "@/config/disponibilidade";
+import { CARROCERIAS, ROTULO_VEICULO, VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
 import { ESTADOS } from "@/types";
 
 interface Anuncio {
@@ -46,6 +46,8 @@ export default function CaminhoesPage() {
   const [lista, setLista] = useState<Anuncio[] | null>(null);
   const [origem, setOrigem] = useState("");
   const [destino, setDestino] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [carroc, setCarroc] = useState("");
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ id: string; texto: string } | null>(null);
 
@@ -63,9 +65,12 @@ export default function CaminhoesPage() {
     () =>
       (lista ?? []).filter(
         (a) =>
-          (!origem || a.ufOrigem === origem) && (!destino || a.qualquerDestino || a.destinos.includes(destino)),
+          (!origem || a.ufOrigem === origem) &&
+          (!destino || a.qualquerDestino || a.destinos.includes(destino)) &&
+          (!tipo || a.veiculo === tipo) &&
+          (!carroc || a.carroceria === carroc),
       ),
-    [lista, origem, destino],
+    [lista, origem, destino, tipo, carroc],
   );
 
   async function chamar(a: Anuncio) {
@@ -110,7 +115,7 @@ export default function CaminhoesPage() {
         }
       />
 
-      <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
+      <div className="mt-6 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label="Caminhão em" htmlFor="fO">
           <Select id="fO" value={origem} onChange={(e) => setOrigem(e.target.value)}>
             <option value="">Todos</option>
@@ -127,6 +132,26 @@ export default function CaminhoesPage() {
             {ESTADOS.map((u) => (
               <option key={u} value={u}>
                 {u}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Tipo" htmlFor="fT">
+          <Select id="fT" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+            <option value="">Todos</option>
+            {VEICULOS_DISPONIVEL.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.rotulo}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Carroceria" htmlFor="fC">
+          <Select id="fC" value={carroc} onChange={(e) => setCarroc(e.target.value)}>
+            <option value="">Todas</option>
+            {CARROCERIAS.map((c) => (
+              <option key={c} value={c}>
+                {c}
               </option>
             ))}
           </Select>
