@@ -1,3 +1,4 @@
+import { ESTADOS } from "@/types/common";
 import { NextRequest, NextResponse } from "next/server";
 import { Timestamp } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
@@ -93,7 +94,7 @@ interface Ponto {
 
 function lerPonto(v: unknown): Ponto | null {
   const p = v as Partial<Ponto> | null;
-  if (!p || typeof p.uf !== "string" || !["MS", "MT", "SP", "MG"].includes(p.uf) || typeof p.cidade !== "string") return null;
+  if (!p || typeof p.uf !== "string" || !(ESTADOS as string[]).includes(p.uf) || typeof p.cidade !== "string") return null;
   return { uf: p.uf, cidade: p.cidade.slice(0, 80) };
 }
 

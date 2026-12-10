@@ -14,7 +14,7 @@ export default function NotFound() {
       </h1>
       <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
         O endereço que você tentou abrir não existe ou foi movido. Vamos te levar de volta
-        ao corredor.
+        para a estrada.
       </p>
 
       <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">

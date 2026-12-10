@@ -11,16 +11,16 @@ export function CartaCorredor() {
           <div>
             <MarcoKm km={0} rotulo="Onde atendemos" />
             <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
-              Os 1.719 municípios de MS, MT, SP e MG, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">ligados pelas rodovias que você já roda</em>
+              Os 5.570 municípios do Brasil, <em className="font-serif text-[1.08em] font-normal italic tracking-normal">ligados pelas rodovias que você já roda</em>
             </h2>
           </div>
           <p className="text-muted-foreground">
             Cada ponto é a sede de um município, na posição real. As linhas verdes são os
-            principais eixos entre os quatro estados.
+            principais eixos rodoviários do país.
           </p>
         </Reveal>
 
-        <Reveal className="surface mt-10 overflow-hidden rounded-2xl p-2 md:p-3">
+        <Reveal className="surface mx-auto mt-10 max-w-4xl overflow-hidden rounded-2xl p-2 md:p-3">
           <div className="overflow-hidden rounded-xl"><MapaCorredor /></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-3 pb-2 pt-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">

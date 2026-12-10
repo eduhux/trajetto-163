@@ -46,7 +46,7 @@ export function Hero() {
         <motion.div initial="hidden" animate="show" className="max-w-2xl">
           <motion.div variants={subir} custom={0} className="flex items-center gap-3 text-foreground/70 md:text-white/85">
             <SeloBR163 className="h-8" />
-            <span className="text-sm">Cargas em MS, MT, SP e MG</span>
+            <span className="text-sm">Cargas em todo o Brasil</span>
           </motion.div>
 
           <motion.h1
@@ -59,7 +59,7 @@ export function Hero() {
               texts={["todas as cidades", "qualquer rota", "capital e interior"]}
               mainClassName="font-serif font-normal italic tracking-normal text-trajetto md:text-rodovia-300"
             />{" "}
-            de MS, MT, SP e MG
+            do Brasil
           </motion.h1>
 
           <motion.p

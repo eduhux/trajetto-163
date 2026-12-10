@@ -227,7 +227,7 @@ export function baixarRelatorioRealizados(
   ${notaTributos}
 
   <div class="rod">
-    <span>Trajjeto 163 · Fretes entre MS, MT, SP e MG</span>
+    <span>Trajjeto 163 · Fretes no Brasil inteiro</span>
     <span>Documento gerado automaticamente pela plataforma</span>
   </div>
 

@@ -1,3 +1,4 @@
+import { ESTADOS } from "@/types/common";
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
@@ -14,7 +15,7 @@ async function limiteDe(uid: string) {
   const perfil = (await getAdminDb().collection(COLLECTIONS.users).doc(uid).get()).data() ?? {};
   return regrasDoPlano(planoEfetivo(perfil)).rotasAlerta;
 }
-const UFS = ["MS", "MT", "SP", "MG"];
+const UFS: string[] = ESTADOS;
 
 async function quem(req: NextRequest) {
   const authHeader = req.headers.get("authorization") ?? "";

@@ -42,9 +42,9 @@ export function Manifesto() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-carbon-950/80 via-carbon-950/10 to-transparent" />
             <figcaption className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-              <p className="font-mono text-xs text-white/60">BR-163 · MS, MT, SP e MG</p>
+              <p className="font-mono text-xs text-white/60">BR-163 · Brasil inteiro</p>
               <p className="mt-2 max-w-sm font-display text-2xl font-medium leading-tight text-white sm:text-3xl">
-                Feito para as rotas que movem o agro e a indústria do Centro-Oeste e do Sudeste.
+                Feito para as rotas que movem o agro e a indústria do país.
               </p>
             </figcaption>
           </figure>
@@ -55,7 +55,7 @@ export function Manifesto() {
           <Reveal>
             <p className="font-mono text-xs text-[#4cc488]">Sobre o Trajjeto</p>
             <h2 className="mt-4 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] text-white md:text-5xl">
-              O frete do corredor,{" "}
+              O frete pesado,{" "}
               <em className="font-serif text-[1.08em] font-normal italic tracking-normal text-[#4cc488]">
                 sem ninguém no meio
               </em>

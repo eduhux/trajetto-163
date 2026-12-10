@@ -138,7 +138,7 @@ export default function PainelPage() {
           <p className="mt-1 text-muted-foreground">
             {ehMotorista
               ? "Cargas pesadas esperando carreta nas cidades que você roda."
-              : "Publique uma carga ou acompanhe seus anúncios no corredor."}
+              : "Publique uma carga ou acompanhe seus anúncios."}
           </p>
         </div>
 

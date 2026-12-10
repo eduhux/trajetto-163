@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Trajjeto 163: fretes de carga pesada entre MS, MT, SP e MG";
+export const alt = "Trajjeto 163: fretes de carga pesada no Brasil inteiro";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default function Image() {
               letterSpacing: 3,
             }}
           >
-            MS · MT · SP · MG
+            BRASIL INTEIRO
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export default function Image() {
             Carga pesada rodando entre todas as cidades
           </div>
           <div style={{ display: "flex", fontSize: 76, fontWeight: 800, lineHeight: 1.05, color: VERDE }}>
-            de MS, MT, SP e MG
+            do Brasil inteiro
           </div>
           <div style={{ display: "flex", fontSize: 30, color: MUTED, marginTop: 24 }}>
             Quem tem carga encontra quem roda de carreta, sem atravessador e sem comissão.

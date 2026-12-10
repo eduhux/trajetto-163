@@ -1,3 +1,4 @@
+import { ESTADOS, type EstadoUF } from "@/types/common";
 import { z } from "zod";
 
 /** Apenas digitos. */
@@ -33,7 +34,7 @@ export function isCnpjValido(cnpj: string): boolean {
   return calc(12) === +c[12] && calc(13) === +c[13];
 }
 
-export const estadoUFSchema = z.enum(["MS", "MT", "SP", "MG"], {
+export const estadoUFSchema = z.enum(ESTADOS as [EstadoUF, ...EstadoUF[]], {
   errorMap: () => ({ message: "Selecione o estado." }),
 });
 

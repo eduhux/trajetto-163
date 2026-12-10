@@ -25,9 +25,9 @@ const DADOS_ESTRUTURADOS = {
       url: SITE,
       logo: `${SITE}/icon-512.png`,
       email: "trajjeto163@gmail.com",
-      areaServed: ["Mato Grosso do Sul", "Mato Grosso", "São Paulo", "Minas Gerais"],
+      areaServed: { "@type": "Country", name: "Brasil" },
       description:
-        "Marketplace de fretes de carga pesada entre MS, MT, SP e MG. Embarcadores e motoristas conectados direto, sem comissão.",
+        "Marketplace de fretes de carga pesada no Brasil inteiro. Embarcadores e motoristas conectados direto, sem comissão.",
     },
     {
       "@type": "WebSite",

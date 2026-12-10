@@ -141,7 +141,7 @@ export default function FretesPage() {
     <main className="container py-10">
       <CabecalhoPagina
         titulo="Fretes disponíveis"
-        descricao="Carga pesada esperando carreta em todas as cidades de MS, MT, SP e MG."
+        descricao="Carga pesada esperando carreta em todo o Brasil."
       />
 
       {todos === null ? (

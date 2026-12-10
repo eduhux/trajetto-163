@@ -29,7 +29,7 @@ export async function generateMetadata({
   const rota = `${f.cidadeOrigem}/${f.estadoOrigem} → ${f.cidadeDestino}/${f.estadoDestino}`;
   const valor = f.valorACombinar ? "valor a combinar" : formatCurrencyBRL(f.valorFrete);
   const titulo = `${rota} · ${f.valorACombinar ? "A combinar" : formatCurrencyBRL(f.valorFrete)}`;
-  const descricao = `${f.descricaoCarga} — ${valor}. Veja este frete no Trajjeto 163, o marketplace de fretes entre MS, MT, SP e MG.`;
+  const descricao = `${f.descricaoCarga} — ${valor}. Veja este frete no Trajjeto 163, o marketplace de fretes do Brasil.`;
 
   return {
     title: titulo,
@@ -68,7 +68,7 @@ export default async function FretePublicoPage({
 
       <section className="mx-auto max-w-2xl px-5 py-10 md:py-14">
         <p className="font-mono text-xs text-trajetto">
-          Frete · MS, MT, SP e MG
+          Frete · Trajjeto 163
         </p>
 
         <h1 className="mt-4 flex flex-wrap items-center gap-2 font-display text-3xl font-medium tracking-tight md:text-4xl">
@@ -133,7 +133,7 @@ export default async function FretePublicoPage({
         {/* CTA */}
         <div className="mt-6 rounded-2xl border border-trajetto/20 bg-trajetto/[0.06] p-6 text-center">
           <p className="font-display text-lg font-semibold">
-            {ativo ? "Quer levar esta carga?" : "Ache cargas em MS, MT, SP e MG"}
+            {ativo ? "Quer levar esta carga?" : "Ache cargas no Brasil inteiro"}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Crie sua conta grátis no Trajjeto 163 e fale direto com quem publicou.
@@ -155,7 +155,7 @@ export default async function FretePublicoPage({
       </section>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Trajjeto 163 · Fretes entre MS, MT, SP e MG
+        © {new Date().getFullYear()} Trajjeto 163 · Fretes no Brasil inteiro
       </footer>
     </main>
   );

@@ -35,11 +35,11 @@ const display = Barlow_Semi_Condensed({
 
 export const metadata: Metadata = {
   title: {
-    default: "Trajjeto 163 — Fretes entre SP e MS",
+    default: "Trajjeto 163: fretes de carga pesada no Brasil",
     template: "%s | Trajjeto 163",
   },
   description:
-    "O marketplace de fretes de carga pesada entre todas as cidades de São Paulo e Mato Grosso do Sul. Motoristas e embarcadores conectados direto, sem intermediário.",
+    "O marketplace de fretes de carga pesada do Brasil inteiro. Motoristas e empresas conectados direto, pelo WhatsApp ou pelo chat, sem comissão.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "https://trajjeto163.com.br",
   ),
@@ -50,13 +50,16 @@ export const metadata: Metadata = {
     "frete carreta",
     "carga pesada",
     "frete de retorno",
+    "frete caminhão",
+    "frete Brasil",
     "frete MS",
     "frete MT",
     "frete SP",
     "frete MG",
-    "frete Campo Grande",
-    "frete Cuiabá",
-    "frete Uberlândia",
+    "frete PR",
+    "frete GO",
+    "frete BA",
+    "fretes de retorno",
     "marketplace de fretes",
     "BR-163",
     "piso ANTT",
@@ -66,7 +69,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: "Trajjeto 163",
     url: "/",
-    title: "Trajjeto 163: fretes de carga pesada entre MS, MT, SP e MG",
+    title: "Trajjeto 163: fretes de carga pesada no Brasil",
     description:
       "Quem tem carga encontra quem roda de carreta, direto e sem comissão. Alerta de frete na rota, custo da viagem e piso ANTT.",
   },

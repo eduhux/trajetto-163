@@ -18,7 +18,7 @@ import { Field } from "@/components/ui/field";
 import { useAuthStore } from "@/stores";
 import { atualizarDadosPerfil } from "@/features/auth/services/foto-perfil-service";
 import { atualizarDadosMotorista } from "@/features/auth/services/foto-perfil-service";
-import type { MotoristaDoc, UserDoc } from "@/types";
+import type { EstadoUF, MotoristaDoc, UserDoc } from "@/types";
 import { ESTADOS } from "@/types";
 
 const CATEGORIAS = ["A", "B", "C", "D", "E", "AB", "AC", "AD", "AE"];
@@ -27,7 +27,7 @@ const schema = z.object({
   nomeCompleto: z.string().min(2, "Informe seu nome."),
   telefone: z.string().min(8, "Informe um telefone válido."),
   cidade: z.string().min(2, "Informe sua cidade."),
-  estado: z.enum(["MS", "MT", "SP", "MG"]),
+  estado: z.enum(ESTADOS as [EstadoUF, ...EstadoUF[]]),
   // Só para motorista ainda sem selo (depois do selo, CNH e placa ficam travadas).
   cnhNumero: z.string().optional(),
   cnhCategoria: z.string().optional(),

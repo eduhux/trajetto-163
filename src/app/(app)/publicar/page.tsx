@@ -29,7 +29,7 @@ function Conteudo() {
         {modelo ? "Repetir frete" : "Publicar frete"}
       </h1>
       <p className="mt-1 text-muted-foreground">
-        Preencha os dados da carga. Os motoristas que rodam MS, MT, SP e MG vão ver seu anúncio.
+        Preencha os dados da carga. Os motoristas da rota recebem o aviso no celular.
       </p>
 
       {ehMotorista ? (

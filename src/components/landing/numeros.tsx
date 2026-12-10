@@ -16,8 +16,8 @@ interface Numero {
 const NUMEROS: Numero[] = [
   {
     rotulo: "Municípios atendidos",
-    valor: 1719,
-    texto: "Todas as cidades de MS, MT, SP e MG, da capital ao interior.",
+    valor: 5570,
+    texto: "Todas as cidades dos 26 estados e do Distrito Federal, da capital ao interior.",
   },
   {
     rotulo: "Comissão sobre o frete",
@@ -26,14 +26,14 @@ const NUMEROS: Numero[] = [
     texto: "O valor combinado fica inteiro com quem transporta.",
   },
   {
-    rotulo: "Fretes grátis por mês",
-    valor: 3,
-    texto: "Para publicar no plano Gratuito, sem cadastrar cartão.",
+    rotulo: "Reais para publicar frete",
+    valor: 0,
+    texto: "Publicar é grátis e sem limite de fretes, sem cadastrar cartão.",
   },
   {
-    rotulo: "Rodovias federais no mapa",
-    valor: 4,
-    texto: "BR-163, BR-262, BR-050 e BR-381 ligando os quatro estados.",
+    rotulo: "Estados atendidos",
+    valor: 27,
+    texto: "Do Norte ao Sul, pelas BRs que você já roda: 163, 116, 101, 364 e outras.",
   },
 ];
 
@@ -85,8 +85,8 @@ export function Numeros() {
             </span>
           </h2>
           <p className="mx-auto mt-6 max-w-lg leading-relaxed text-muted-foreground">
-            O Trajjeto 163 liga embarcadores e motoristas de carga pesada em MS, MT, SP e MG. A
-            negociação é direta, pelo chat, sem atravessador.
+            O Trajjeto 163 liga embarcadores e motoristas de carga pesada no Brasil inteiro. A
+            negociação é direta, pelo WhatsApp ou pelo chat, sem atravessador.
           </p>
         </motion.div>
 
