@@ -31,6 +31,11 @@ export default function MeusFretesPage() {
   const [versao, setVersao] = useState(0);
   // Voltou do pagamento do impulso: avisa e recarrega quando o webhook já tiver rodado.
   const [voltouImpulso, setVoltouImpulso] = useState(false);
+  // Acabou de publicar: oferece o impulso em destaque no topo.
+  const [publicadoId, setPublicadoId] = useState<string | null>(null);
+  useEffect(() => {
+    setPublicadoId(new URLSearchParams(window.location.search).get("publicado"));
+  }, []);
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).get("impulso")) return;
     setVoltouImpulso(true);
@@ -152,6 +157,27 @@ export default function MeusFretesPage() {
         </div>
       )}
 
+      {(() => {
+        const novo = publicadoId ? fretes?.find((f) => f.id === publicadoId) : undefined;
+        if (!novo || novo.status !== "ativo" || novo.destaque || voltouImpulso) return null;
+        return (
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl border-2 border-[#e8a317]/50 bg-[#e8a317]/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-medium">
+                Frete publicado: {novo.cidadeOrigem} → {novo.cidadeDestino}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Quer fechar mais rápido? Impulsione e ele fica no topo da busca, com aviso urgente para os motoristas
+                da rota.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <BotaoImpulsionar frete={novo} grande />
+            </div>
+          </div>
+        );
+      })()}
+
       {fretes === null ? (
         <TelaCarregando texto="Carregando seus fretes..." />
       ) : fretes.length === 0 ? (
@@ -183,13 +209,13 @@ export default function MeusFretesPage() {
                     freteAtivo
                     semBorda
                   />
+                  <BotaoImpulsionar frete={f} />
                   <div className="flex flex-wrap items-center gap-2">
                     <InteressadosDialog
                       freteId={f.id}
                       total={f.contatosRecebidos ?? 0}
                       onMudou={() => setVersao((v) => v + 1)}
                     />
-                    <BotaoImpulsionar frete={f} />
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/meus-fretes/${f.id}/editar`}>
                         <Pencil className="size-4" /> Editar

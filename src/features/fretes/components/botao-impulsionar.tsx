@@ -9,8 +9,22 @@ import { IMPULSO } from "@/config/planos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import type { FreteDoc } from "@/types";
 
+/** Cria o pagamento do impulso no Mercado Pago e devolve o link para pagar. */
+export async function iniciarImpulso(freteId: string): Promise<string> {
+  const u = auth.currentUser;
+  if (!u) throw new Error("Entre na sua conta.");
+  const res = await fetch("/api/impulso", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await u.getIdToken()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ freteId }),
+  });
+  const d = (await res.json().catch(() => ({}))) as { initPoint?: string; erro?: string };
+  if (!res.ok || !d.initPoint) throw new Error(d.erro ?? "Falha.");
+  return d.initPoint;
+}
+
 /** Paga uma vez para deixar o frete no topo da busca e avisar os motoristas da rota. */
-export function BotaoImpulsionar({ frete }: { frete: FreteDoc }) {
+export function BotaoImpulsionar({ frete, grande = false }: { frete: FreteDoc; grande?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,16 +46,7 @@ export function BotaoImpulsionar({ frete }: { frete: FreteDoc }) {
     setErro(null);
     setIndo(true);
     try {
-      const u = auth.currentUser;
-      if (!u) throw new Error("Entre na sua conta.");
-      const res = await fetch("/api/impulso", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${await u.getIdToken()}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ freteId: frete.id }),
-      });
-      const d = (await res.json().catch(() => ({}))) as { initPoint?: string; erro?: string };
-      if (!res.ok || !d.initPoint) throw new Error(d.erro ?? "Falha.");
-      window.location.href = d.initPoint;
+      window.location.href = await iniciarImpulso(frete.id);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Falha.");
       setIndo(false);
@@ -54,9 +59,15 @@ export function BotaoImpulsionar({ frete }: { frete: FreteDoc }) {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
-        <Zap className="size-4" /> {fim ? `No topo até ${fim}` : "Impulsionar"}
-      </Button>
+      {fim ? (
+        <Button variant="outline" size={grande ? "md" : "sm"} onClick={() => setAberto(true)}>
+          <Zap className="size-4" /> No topo até {fim}
+        </Button>
+      ) : (
+        <Button variant="premium" size={grande ? "lg" : "sm"} onClick={() => setAberto(true)}>
+          <Zap className="size-4" /> Impulsionar por {formatCurrencyBRL(IMPULSO.preco)}
+        </Button>
+      )}
       <Dialog open={aberto} onOpenChange={(o) => !indo && setAberto(o)}>
         <DialogContent>
           <DialogTitle className="font-display text-lg font-medium">Impulsionar este frete</DialogTitle>

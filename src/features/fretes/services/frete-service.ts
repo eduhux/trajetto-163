@@ -98,7 +98,8 @@ export async function listarFretesDoUsuario(uid: string): Promise<FreteDoc[]> {
     query(collection(db, COLLECTIONS.fretes), where("clienteUid", "==", uid)),
   );
   const fretes = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as FreteDoc);
-  return ordenar(fretes);
+  // Os que estão no ar vêm primeiro; depois os finalizados e cancelados.
+  return ordenar(fretes).sort((a, b) => Number(b.status === "ativo") - Number(a.status === "ativo"));
 }
 
 /** Lista todos os fretes ativos (destaque primeiro, depois mais recentes). */

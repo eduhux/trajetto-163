@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm, Controller, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Timestamp } from "firebase/firestore";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -18,6 +18,9 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useUIStore } from "@/stores";
 import { publicarFreteSchema, type PublicarFreteInput } from "@/lib/validations";
 import { publicarFrete, atualizarFrete } from "@/features/fretes/services/frete-service";
+import { iniciarImpulso } from "@/features/fretes/components/botao-impulsionar";
+import { IMPULSO, isPremium } from "@/config/planos";
+import { formatCurrencyBRL } from "@/lib/utils";
 import type { EstadoUF, FreteDoc } from "@/types";
 import { ESTADOS } from "@/types";
 
@@ -33,6 +36,7 @@ function paraInputDate(v: FreteDoc["dataColeta"]): string {
 export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?: FreteDoc }) {
   const router = useRouter();
   const { perfil } = useAuth();
+  const [impulsionar, setImpulsionar] = useState(false);
   const abrirModal = useUIStore((s) => s.abrirModal);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -103,7 +107,15 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
 
     const res = await publicarFrete(perfil, data);
     if (res.ok) {
-      router.push("/meus-fretes");
+      if (impulsionar && res.id) {
+        try {
+          window.location.href = await iniciarImpulso(res.id);
+          return;
+        } catch {
+          // O frete já foi publicado: segue para a lista, onde o impulso pode ser pago depois.
+        }
+      }
+      router.push(res.id ? `/meus-fretes?publicado=${res.id}` : "/meus-fretes");
       return;
     }
     if (res.motivo === "limite") {
@@ -248,9 +260,40 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
         <Textarea id="observacoes" placeholder="Algum detalhe importante para o motorista?" {...register("observacoes")} />
       </Field>
 
+      {!ehEdicao && !isPremium(perfil?.plano) && (
+        <label
+          htmlFor="impulsionar"
+          className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors ${
+            impulsionar ? "border-[#e8a317] bg-[#e8a317]/10" : "border-[#e8a317]/40 bg-[#e8a317]/5 hover:border-[#e8a317]/70"
+          }`}
+        >
+          <input
+            id="impulsionar"
+            type="checkbox"
+            checked={impulsionar}
+            onChange={(e) => setImpulsionar(e.target.checked)}
+            className="mt-1 size-5 shrink-0 accent-[#e8a317]"
+          />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-x-2 font-medium">
+              <Zap className="size-4 text-[#c98a0c]" /> Impulsionar este frete
+              <span className="text-[#a06c00]">{formatCurrencyBRL(IMPULSO.preco)}</span>
+            </span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Fica {IMPULSO.dias} dias no topo da busca com borda de destaque, e os motoristas com alerta nessa rota
+              recebem o aviso de frete urgente na hora. Pagamento único no Pix ou cartão, sem assinatura.
+            </span>
+          </span>
+        </label>
+      )}
+
       <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="animate-spin" />}
-        {ehEdicao ? "Salvar alterações" : "Publicar frete"}
+        {ehEdicao
+          ? "Salvar alterações"
+          : impulsionar
+            ? `Publicar e impulsionar (${formatCurrencyBRL(IMPULSO.preco)})`
+            : "Publicar frete"}
       </Button>
       {!ehEdicao && (
         <p className="text-center text-xs text-muted-foreground">
