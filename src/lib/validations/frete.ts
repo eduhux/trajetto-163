@@ -16,7 +16,11 @@ export const publicarFreteSchema = z
       .max(500, "Descricao muito longa.")
       .refine((v) => !contemContato(v), SEM_CONTATO),
     pesoKg: z.coerce.number().positive("Peso deve ser maior que zero."),
-    volumeM3: z.coerce.number().positive().optional().nullable(),
+    volumeM3: z.preprocess((v) => {
+      if (v === "" || v === null || v === undefined) return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? v : n;
+    }, z.number({ invalid_type_error: "Volume inválido." }).positive("Volume deve ser maior que zero.").nullable().optional()),
     valorACombinar: z.boolean().optional().default(false),
     valorFrete: z.preprocess((v) => {
       if (v === "" || v === null || v === undefined) return undefined;

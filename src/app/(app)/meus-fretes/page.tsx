@@ -19,6 +19,7 @@ import { isPremium, nomePro } from "@/config/planos";
 import { AcompanhamentoEntrega } from "@/features/entregas/acompanhamento";
 import { InteressadosDialog } from "@/features/fretes/components/interessados-dialog";
 import { BotaoImpulsionar } from "@/features/fretes/components/botao-impulsionar";
+import { NumerosFrete } from "@/features/fretes/components/numeros-frete";
 import type { FreteDoc } from "@/types";
 
 export default function MeusFretesPage() {
@@ -209,6 +210,7 @@ export default function MeusFretesPage() {
                     freteAtivo
                     semBorda
                   />
+                  <NumerosFrete frete={f} />
                   <BotaoImpulsionar frete={f} />
                   <div className="flex flex-wrap items-center gap-2">
                     <InteressadosDialog

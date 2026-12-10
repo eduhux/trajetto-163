@@ -41,6 +41,8 @@ export interface FreteDoc extends BaseDocument {
   // Metricas denormalizadas
   visualizacoes: number;
   contatosRecebidos: number;
+  // Motoristas que receberam o alerta da rota quando o frete saiu.
+  alertados?: number;
 
   // Vinculo apos finalizacao (para avaliacao)
   motoristaUid: string | null;

@@ -73,6 +73,17 @@ export default function DisponivelPage() {
   }, []);
   useEffect(carregar, [carregar]);
 
+  // Vindo de "Frete de volta" em Viagens: já preenche a cidade onde ele vai ficar vazio.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const u = q.get("uf");
+    const c = q.get("cidade");
+    if (u && (ESTADOS as readonly string[]).includes(u)) {
+      setUf(u as EstadoUF);
+      if (c) setCidade(c);
+    }
+  }, []);
+
   if (!perfil) return null;
   if (perfil.tipoConta !== "motorista") {
     return (

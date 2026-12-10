@@ -2,6 +2,7 @@
 
 import { emDestaque } from "@/lib/fretes/destaque";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { registrarVistos } from "@/features/fretes/lib/vistos";
 import { PackageSearch, SearchX } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
 import { TelaCarregando } from "@/components/shared/loading";
@@ -65,6 +66,13 @@ export default function FretesPage() {
       setProfissionais(new Set(d.profissionais ?? []));
     })().catch(() => {});
   }, [todos]);
+
+  // Link "Ver fretes de volta" (Viagens) chega com a origem na URL.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const origem = q.get("origem");
+    if (origem) setFiltros((f) => ({ ...f, origem, cidadeOrigem: q.get("cidade") ?? "" }) as FiltrosFrete);
+  }, []);
 
   useEffect(() => {
     listarFretesAtivos()
@@ -135,6 +143,12 @@ export default function FretesPage() {
   }, [filtrados.length]);
 
   const mostrados = filtrados.slice(0, visiveis);
+
+  // Conta quem viu cada frete na busca (o anunciante vê esse número em Meus fretes).
+  useEffect(() => {
+    if (mostrados.length) registrarVistos(mostrados.map((f) => f.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mostrados.map((f) => f.id).join(",")]);
   const temMais = visiveis < filtrados.length;
 
   return (

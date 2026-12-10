@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Truck } from "lucide-react";
+import { Loader2, Navigation, Search, Truck, Undo2 } from "lucide-react";
+import { listarFretesAtivos } from "@/features/fretes/services/frete-service";
+import type { FreteDoc } from "@/types";
 import { auth } from "@/lib/firebase/client";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,51 @@ interface Viagem {
   clienteNome: string;
   whatsapp: string | null;
   entregue: boolean;
+  ufDestino: string;
+  cidadeDestino: string;
+}
+
+/**
+ * Frete de volta: o motorista não precisa voltar vazio. Mostra quantos fretes
+ * saem da cidade (e do estado) onde ele vai descarregar.
+ */
+function FreteDeVolta({ v, ativos }: { v: Viagem; ativos: FreteDoc[] | null }) {
+  if (!v.ufDestino || !v.cidadeDestino) return null;
+  const doEstado = ativos?.filter((f) => f.estadoOrigem === v.ufDestino) ?? [];
+  const daCidade = doEstado.filter((f) => f.cidadeOrigem === v.cidadeDestino);
+  const q = (cidade: boolean) =>
+    `?origem=${encodeURIComponent(v.ufDestino)}${cidade ? `&cidade=${encodeURIComponent(v.cidadeDestino)}` : ""}`;
+
+  return (
+    <div className="mt-4 rounded-xl border border-trajetto/25 bg-trajetto/[0.06] p-4">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <Undo2 className="size-4 text-trajetto" /> Frete de volta saindo de {v.cidadeDestino}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {ativos === null
+          ? "Procurando fretes…"
+          : daCidade.length
+            ? `${daCidade.length} ${daCidade.length === 1 ? "frete sai" : "fretes saem"} de ${v.cidadeDestino} e ${doEstado.length} do ${v.ufDestino} agora.`
+            : doEstado.length
+              ? `Nenhum saindo de ${v.cidadeDestino} agora, mas ${doEstado.length} ${doEstado.length === 1 ? "sai" : "saem"} do ${v.ufDestino}.`
+              : `Nenhum frete saindo do ${v.ufDestino} agora. Anuncie que vai estar vazio lá e as empresas te chamam.`}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {doEstado.length > 0 && (
+          <Button asChild variant="primary" size="sm">
+            <Link href={`/fretes${q(daCidade.length > 0)}`}>
+              <Search className="size-4" /> Ver fretes de volta
+            </Link>
+          </Button>
+        )}
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/disponivel?uf=${encodeURIComponent(v.ufDestino)}&cidade=${encodeURIComponent(v.cidadeDestino)}`}>
+            <Navigation className="size-4" /> Anunciar que estou vazio lá
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -27,6 +74,15 @@ interface Viagem {
 export default function ViagensPage() {
   const { perfil } = useAuth();
   const [viagens, setViagens] = useState<Viagem[] | null>(null);
+  const [ativos, setAtivos] = useState<FreteDoc[] | null>(null);
+  const emAndamento = viagens?.some((v) => !v.entregue) ?? false;
+
+  useEffect(() => {
+    if (!emAndamento) return;
+    listarFretesAtivos()
+      .then(setAtivos)
+      .catch(() => setAtivos([]));
+  }, [emAndamento]);
 
   useEffect(() => {
     (async () => {
@@ -44,7 +100,7 @@ export default function ViagensPage() {
     <main className="container max-w-3xl py-10">
       <CabecalhoPagina
         titulo="Minhas viagens"
-        descricao="Fretes fechados com você. Marque a coleta, a viagem e a entrega, e quem anunciou acompanha no mapa."
+        descricao="Fretes fechados com você. Marque as etapas, ligue a localização e já veja o frete de volta."
       />
 
       {viagens === null ? (
@@ -84,6 +140,7 @@ export default function ViagensPage() {
               <div className="mt-4">
                 <AcompanhamentoEntrega alvo={{ freteId: v.freteId }} souCliente={false} freteAtivo semBorda />
               </div>
+              {!v.entregue && <FreteDeVolta v={v} ativos={ativos} />}
             </li>
           ))}
         </ul>

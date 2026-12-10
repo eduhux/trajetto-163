@@ -41,6 +41,38 @@ export function kmEstimado(
   return Math.max(10, Math.round(linhaReta(a, b) * FATOR_ESTRADA));
 }
 
+/**
+ * Eixos prováveis pelo peso da carga (capacidade típica de cada composição):
+ * toco até 6 t, truck 14 t, bitruck 19 t, carreta 5 eixos 27 t,
+ * carreta 6 eixos 33 t, bitrem 40 t, rodotrem acima disso.
+ */
+export function eixosPeloPeso(kg?: number | null): Eixos {
+  const t = Number(kg) || 0;
+  if (t <= 0) return 5;
+  if (t <= 6000) return 2;
+  if (t <= 14000) return 3;
+  if (t <= 19000) return 4;
+  if (t <= 27000) return 5;
+  if (t <= 33000) return 6;
+  if (t <= 40000) return 7;
+  return 9;
+}
+
+/** Piso ANTT da rota para um frete (eixos pelo peso). Null se faltar cidade. */
+export function pisoDoFrete(f: {
+  estadoOrigem?: string;
+  cidadeOrigem?: string;
+  estadoDestino?: string;
+  cidadeDestino?: string;
+  pesoKg?: number | null;
+}): { piso: number; eixos: Eixos; km: number } | null {
+  if (!f.estadoOrigem || !f.cidadeOrigem || !f.estadoDestino || !f.cidadeDestino) return null;
+  const km = kmEstimado(f.estadoOrigem, f.cidadeOrigem, f.estadoDestino, f.cidadeDestino);
+  if (!km) return null;
+  const eixos = eixosPeloPeso(f.pesoKg);
+  return { piso: pisoAntt(km, eixos, "geral").valor, eixos, km };
+}
+
 /** Eixos típicos de cada tipo de veículo (carreta padrão: 5). */
 export function eixosDoVeiculo(tipo?: TipoVeiculo | string | null): Eixos {
   switch (tipo) {

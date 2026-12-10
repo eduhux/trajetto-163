@@ -6,6 +6,7 @@ import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { BotaoCompartilhar } from "@/components/shared/botao-compartilhar";
 import { buscarFretePublico } from "@/lib/fretes/frete-publico";
+import { RegistrarVisto } from "@/features/fretes/components/registrar-visto";
 import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -53,6 +54,7 @@ export default async function FretePublicoPage({
 
   return (
     <main className="relative min-h-screen">
+      {ativo && <RegistrarVisto freteId={id} />}
       {/* topo */}
       <header className="flex items-center justify-between px-5 py-5 md:px-8">
         <Logo size="md" />

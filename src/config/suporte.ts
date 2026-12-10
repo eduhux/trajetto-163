@@ -54,6 +54,24 @@ export const TOPICOS_SUPORTE: TopicoSuporte[] = [
     publico: "motorista",
   },
   {
+    id: "volta",
+    titulo: "Como acho frete de volta?",
+    palavras: ["volta", "retorno", "voltar vazio", "frete de volta", "frete de retorno"],
+    resposta:
+      "Quando um frete é fechado com você, abra Viagens. Embaixo da viagem aparece quantos fretes saem da cidade e do estado onde você vai descarregar, com o botão Ver fretes de volta. Se não tiver nenhum, use Anunciar que estou vazio lá e as empresas te chamam.",
+    link: { href: "/viagens", rotulo: "Abrir Viagens" },
+    publico: "motorista",
+  },
+  {
+    id: "alcance",
+    titulo: "Quantos motoristas viram o meu frete?",
+    palavras: ["viram", "visualizações", "visualizacoes", "alcance", "quantos motoristas", "ninguém chamou", "ninguem chamou"],
+    resposta:
+      "Em Meus fretes, cada frete no ar mostra quantos motoristas receberam o alerta da rota, quantas vezes ele foi visto e quantos chamaram no WhatsApp. Se estiver parado, impulsione ou confira se o valor está acima do piso da ANTT.",
+    link: { href: "/meus-fretes", rotulo: "Abrir Meus fretes" },
+    publico: "cliente",
+  },
+  {
     id: "caminhoes",
     titulo: "Como acho um caminhão disponível?",
     palavras: ["achar caminhão", "achar caminhao", "caminhões disponíveis", "caminhoes disponiveis", "preciso de caminhão", "preciso de caminhao", "motorista disponível", "motorista disponivel"],

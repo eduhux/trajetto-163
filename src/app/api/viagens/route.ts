@@ -13,6 +13,14 @@ function linkWhatsapp(telefone: string, texto: string) {
   return `https://wa.me/${d}?text=${encodeURIComponent(texto)}`;
 }
 
+/** "Campinas/SP → Campo Grande/MS" → { ufDestino: "MS", cidadeDestino: "Campo Grande" } */
+function destinoDaRota(rota: string) {
+  const fim = rota.split("→").pop()?.trim() ?? "";
+  const i = fim.lastIndexOf("/");
+  if (i < 1) return { ufDestino: "", cidadeDestino: "" };
+  return { ufDestino: fim.slice(i + 1).trim(), cidadeDestino: fim.slice(0, i).trim() };
+}
+
 /** Fretes fechados com o motorista: em andamento primeiro, depois os entregues. */
 export async function GET(req: NextRequest) {
   try {
@@ -39,6 +47,7 @@ export async function GET(req: NextRequest) {
           clienteNome: cliente.nomeCompleto ?? "Cliente",
           whatsapp: linkWhatsapp(cliente.telefone ?? "", `Olá! Aqui é o motorista do frete ${e.rota ?? ""} pelo Trajjeto 163.`),
           entregue: !!paraMs(e.entregue),
+          ...destinoDaRota(String(e.rota ?? "")),
           fechadoEm: paraMs(e.fechadoEm) ?? paraMs(e.carregado) ?? 0,
         };
       })

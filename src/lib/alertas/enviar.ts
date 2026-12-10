@@ -130,6 +130,12 @@ export async function avisarMotoristasDaRota(frete: FreteAviso) {
   const db = getAdminDb();
   const uids = await motoristasDaRota(frete);
   if (!uids.length) return;
+  // O anunciante vê em Meus fretes quantos motoristas receberam o alerta.
+  await db
+    .collection(COLLECTIONS.fretes)
+    .doc(frete.id)
+    .update({ alertados: uids.length })
+    .catch(() => {});
 
   const perfis = await db.getAll(...uids.map((u) => db.collection(COLLECTIONS.users).doc(u)));
   const pro = new Set(perfis.filter((d) => d.exists && isPremium(planoEfetivo(d.data()!))).map((d) => d.id));

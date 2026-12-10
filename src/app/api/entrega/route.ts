@@ -312,7 +312,7 @@ async function fecharOuDesfazer(c: Contexto, motoristaUid: string | null, desfaz
   );
   await avisar([motoristaUid], {
     titulo: "Frete fechado com você",
-    corpo: `${c.frete.cidadeOrigem} → ${c.frete.cidadeDestino}. Marque as etapas e ligue a localização em Viagens.`,
+    corpo: `${c.frete.cidadeOrigem} → ${c.frete.cidadeDestino}. Em Viagens, marque as etapas e veja os fretes de volta saindo de ${c.frete.cidadeDestino}.`,
     href: "/viagens",
   }).catch(() => {});
 

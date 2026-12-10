@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { useForm, Controller, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Timestamp } from "firebase/firestore";
-import { AlertCircle, Loader2, Zap } from "lucide-react";
+import { AlertCircle, Loader2, Scale, Zap } from "lucide-react";
+import { pisoDoFrete } from "@/lib/rotas/estimativa";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -39,6 +41,9 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
   const [impulsionar, setImpulsionar] = useState(false);
   const abrirModal = useUIStore((s) => s.abrirModal);
   const [erro, setErro] = useState<string | null>(null);
+  // Valor abaixo do piso: pede confirmação antes de publicar.
+  const [publicando, setPublicando] = useState(false);
+  const [abaixoPiso, setAbaixoPiso] = useState<{ piso: number; eixos: number; dados: PublicarFreteInput } | null>(null);
 
   const ehEdicao = !!frete;
 
@@ -91,9 +96,17 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
     setValue("cidadeDestino", "");
   }, [estadoDestino, setValue]);
 
-  async function onSubmit(data: PublicarFreteInput) {
+  async function onSubmit(data: PublicarFreteInput, confirmouPiso = false) {
     if (!perfil) return;
     setErro(null);
+
+    if (!confirmouPiso && !data.valorACombinar && data.valorFrete) {
+      const ref = pisoDoFrete(data);
+      if (ref && data.valorFrete < ref.piso) {
+        setAbaixoPiso({ piso: ref.piso, eixos: ref.eixos, dados: data });
+        return;
+      }
+    }
 
     if (frete) {
       try {
@@ -128,7 +141,7 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit((d) => onSubmit(d))} className="space-y-5" noValidate>
       {erro && (
         <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
@@ -240,6 +253,7 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           ufDestino={estadoDestino || undefined}
           cidadeDestino={watch("cidadeDestino")}
           valorDigitado={String(watch("valorFrete") ?? "")}
+          pesoKg={Number(watch("pesoKg")) || undefined}
         />
       )}
 
@@ -287,8 +301,8 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
         </label>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting && <Loader2 className="animate-spin" />}
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting || publicando}>
+        {(isSubmitting || publicando) && <Loader2 className="animate-spin" />}
         {ehEdicao
           ? "Salvar alterações"
           : impulsionar
@@ -301,6 +315,52 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           {perfil?.telefone ? ` (${perfil.telefone})` : ""} ou pelo chat do site.
         </p>
       )}
+          <Dialog open={!!abaixoPiso} onOpenChange={(v) => !v && setAbaixoPiso(null)}>
+        <DialogContent>
+          <div>
+            <DialogTitle className="flex items-center gap-2">
+              <Scale className="size-5 text-[#c98a0c]" /> Valor abaixo do piso da ANTT
+            </DialogTitle>
+            <DialogDescription>
+              Para essa rota, o piso mínimo de um caminhão de {abaixoPiso?.eixos} eixos é{" "}
+              <strong className="text-foreground">{formatCurrencyBRL(abaixoPiso?.piso ?? 0)}</strong>. Pagar abaixo do
+              piso pode gerar multa para quem contrata, e os motoristas costumam recusar.
+            </DialogDescription>
+          </div>
+          <div className="mt-2 flex flex-col gap-2">
+            <Button
+              type="button"
+              onClick={() => {
+                if (!abaixoPiso) return;
+                const piso = Math.ceil(abaixoPiso.piso);
+                setValue("valorFrete", piso as never);
+                const dados = { ...abaixoPiso.dados, valorFrete: piso };
+                setAbaixoPiso(null);
+                setPublicando(true);
+                void onSubmit(dados, true).finally(() => setPublicando(false));
+              }}
+            >
+              Usar o piso ({formatCurrencyBRL(Math.ceil(abaixoPiso?.piso ?? 0))}) e publicar
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (!abaixoPiso) return;
+                const dados = abaixoPiso.dados;
+                setAbaixoPiso(null);
+                setPublicando(true);
+                void onSubmit(dados, true).finally(() => setPublicando(false));
+              }}
+            >
+              Publicar com o meu valor
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setAbaixoPiso(null)}>
+              Voltar e ajustar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 }
