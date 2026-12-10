@@ -310,7 +310,7 @@ export function Recursos() {
           <Reveal className="md:col-span-4">
             <Recurso
               titulo="Alerta de frete na rota"
-              desc="Salve as rotas que você roda, ida e volta. Saiu frete nelas, o aviso chega na hora no celular, mesmo com o site fechado. Chega de voltar vazio."
+              desc="Salve as rotas que você roda, ida e volta. Saiu frete nelas, o aviso chega na hora no celular. E se estiver vazio, anuncie o caminhão para as empresas te chamarem."
               plano="gratis"
               publico={["Motorista"]}
             >

@@ -45,6 +45,24 @@ export const TOPICOS_SUPORTE: TopicoSuporte[] = [
     publico: "motorista",
   },
   {
+    id: "disponivel",
+    titulo: "Estou com o caminhão vazio. Como aviso as empresas?",
+    palavras: ["vazio", "disponível", "disponivel", "caminhão parado", "caminhao parado", "sem carga", "anunciar caminhão", "anunciar caminhao"],
+    resposta:
+      "No menu, toque em Estou vazio. Diga onde o caminhão está, para quais estados aceita ir e quando sai. As empresas veem em Caminhões disponíveis e te chamam no WhatsApp. No gratuito é 1 anúncio por 3 dias; no Motorista Pro são 3 anúncios, 7 dias e no topo da lista.",
+    link: { href: "/disponivel", rotulo: "Anunciar caminhão vazio" },
+    publico: "motorista",
+  },
+  {
+    id: "caminhoes",
+    titulo: "Como acho um caminhão disponível?",
+    palavras: ["achar caminhão", "achar caminhao", "caminhões disponíveis", "caminhoes disponiveis", "preciso de caminhão", "preciso de caminhao", "motorista disponível", "motorista disponivel"],
+    resposta:
+      "Em Caminhões, veja os motoristas com o caminhão vazio, filtre pelo estado onde ele está e para onde aceita ir, e toque em Chamar no WhatsApp.",
+    link: { href: "/caminhoes", rotulo: "Ver caminhões disponíveis" },
+    publico: "cliente",
+  },
+  {
     id: "fechar",
     titulo: "Combinei pelo WhatsApp. Como marco no site?",
     palavras: ["fechei", "fechar", "combinei", "combinado", "interessados", "escolher motorista"],

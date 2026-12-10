@@ -25,6 +25,8 @@ export default function robots(): MetadataRoute.Robots {
           "/publicar",
           "/realizados",
           "/viagens",
+          "/disponivel",
+          "/caminhoes",
           "/completar-cadastro",
           "/acompanhar/",
           "/conta-excluida",

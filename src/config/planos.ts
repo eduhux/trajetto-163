@@ -97,6 +97,7 @@ export const BENEFICIOS_PRO: Record<TipoConta, string[]> = {
   motorista: [
     `Alerta de frete novo na sua rota pelo menos ${MINUTOS_ALERTA_ANTECIPADO} minutos antes dos outros motoristas`,
     "Até 6 rotas de alerta (no gratuito são 2)",
+    "Caminhão disponível no topo da lista, até 3 anúncios e 7 dias no ar",
     "Aparece primeiro na lista de interessados do frete",
     "Selo Profissional, depois da conferência do RNTRC",
     "Relatório e planilha dos fretes para o contador",
@@ -113,6 +114,7 @@ export const BENEFICIOS_GRATIS = [
   "Publicar fretes sem limite",
   "Buscar fretes e falar pelo WhatsApp ou pelo chat",
   "Alerta de frete na rota no celular",
+  "Anunciar caminhão vazio para as empresas",
   "Acompanhamento da entrega com mapa",
   "Custo da viagem, quanto sobra e piso ANTT",
   "Frete líquido com CBS e IBS",

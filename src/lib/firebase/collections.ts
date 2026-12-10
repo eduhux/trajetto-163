@@ -18,6 +18,7 @@ export const COLLECTIONS = {
   inscricoesPush: "inscricoes_push", // aparelhos que recebem aviso (só servidor)
   alertasPendentes: "alertas_pendentes", // fila de avisos para quem não é Pro (só servidor)
   interessados: "interessados", // motoristas que chamaram sobre um frete (só servidor)
+  disponiveis: "caminhoes_disponiveis", // anúncios de caminhão vazio (só servidor)
   suporte: "suporte", // conversas de suporte com a equipe (só servidor)
   selos: "selos", // pedidos e aprovações do Selo Profissional (só servidor)
   pagamentos: "pagamentos", // pagamentos avulsos, como o impulso de frete (só servidor)

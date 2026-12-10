@@ -14,7 +14,7 @@ import {
   PackageCheck,
   Shield,
   Calculator,
-  type LucideIcon, Truck } from "lucide-react";
+  type LucideIcon, Truck, Navigation } from "lucide-react";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,7 @@ export function AppHeader() {
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/viagens", label: "Viagens", icon: Truck },
+        { href: "/disponivel", label: "Estou vazio", icon: Navigation },
         { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
         { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
@@ -53,6 +54,7 @@ export function AppHeader() {
         { href: "/publicar", label: "Publicar frete", icon: PlusCircle },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/meus-fretes", label: "Meus fretes", icon: Boxes },
+        { href: "/caminhoes", label: "Caminhões", icon: Truck },
         { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
       ];
