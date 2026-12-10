@@ -5,10 +5,12 @@ import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { COORDENADAS_CIDADES } from "@/lib/coordenadas-cidades";
 import { EIXOS, type Eixos } from "@/config/custos-viagem";
-import { decodificarPolyline } from "@/lib/rotas/polyline";
+import { codificarPolyline, decodificarPolyline } from "@/lib/rotas/polyline";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Viagem longa sai em vários trechos: dá tempo para todos responderem.
+export const maxDuration = 60;
 
 /**
  * Roteador gratuito do Valhalla, mantido pela FOSSGIS sobre dados do
@@ -108,6 +110,89 @@ function chaveCache(a: Ponto, b: Ponto, eixos: number) {
   return `${a.uf}-${limpa(a.cidade)}__${b.uf}-${limpa(b.cidade)}__${eixos}`;
 }
 
+/** O servidor gratuito recusa trajetos acima de 1.500 km: viagens longas vão em trechos. */
+const KM_POR_TRECHO = 750;
+const FATOR_ESTRADA = 1.35;
+
+/** Cidade mais perto de um ponto (para servir de parada entre trechos). */
+function cidadeMaisPerto(p: [number, number]): [number, number] {
+  let melhor: [number, number] = p;
+  let menor = Infinity;
+  for (const c of Object.values(COORDENADAS_CIDADES)) {
+    const d = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2;
+    if (d < menor) {
+      menor = d;
+      melhor = c;
+    }
+  }
+  return melhor;
+}
+
+/** Pontos de parada: origem, cidades no meio do caminho e destino. */
+function paradas(a: [number, number], b: [number, number]): [number, number][] {
+  const n = Math.ceil((distanciaKm(a, b) * FATOR_ESTRADA) / KM_POR_TRECHO);
+  if (n <= 1) return [a, b];
+  const meio: [number, number][] = [];
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    meio.push(cidadeMaisPerto([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
+  }
+  return [a, ...meio, b];
+}
+
+interface Trecho {
+  km: number;
+  segundos: number;
+  pedagio: boolean;
+  shape: string;
+}
+
+async function pedirTrecho(a: [number, number], b: [number, number], eixos: number): Promise<Trecho | "longe" | null> {
+  const consulta = {
+    locations: [
+      { lat: a[0], lon: a[1] },
+      { lat: b[0], lon: b[1] },
+    ],
+    costing: "truck",
+    costing_options: { truck: { axle_count: eixos } },
+    units: "kilometers",
+    directions_type: "none",
+  };
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try {
+      const res = await fetch(`${VALHALLA}?json=${encodeURIComponent(JSON.stringify(consulta))}`, {
+        headers: { "User-Agent": "Trajjeto163/1.0 (trajjeto163@gmail.com)" },
+        signal: AbortSignal.timeout(20000),
+        cache: "no-store",
+      });
+      const json = await res.json().catch(() => null);
+      if (json?.error_code === 154) return "longe";
+      const resumo = json?.trip?.summary;
+      const shape = json?.trip?.legs?.[0]?.shape;
+      if (res.ok && resumo && typeof shape === "string") {
+        return { km: Number(resumo.length), segundos: Number(resumo.time), pedagio: !!resumo.has_toll, shape };
+      }
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) return null;
+    } catch {
+      // tenta mais uma vez
+    }
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  return null;
+}
+
+/** Junta os trechos numa rota só; afina o desenho quando fica muito longo. */
+function juntar(pontosDosTrechos: [number, number][][]): [number, number][] {
+  const todos: [number, number][] = [];
+  pontosDosTrechos.forEach((pts, i) => todos.push(...(i ? pts.slice(1) : pts)));
+  const MAX = 12000;
+  if (todos.length <= MAX) return todos;
+  const passo = Math.ceil(todos.length / MAX);
+  const fino = todos.filter((_, i) => i % passo === 0);
+  fino.push(todos[todos.length - 1]);
+  return fino;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const authHeader = req.headers.get("authorization") ?? "";
@@ -158,37 +243,67 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2) Pede ao roteador uma rota de caminhão.
-    const consulta = {
-      locations: [
-        { lat: a[0], lon: a[1] },
-        { lat: b[0], lon: b[1] },
-      ],
-      costing: "truck",
-      costing_options: { truck: { axle_count: eixos } },
-      units: "kilometers",
-      directions_type: "none",
-    };
-    const res = await fetch(`${VALHALLA}?json=${encodeURIComponent(JSON.stringify(consulta))}`, {
-      headers: { "User-Agent": "Trajjeto163/1.0 (trajjeto163@gmail.com)" },
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return NextResponse.json(
-        { erro: "O serviço de rotas não respondeu agora. Tente de novo em instantes." },
-        { status: 502 },
-      );
+    // 2) Pede ao roteador uma rota de caminhão (em trechos, se for longe).
+    let pontosParada = paradas(a, b);
+    let trechos: Trecho[] = [];
+    for (let rodada = 0; rodada < 2; rodada++) {
+      trechos = [];
+      let longe = false;
+      for (let i = 0; i < pontosParada.length - 1; i++) {
+        const t = await pedirTrecho(pontosParada[i], pontosParada[i + 1], eixos);
+        if (t === "longe") {
+          longe = true;
+          break;
+        }
+        if (!t) {
+          return NextResponse.json(
+            { erro: "O serviço de rotas não respondeu agora. Tente de novo em instantes." },
+            { status: 502 },
+          );
+        }
+        trechos.push(t);
+      }
+      if (!longe) break;
+      // Estrada mais longa que o previsto: divide em mais trechos.
+      const n = pontosParada.length * 2 - 1;
+      pontosParada = [a];
+      for (let i = 1; i < n; i++) {
+        const t = i / n;
+        pontosParada.push(cidadeMaisPerto([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
+      }
+      pontosParada.push(b);
+      trechos = [];
     }
-    const json = await res.json();
-    const resumo = json?.trip?.summary;
-    const shape = json?.trip?.legs?.[0]?.shape;
-    if (!resumo || typeof shape !== "string") {
+    if (!trechos.length) {
       return NextResponse.json({ erro: "Não encontramos rota entre essas cidades." }, { status: 404 });
     }
 
-    // 3) Quais praças de pedágio ficam no caminho.
-    const pracas = resumo.has_toll ? await pracasNaRota(shape, decodificarPolyline(shape)) : [];
+    // 3) Quais praças de pedágio ficam no caminho (trecho por trecho).
+    const pontosTrechos = trechos.map((t) => decodificarPolyline(t.shape));
+    let pracas: Praca[] | null = [];
+    for (let i = 0; i < trechos.length; i++) {
+      if (!trechos[i].pedagio) continue;
+      let p = await pracasNaRota(trechos[i].shape, pontosTrechos[i]);
+      if (p === null && trechos[i].km > 900) {
+        // O traçado de pedágio aceita até 1.000 km: confere em duas metades.
+        const pts = pontosTrechos[i];
+        const m = Math.floor(pts.length / 2);
+        const metades = [pts.slice(0, m + 1), pts.slice(m)];
+        const r = await Promise.all(metades.map((h) => pracasNaRota(codificarPolyline(h), h)));
+        p = r.includes(null) ? null : r.flatMap((x) => x ?? []);
+      }
+      if (p === null) {
+        pracas = null;
+        break;
+      }
+      pracas.push(...p);
+    }
+    const shape = trechos.length === 1 ? trechos[0].shape : codificarPolyline(juntar(pontosTrechos));
+    const resumo = {
+      length: trechos.reduce((s, t) => s + t.km, 0),
+      time: trechos.reduce((s, t) => s + t.segundos, 0),
+      has_toll: trechos.some((t) => t.pedagio),
+    };
 
     const rota = {
       km: Math.round(Number(resumo.length) * 10) / 10,

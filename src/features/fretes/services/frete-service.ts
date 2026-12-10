@@ -145,6 +145,7 @@ export async function atualizarFrete(
     dataColeta: dataColetaTimestamp(input.dataColeta),
     observacoes: input.observacoes ?? null,
     urgencia: input.urgencia,
+    veiculos: input.veiculos ?? [],
     atualizadoEm: serverTimestamp(),
   });
 }

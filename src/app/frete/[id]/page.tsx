@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Calendar, MessageSquareText, Package, Weight } from "lucide-react";
+import { ArrowRight, Calendar, MessageSquareText, Package, Truck, Weight } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { BotaoCompartilhar } from "@/components/shared/botao-compartilhar";
 import { buscarFretePublico } from "@/lib/fretes/frete-publico";
 import { RegistrarVisto } from "@/features/fretes/components/registrar-visto";
+import { ROTULO_VEICULO } from "@/config/disponibilidade";
 import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -98,6 +99,11 @@ export default async function FretePublicoPage({
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-sm text-muted-foreground">
             <Weight className="size-4" /> {frete.pesoKg.toLocaleString("pt-BR")} kg
           </span>
+          {frete.veiculos.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-sm text-muted-foreground">
+              <Truck className="size-4" /> {frete.veiculos.map((v) => ROTULO_VEICULO[v] ?? v).join(" ou ")}
+            </span>
+          )}
           {frete.dataColetaMs && (
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/50 px-2.5 py-1 text-sm text-muted-foreground">
               <Calendar className="size-4" /> {formatDateBR(frete.dataColetaMs)}

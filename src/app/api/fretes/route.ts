@@ -117,6 +117,7 @@ export async function POST(req: NextRequest) {
         dataColeta: dataColetaTimestamp(input.dataColeta),
         observacoes: input.observacoes ?? null,
         urgencia: input.urgencia,
+        veiculos: input.veiculos ?? [],
         status: "ativo",
         destaque: regras.destaqueAnuncios, // definido aqui, nunca pelo navegador
         visualizacoes: 0,

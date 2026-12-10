@@ -3,7 +3,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Star, Weight, XCircle } from "lucide-react";
+import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Star, Truck, Weight, XCircle } from "lucide-react";
+import { ROTULO_VEICULO } from "@/config/disponibilidade";
 import { formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { SeloProfissional } from "@/components/shared/selo-profissional";
@@ -163,6 +164,12 @@ export function FreteCard({
             <Weight className="size-3" />
             <span className="tabular font-mono">{frete.pesoKg.toLocaleString("pt-BR")} kg</span>
           </Etiqueta>
+          {!!frete.veiculos?.length && (
+            <Etiqueta>
+              <Truck className="size-3" />
+              {frete.veiculos.map((v) => ROTULO_VEICULO[v] ?? v).join(" ou ")}
+            </Etiqueta>
+          )}
           <Etiqueta>
             <Calendar className="size-3" />
             <span className="tabular font-mono">{dataColetaTexto(frete.dataColeta)}</span>

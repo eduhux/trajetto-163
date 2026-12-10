@@ -29,6 +29,8 @@ export interface FreteDoc extends BaseDocument {
   dataColeta: FirestoreDate;
   observacoes: string | null;
   urgencia: Urgencia;
+  // Tipos de caminhão que servem (até 2). Vazio ou ausente = qualquer um.
+  veiculos?: string[];
 
   // Estado
   status: StatusFrete;

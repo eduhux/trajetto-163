@@ -93,6 +93,7 @@ export default function FretesPage() {
       if (filtros.cidadeOrigem && f.cidadeOrigem !== filtros.cidadeOrigem) return false;
       if (filtros.cidadeDestino && f.cidadeDestino !== filtros.cidadeDestino) return false;
       if (filtros.urgencia && f.urgencia !== filtros.urgencia) return false;
+      if (filtros.veiculo && f.veiculos?.length && !f.veiculos.includes(filtros.veiculo)) return false;
       if (min !== null && f.valorFrete < min) return false;
       if (max !== null && f.valorFrete > max) return false;
       if (busca) {

@@ -11,6 +11,7 @@ export interface FretePublico {
   estadoDestino: string;
   descricaoCarga: string;
   pesoKg: number;
+  veiculos: string[];
   valorFrete: number;
   valorACombinar: boolean;
   urgencia: "normal" | "urgente" | "imediato";
@@ -42,6 +43,7 @@ export async function buscarFretePublico(id: string): Promise<FretePublico | nul
       estadoDestino: String(d.estadoDestino ?? ""),
       descricaoCarga: String(d.descricaoCarga ?? ""),
       pesoKg: Number(d.pesoKg ?? 0),
+      veiculos: Array.isArray(d.veiculos) ? d.veiculos.filter((v: unknown) => typeof v === "string").slice(0, 2) : [],
       valorFrete: Number(d.valorFrete ?? 0),
       valorACombinar: Boolean(d.valorACombinar),
       urgencia: (d.urgencia as FretePublico["urgencia"]) ?? "normal",

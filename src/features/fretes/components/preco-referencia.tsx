@@ -5,7 +5,8 @@ import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { Scale } from "lucide-react";
 import { db } from "@/lib/firebase/client";
 import { COLLECTIONS } from "@/lib/firebase/collections";
-import { kmEstimado, estimarViagem, eixosPeloPeso } from "@/lib/rotas/estimativa";
+import { kmEstimado, estimarViagem, eixosPeloPeso, eixosDoVeiculo } from "@/lib/rotas/estimativa";
+import type { Eixos } from "@/config/custos-viagem";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { lerValorDigitado } from "@/features/tributos/regime-salvo";
 
@@ -27,6 +28,7 @@ export function PrecoReferencia({
   cidadeDestino,
   valorDigitado,
   pesoKg,
+  veiculos,
 }: {
   ufOrigem?: string;
   cidadeOrigem?: string;
@@ -34,6 +36,7 @@ export function PrecoReferencia({
   cidadeDestino?: string;
   valorDigitado?: string;
   pesoKg?: number;
+  veiculos?: string[];
 }) {
   const [faixa, setFaixa] = useState<Faixa | null>(null);
   const pronto = !!(ufOrigem && cidadeOrigem && ufDestino && cidadeDestino);
@@ -82,7 +85,10 @@ export function PrecoReferencia({
   if (!km) return null;
 
   const valor = lerValorDigitado(valorDigitado ?? "");
-  const eixos = eixosPeloPeso(pesoKg);
+  const porVeiculo = !!veiculos?.length;
+  const eixos = porVeiculo
+    ? (Math.min(...veiculos!.map((v) => eixosDoVeiculo(v))) as Eixos)
+    : eixosPeloPeso(pesoKg);
   const est = estimarViagem(km, eixos, valor > 0 ? valor : null);
 
   return (
@@ -95,7 +101,7 @@ export function PrecoReferencia({
       <dl className="mt-3 space-y-1.5">
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-muted-foreground">
-            Piso mínimo ANTT ({eixos} eixos{pesoKg ? ", pelo peso" : ""})
+            Piso mínimo ANTT ({eixos} eixos{porVeiculo ? ", pelo caminhão" : pesoKg ? ", pelo peso" : ""})
           </dt>
           <dd className="tabular font-mono font-medium">{formatCurrencyBRL(est.piso)}</dd>
         </div>

@@ -65,17 +65,21 @@ export function pisoDoFrete(f: {
   estadoDestino?: string;
   cidadeDestino?: string;
   pesoKg?: number | null;
+  veiculos?: string[] | null;
 }): { piso: number; eixos: Eixos; km: number } | null {
   if (!f.estadoOrigem || !f.cidadeOrigem || !f.estadoDestino || !f.cidadeDestino) return null;
   const km = kmEstimado(f.estadoOrigem, f.cidadeOrigem, f.estadoDestino, f.cidadeDestino);
   if (!km) return null;
-  const eixos = eixosPeloPeso(f.pesoKg);
+  const eixos = f.veiculos?.length
+    ? (Math.min(...f.veiculos.map((v) => eixosDoVeiculo(v))) as Eixos)
+    : eixosPeloPeso(f.pesoKg);
   return { piso: pisoAntt(km, eixos, "geral").valor, eixos, km };
 }
 
 /** Eixos típicos de cada tipo de veículo (carreta padrão: 5). */
 export function eixosDoVeiculo(tipo?: TipoVeiculo | string | null): Eixos {
   switch (tipo) {
+    case "vuc":
     case "caminhao_3_4":
     case "caminhao_toco":
     case "utilitario":
@@ -85,6 +89,15 @@ export function eixosDoVeiculo(tipo?: TipoVeiculo | string | null): Eixos {
       return 2;
     case "caminhao_truck":
       return 3;
+    case "bitruck":
+      return 4;
+    case "carreta_ls":
+    case "vanderleia":
+      return 6;
+    case "bitrem":
+      return 7;
+    case "rodotrem":
+      return 9;
     default:
       return 5;
   }

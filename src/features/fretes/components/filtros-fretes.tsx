@@ -1,5 +1,8 @@
 "use client";
 
+import { ROTULO_VEICULO, VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
+import { Select } from "@/components/ui/select";
+
 import * as React from "react";
 import { useState } from "react";
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
@@ -17,6 +20,7 @@ export interface FiltrosFrete {
   cidadeOrigem: string;
   cidadeDestino: string;
   urgencia: Urgencia | "";
+  veiculo: string;
   valorMin: string;
   valorMax: string;
   busca: string;
@@ -29,6 +33,7 @@ export const FILTROS_PADRAO: FiltrosFrete = {
   cidadeOrigem: "",
   cidadeDestino: "",
   urgencia: "",
+  veiculo: "",
   valorMin: "",
   valorMax: "",
   busca: "",
@@ -104,7 +109,7 @@ function OpcaoEscolhida({ value, children }: { value: string; children: React.Re
 
 /** Quantos filtros do painel "Mais filtros" estão ligados. */
 function filtrosExtras(f: FiltrosFrete): number {
-  return [f.cidadeOrigem, f.cidadeDestino, f.urgencia, f.valorMin, f.valorMax].filter(Boolean).length;
+  return [f.cidadeOrigem, f.cidadeDestino, f.urgencia, f.veiculo, f.valorMin, f.valorMax].filter(Boolean).length;
 }
 
 function temFiltroAtivo(f: FiltrosFrete): boolean {
@@ -114,6 +119,7 @@ function temFiltroAtivo(f: FiltrosFrete): boolean {
     !!f.cidadeOrigem ||
     !!f.cidadeDestino ||
     !!f.urgencia ||
+    !!f.veiculo ||
     !!f.valorMin ||
     !!f.valorMax ||
     !!f.busca.trim() ||
@@ -160,6 +166,8 @@ export function FiltrosFretes({
       rotulo: URGENCIAS.find((u) => u.id === valor.urgencia)?.rotulo ?? "",
       limpar: () => set("urgencia", ""),
     });
+  if (valor.veiculo)
+    chips.push({ rotulo: ROTULO_VEICULO[valor.veiculo] ?? valor.veiculo, limpar: () => set("veiculo", "") });
   if (valor.valorMin) chips.push({ rotulo: `A partir de R$ ${fmtValor(valor.valorMin)}`, limpar: () => set("valorMin", "") });
   if (valor.valorMax) chips.push({ rotulo: `Até R$ ${fmtValor(valor.valorMax)}`, limpar: () => set("valorMax", "") });
 
@@ -280,6 +288,17 @@ export function FiltrosFretes({
                 </button>
               ))}
             </div>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-xs text-muted-foreground">Meu caminhão</span>
+            <Select value={valor.veiculo} onChange={(e) => set("veiculo", e.target.value)} className="h-10">
+              <option value="">Qualquer</option>
+              {VEICULOS_DISPONIVEL.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.rotulo}
+                </option>
+              ))}
+            </Select>
           </div>
           <div>
             <span className="mb-1.5 block text-xs text-muted-foreground">Valor do frete (R$)</span>

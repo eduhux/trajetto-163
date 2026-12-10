@@ -1,3 +1,4 @@
+import { VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
 import { z } from "zod";
 import { estadoUFSchema } from "./common";
 import { contemContato } from "@/lib/moderacao/contato";
@@ -36,6 +37,12 @@ export const publicarFreteSchema = z
       .optional()
       .nullable(),
     urgencia: z.enum(["normal", "urgente", "imediato"]).default("normal"),
+    // Até dois tipos de caminhão que servem para a carga (vazio = qualquer um).
+    veiculos: z
+      .array(z.string().refine((v) => VEICULOS_DISPONIVEL.some((x) => x.id === v), "Veículo inválido."))
+      .max(2, "Escolha no máximo dois tipos de caminhão.")
+      .optional()
+      .default([]),
   })
   .superRefine((data, ctx) => {
     if (!data.valorACombinar && (data.valorFrete === undefined || data.valorFrete <= 0)) {

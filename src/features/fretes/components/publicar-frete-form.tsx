@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Timestamp } from "firebase/firestore";
 import { AlertCircle, Loader2, Scale, Zap } from "lucide-react";
 import { pisoDoFrete } from "@/lib/rotas/estimativa";
+import { VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,8 +65,9 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           dataColeta: frete ? paraInputDate(frete.dataColeta) : "",
           observacoes: base.observacoes ?? "",
           urgencia: base.urgencia,
+          veiculos: base.veiculos ?? [],
         }
-      : { urgencia: "normal", valorACombinar: false }
+      : { urgencia: "normal", valorACombinar: false, veiculos: [] }
   ) as unknown as DefaultValues<PublicarFreteInput>;
 
   const {
@@ -209,6 +211,51 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
         </div>
       </div>
 
+      <Controller
+        control={control}
+        name="veiculos"
+        render={({ field }) => {
+          const marcados: string[] = field.value ?? [];
+          const alternar = (id: string) =>
+            field.onChange(
+              marcados.includes(id) ? marcados.filter((x) => x !== id) : marcados.length < 2 ? [...marcados, id] : marcados,
+            );
+          return (
+            <div>
+              <p className="text-sm font-medium">Tipo de caminhão para a carga</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Escolha até 2. Se não marcar nenhum, aparece para qualquer caminhão.
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {VEICULOS_DISPONIVEL.map((v) => {
+                  const ativo = marcados.includes(v.id);
+                  const bloqueado = !ativo && marcados.length >= 2;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={ativo}
+                      disabled={bloqueado}
+                      onClick={() => alternar(v.id)}
+                      className={`h-9 rounded-full border px-3.5 text-sm transition-colors ${
+                        ativo
+                          ? "border-trajetto bg-trajetto text-white"
+                          : bloqueado
+                            ? "border-input bg-card text-muted-foreground/50"
+                            : "border-input bg-card text-foreground hover:border-trajetto/50"
+                      }`}
+                    >
+                      {v.rotulo}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.veiculos?.message && <p className="mt-1.5 text-xs text-destructive">{errors.veiculos.message}</p>}
+            </div>
+          );
+        }}
+      />
+
       <Field label="Descrição da carga" htmlFor="descricaoCarga" error={errors.descricaoCarga?.message}>
         <Textarea id="descricaoCarga" placeholder="O que será transportado?" aria-invalid={!!errors.descricaoCarga} {...register("descricaoCarga")} />
       </Field>
@@ -254,6 +301,7 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
           cidadeDestino={watch("cidadeDestino")}
           valorDigitado={String(watch("valorFrete") ?? "")}
           pesoKg={Number(watch("pesoKg")) || undefined}
+          veiculos={watch("veiculos") ?? []}
         />
       )}
 
