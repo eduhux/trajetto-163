@@ -15,7 +15,17 @@ export function BotaoImpulsionar({ frete }: { frete: FreteDoc }) {
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  if (frete.status !== "ativo" || frete.destaque) return null;
+  if (frete.status !== "ativo") return null;
+  if (frete.destaque) {
+    return (
+      <span
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-trajetto/30 bg-trajetto/10 px-3 text-xs font-medium text-trajetto"
+        title="Seu plano Pro já deixa todos os seus fretes no topo da busca, sem pagar impulso."
+      >
+        <Zap className="size-3.5" /> No topo pelo plano Pro
+      </span>
+    );
+  }
   const ate = typeof frete.destaqueAte === "number" && frete.destaqueAte > Date.now() ? frete.destaqueAte : null;
 
   async function pagar() {
