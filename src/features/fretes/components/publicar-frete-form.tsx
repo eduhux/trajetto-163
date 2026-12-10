@@ -252,6 +252,12 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
         {isSubmitting && <Loader2 className="animate-spin" />}
         {ehEdicao ? "Salvar alterações" : "Publicar frete"}
       </Button>
+      {!ehEdicao && (
+        <p className="text-center text-xs text-muted-foreground">
+          Motoristas com conta no Trajjeto podem te chamar no WhatsApp do seu cadastro
+          {perfil?.telefone ? ` (${perfil.telefone})` : ""} ou pelo chat do site.
+        </p>
+      )}
     </form>
   );
 }

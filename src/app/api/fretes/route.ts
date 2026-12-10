@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { regrasDoPlano } from "@/config/planos";
 import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { publicarFreteSchema } from "@/lib/validations";
-import { avisarMotoristasDaRota } from "@/lib/alertas/enviar";
+import { avisarMotoristasDaRota, varrerFilaDeAlertas } from "@/lib/alertas/enviar";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +36,8 @@ function dataColetaTimestamp(iso: string): Timestamp {
  * pode burlar: conta suspensa, limite mensal do plano e destaque.
  */
 export async function POST(req: NextRequest) {
+  // Aproveita a visita para soltar os alertas de frete que estavam na fila.
+  after(varrerFilaDeAlertas);
   try {
     // 1) Autentica.
     const authHeader = req.headers.get("authorization") ?? "";

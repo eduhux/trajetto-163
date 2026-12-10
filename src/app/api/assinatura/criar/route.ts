@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminAuth } from "@/lib/firebase/admin";
+import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { COLLECTIONS } from "@/lib/firebase/collections";
 import { criarPreapproval } from "@/lib/mercadopago/client";
-import { PLANOS } from "@/config/planos";
+import { precoDoPlano, rotuloDoPlano } from "@/config/planos";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,18 +30,21 @@ export async function POST(req: NextRequest) {
     if (!plano || !PLANOS_VALIDOS.includes(plano as PlanoPago)) {
       return NextResponse.json({ erro: "Plano inválido." }, { status: 400 });
     }
-    const regras = PLANOS[plano as PlanoPago];
+    // O preço depende do lado: motorista ou empresa.
+    const perfil = (await getAdminDb().collection(COLLECTIONS.users).doc(uid).get()).data() ?? {};
+    const tipo = perfil.tipoConta === "motorista" ? "motorista" : "cliente";
+    const valor = precoDoPlano(plano, tipo);
 
     // 3) Cria a assinatura no Mercado Pago.
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
     const pre = await criarPreapproval({
-      reason: `Trajjeto 163 — ${regras.rotulo}`,
+      reason: `Trajjeto 163 ${rotuloDoPlano(plano, tipo)}`,
       externalReference: `${uid}|${plano}`,
       payerEmail: email,
       autoRecurring: {
-        frequency: regras.ciclo === "anual" ? 12 : 1,
+        frequency: plano === "premium_anual" ? 12 : 1,
         frequency_type: "months",
-        transaction_amount: regras.precoCobrado,
+        transaction_amount: valor,
         currency_id: "BRL",
       },
       backUrl: `${appUrl}/assinatura/retorno`,

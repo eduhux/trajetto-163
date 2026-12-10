@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
-import { isPremium } from "@/config/planos";
-import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import {
   ANOS_DISPONIVEIS,
   CCLASSTRIB_INTEGRAL,
@@ -103,11 +101,9 @@ export async function POST(req: NextRequest) {
     const decoded = await getAdminAuth().verifyIdToken(idToken);
 
     const perfil = await getAdminDb().collection(COLLECTIONS.users).doc(decoded.uid).get();
-    if (!perfil.exists || !isPremium(planoEfetivo(perfil.data() ?? {}))) {
-      return NextResponse.json(
-        { erro: "O Frete líquido é exclusivo do plano Premium.", motivo: "premium" },
-        { status: 403 },
-      );
+    // Liberado para todas as contas ativas (o plano gratuito inclui).
+    if (!perfil.exists || perfil.data()?.suspenso === true) {
+      return NextResponse.json({ erro: "Conta indisponível." }, { status: 403 });
     }
 
     const corpo = (await req.json().catch(() => null)) as Record<string, unknown> | null;

@@ -89,11 +89,12 @@ export default function TermosPage() {
         </ul>
       </Secao>
 
-      <Secao numero={6} titulo="Chat e conduta">
+      <Secao numero={6} titulo="Conversas e conduta">
         <ul>
           <li>
-            A negociação deve acontecer pelo chat da plataforma. Por segurança, não é permitido
-            enviar telefone ou WhatsApp nas mensagens, e o sistema bloqueia essas tentativas.
+            A negociação pode acontecer pelo chat da plataforma ou pelo WhatsApp. Um motorista com
+            conta pode abrir o WhatsApp de quem anunciou o frete pelo botão do site, e quem anunciou
+            vê o WhatsApp de quem chamou. O texto público do frete não pode ter telefone.
           </li>
           <li>
             É proibido ofender, ameaçar, discriminar, enviar spam, aplicar golpes ou pedir
@@ -118,13 +119,18 @@ export default function TermosPage() {
       <Secao numero={8} titulo="Planos e pagamento">
         <ul>
           <li>
-            O plano <strong>Gratuito</strong> permite até 3 publicações de frete por mês.
+            O plano <strong>Gratuito</strong> libera publicar e buscar fretes, conversar, receber
+            alertas, acompanhar entregas e usar as calculadoras, sem cobrança. Para evitar spam, cada
+            conta pode publicar até 200 fretes por mês.
           </li>
           <li>
-            Os planos <strong>Premium Mensal</strong> (R$ 99,00 por mês) e{" "}
-            <strong>Premium Anual</strong> (R$ 499,00 por ano) liberam publicações ilimitadas,
-            destaque nos anúncios e os demais benefícios mostrados na página de planos. Os preços
-            podem mudar. Uma mudança não afeta o período que você já pagou.
+            Os planos pagos são o <strong>Motorista Pro</strong> (R$ 19,90 por mês ou R$ 199,00 por
+            ano) e o <strong>Empresa Pro</strong> (R$ 79,00 por mês ou R$ 790,00 por ano). Eles dão
+            os benefícios mostrados na página de planos, como destaque, alerta antecipado e o Selo
+            Profissional. O Selo Profissional depende da conferência dos documentos pela equipe e
+            só aparece enquanto o plano estiver ativo. O impulso avulso de um frete custa R$ 9,90 e
+            deixa o frete em destaque por 3 dias. Os preços podem mudar. Uma mudança não afeta o
+            período que você já pagou.
           </li>
           <li>
             A assinatura é cobrada de forma recorrente pelo Mercado Pago, no mesmo dia do ciclo,
@@ -132,7 +138,7 @@ export default function TermosPage() {
           </li>
           <li>
             Você pode cancelar quando quiser, na página Assinatura. Ao cancelar, as cobranças
-            futuras param e o Premium continua valendo até o fim do período já pago. Depois
+            futuras param e o plano Pro continua valendo até o fim do período já pago. Depois
             disso, a conta volta ao plano Gratuito.
           </li>
           <li>

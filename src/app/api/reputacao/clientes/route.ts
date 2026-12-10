@@ -1,15 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { varrerFilaDeAlertas } from "@/lib/alertas/enviar";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
+import { selosAtivos } from "@/lib/selo/selo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Nota de pagador dos clientes que aparecem na busca de fretes.
- * Devolve só a média e o total de avaliações, nada pessoal.
+ * Nota de pagador e Selo Profissional dos clientes que aparecem na busca de
+ * fretes. Devolve só a média, o total de avaliações e o selo, nada pessoal.
  */
 export async function POST(req: NextRequest) {
+  // Aproveita a visita para soltar os alertas de frete que estavam na fila.
+  after(varrerFilaDeAlertas);
   try {
     const authHeader = req.headers.get("authorization") ?? "";
     const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -20,7 +24,7 @@ export async function POST(req: NextRequest) {
     const lista = Array.isArray(uids)
       ? [...new Set(uids.filter((u): u is string => typeof u === "string" && u.length < 128))].slice(0, 100)
       : [];
-    if (!lista.length) return NextResponse.json({ notas: {} });
+    if (!lista.length) return NextResponse.json({ notas: {}, profissionais: [] });
 
     const db = getAdminDb();
     const refs = lista.map((u) => db.collection(COLLECTIONS.users).doc(u));
@@ -31,9 +35,11 @@ export async function POST(req: NextRequest) {
       const total = Number(d?.totalAvaliacoesCliente ?? 0);
       if (total > 0) notas[s.id] = { nota: Number(d?.avaliacaoMediaCliente ?? 0), total };
     }
-    return NextResponse.json({ notas });
+    // Quem tem o Selo Profissional valendo (empresa conferida e com Pro ativo).
+    const profissionais = [...(await selosAtivos(lista))];
+    return NextResponse.json({ notas, profissionais });
   } catch (e) {
     console.error("Erro notas clientes:", e);
-    return NextResponse.json({ notas: {} });
+    return NextResponse.json({ notas: {}, profissionais: [] });
   }
 }

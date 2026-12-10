@@ -6,16 +6,17 @@ import { auth } from "@/lib/firebase/client";
 import { Button } from "@/components/ui/button";
 
 const ENVIO_MS = 60_000;
-const chave = (conversaId: string) => `trajjeto-localizacao-${conversaId}`;
+type Alvo = { conversaId?: string; freteId?: string };
+const chave = (alvo: Alvo) => `trajjeto-localizacao-${alvo.freteId ? `f-${alvo.freteId}` : alvo.conversaId}`;
 
-async function enviar(conversaId: string, corpo: Record<string, unknown>) {
+async function enviar(alvo: Alvo, corpo: Record<string, unknown>) {
   const user = auth.currentUser;
   if (!user) return;
   const token = await user.getIdToken();
   const res = await fetch("/api/entrega", {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ conversaId, ...corpo }),
+    body: JSON.stringify({ ...alvo, ...corpo }),
   });
   if (!res.ok) {
     const d = (await res.json().catch(() => ({}))) as { erro?: string };
@@ -29,7 +30,8 @@ type WakeLock = { release: () => Promise<void> };
  * Botão do motorista para mandar a posição do celular enquanto a carga está
  * em viagem. Funciona com a página aberta; a tela fica acesa enquanto envia.
  */
-export function LocalizacaoMotorista({ conversaId }: { conversaId: string }) {
+export function LocalizacaoMotorista({ alvo }: { alvo: Alvo }) {
+  const alvoId = `${alvo.conversaId ?? ""}|${alvo.freteId ?? ""}`;
   const [ativo, setAtivo] = useState(false);
   const [iniciando, setIniciando] = useState(false);
   const [ultimo, setUltimo] = useState<number | null>(null);
@@ -57,13 +59,14 @@ export function LocalizacaoMotorista({ conversaId }: { conversaId: string }) {
       wakeRef.current = null;
       setAtivo(false);
       try {
-        localStorage.removeItem(chave(conversaId));
+        localStorage.removeItem(chave(alvo));
       } catch {
         /* sem armazenamento */
       }
-      if (avisarServidor) enviar(conversaId, { parar: true }).catch(() => {});
+      if (avisarServidor) enviar(alvo, { parar: true }).catch(() => {});
     },
-    [conversaId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [alvoId],
   );
 
   const comecar = useCallback(() => {
@@ -81,7 +84,7 @@ export function LocalizacaoMotorista({ conversaId }: { conversaId: string }) {
         const agora = Date.now();
         if (agora - enviadoRef.current < ENVIO_MS) return;
         enviadoRef.current = agora;
-        enviar(conversaId, {
+        enviar(alvo, {
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
           precisao: pos.coords.accuracy,
@@ -102,17 +105,18 @@ export function LocalizacaoMotorista({ conversaId }: { conversaId: string }) {
     );
     manterTelaAcesa();
     try {
-      localStorage.setItem(chave(conversaId), "1");
+      localStorage.setItem(chave(alvo), "1");
     } catch {
       /* sem armazenamento */
     }
-  }, [conversaId, manterTelaAcesa, parar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvoId, manterTelaAcesa, parar]);
 
   // Volta a enviar sozinho se o motorista reabrir a conversa com o envio ligado.
   useEffect(() => {
     let ligado = false;
     try {
-      ligado = localStorage.getItem(chave(conversaId)) === "1";
+      ligado = localStorage.getItem(chave(alvo)) === "1";
     } catch {
       /* sem armazenamento */
     }
@@ -121,7 +125,7 @@ export function LocalizacaoMotorista({ conversaId }: { conversaId: string }) {
       if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
       wakeRef.current?.release().catch(() => {});
     };
-  }, [conversaId, comecar]);
+  }, [alvoId, comecar]);
 
   // A tela acesa cai quando a aba sai da frente; pede de novo ao voltar.
   useEffect(() => {

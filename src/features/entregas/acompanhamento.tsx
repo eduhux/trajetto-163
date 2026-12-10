@@ -15,18 +15,21 @@ interface Entrega {
   link: string | null;
 }
 
-async function chamar(metodo: "GET" | "POST", conversaId: string, etapa?: EtapaEntrega) {
+/** A entrega é achada pela conversa do chat ou direto pelo frete (combinado pelo WhatsApp). */
+export type AlvoEntrega = { conversaId: string; freteId?: undefined } | { freteId: string; conversaId?: undefined };
+
+async function chamar(metodo: "GET" | "POST", alvo: AlvoEntrega, corpo: Record<string, unknown> = {}) {
   const user = auth.currentUser;
   if (!user) throw new Error("Entre na sua conta.");
   const token = await user.getIdToken();
-  const res = await fetch(
-    metodo === "GET" ? `/api/entrega?conversaId=${encodeURIComponent(conversaId)}` : "/api/entrega",
-    {
-      method: metodo,
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: metodo === "POST" ? JSON.stringify({ conversaId, etapa }) : undefined,
-    },
-  );
+  const q = alvo.conversaId
+    ? `conversaId=${encodeURIComponent(alvo.conversaId)}`
+    : `freteId=${encodeURIComponent(alvo.freteId!)}`;
+  const res = await fetch(metodo === "GET" ? `/api/entrega?${q}` : "/api/entrega", {
+    method: metodo,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: metodo === "POST" ? JSON.stringify({ ...alvo, ...corpo }) : undefined,
+  });
   const d = (await res.json().catch(() => ({}))) as { entrega?: Entrega | null; erro?: string; outroMotorista?: boolean };
   if (!res.ok) throw new Error(d.erro ?? "Falha.");
   return d;
@@ -40,13 +43,16 @@ const hora = (ms?: number) =>
  * acompanha e manda o link para quem vai receber a carga.
  */
 export function AcompanhamentoEntrega({
-  conversaId,
+  alvo,
   souCliente,
   freteAtivo,
+  semBorda = false,
 }: {
-  conversaId: string;
+  alvo: AlvoEntrega;
   souCliente: boolean;
   freteAtivo: boolean;
+  /** Dentro de um cartão (Meus fretes, Viagens), sem a borda de baixo do chat. */
+  semBorda?: boolean;
 }) {
   const [entrega, setEntrega] = useState<Entrega | null | undefined>(undefined);
   const [bloqueado, setBloqueado] = useState(false);
@@ -55,13 +61,14 @@ export function AcompanhamentoEntrega({
   const [copiado, setCopiado] = useState(false);
 
   const carregar = useCallback(() => {
-    chamar("GET", conversaId)
+    chamar("GET", alvo)
       .then((d) => {
         setEntrega(d.entrega ?? null);
         setBloqueado(!!d.outroMotorista);
       })
       .catch(() => setEntrega(null));
-  }, [conversaId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvo.conversaId, alvo.freteId]);
 
   useEffect(carregar, [carregar]);
 
@@ -77,7 +84,7 @@ export function AcompanhamentoEntrega({
     setOcupado(true);
     setErro(null);
     try {
-      const d = await chamar("POST", conversaId, etapa);
+      const d = await chamar("POST", alvo, { etapa });
       setEntrega(d.entrega ?? null);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Falha.");
@@ -98,7 +105,7 @@ export function AcompanhamentoEntrega({
   }
 
   return (
-    <div className="border-b border-foreground/[0.08] bg-card px-4 py-3">
+    <div className={cn(semBorda ? "" : "border-b border-foreground/[0.08] bg-card px-4 py-3")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ol className="flex flex-1 items-center gap-1.5">
           {ETAPAS.map((e, i) => {
@@ -163,7 +170,7 @@ export function AcompanhamentoEntrega({
         )}
       </div>
       {!souCliente && entrega?.etapas.em_viagem && !entrega.etapas.entregue && (
-        <LocalizacaoMotorista conversaId={conversaId} />
+        <LocalizacaoMotorista alvo={alvo} />
       )}
       {!entrega && !souCliente && (
         <p className="mt-2 text-xs text-muted-foreground">

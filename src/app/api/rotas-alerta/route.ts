@@ -3,11 +3,17 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { COORDENADAS_CIDADES } from "@/lib/coordenadas-cidades";
+import { regrasDoPlano } from "@/config/planos";
+import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const LIMITE_ROTAS = 6;
+/** Quantas rotas o plano da pessoa permite (gratuito 2, Pro 6). */
+async function limiteDe(uid: string) {
+  const perfil = (await getAdminDb().collection(COLLECTIONS.users).doc(uid).get()).data() ?? {};
+  return regrasDoPlano(planoEfetivo(perfil)).rotasAlerta;
+}
 const UFS = ["MS", "MT", "SP", "MG"];
 
 async function quem(req: NextRequest) {
@@ -35,7 +41,7 @@ async function listar(uid: string) {
 export async function GET(req: NextRequest) {
   const uid = await quem(req).catch(() => null);
   if (!uid) return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
-  return NextResponse.json({ rotas: await listar(uid), limite: LIMITE_ROTAS });
+  return NextResponse.json({ rotas: await listar(uid), limite: await limiteDe(uid) });
 }
 
 /** Cria uma rota. Cidade vazia = qualquer cidade daquele estado. */
@@ -58,8 +64,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: "Cidade não encontrada." }, { status: 400 });
     }
     const atuais = await listar(uid);
-    if (atuais.length >= LIMITE_ROTAS) {
-      return NextResponse.json({ erro: `Você pode acompanhar até ${LIMITE_ROTAS} rotas.` }, { status: 400 });
+    const limite = await limiteDe(uid);
+    if (atuais.length >= limite) {
+      return NextResponse.json(
+        {
+          erro:
+            limite < 6
+              ? `No plano gratuito você acompanha até ${limite} rotas. Com o Motorista Pro são 6.`
+              : `Você pode acompanhar até ${limite} rotas.`,
+          motivo: limite < 6 ? "pro" : undefined,
+        },
+        { status: 400 },
+      );
     }
     if (
       atuais.some(
@@ -80,7 +96,7 @@ export async function POST(req: NextRequest) {
       cidadeDestino,
       criadoEm: FieldValue.serverTimestamp(),
     });
-    return NextResponse.json({ rotas: await listar(uid), limite: LIMITE_ROTAS });
+    return NextResponse.json({ rotas: await listar(uid), limite: await limiteDe(uid) });
   } catch (e) {
     console.error("Erro rota alerta:", e);
     return NextResponse.json({ erro: "Não foi possível salvar a rota." }, { status: 500 });
@@ -96,5 +112,5 @@ export async function DELETE(req: NextRequest) {
   const r = (await ref.get()).data();
   if (!r || r.uid !== uid) return NextResponse.json({ erro: "Rota não encontrada." }, { status: 404 });
   await ref.delete();
-  return NextResponse.json({ rotas: await listar(uid), limite: LIMITE_ROTAS });
+  return NextResponse.json({ rotas: await listar(uid), limite: await limiteDe(uid) });
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sincronizarDestaque } from "@/lib/fretes/sincronizar-destaque";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { cancelarPreapproval } from "@/lib/mercadopago/client";
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
         },
         { merge: true },
       );
+      await sincronizarDestaque(uid, false);
     }
 
     return NextResponse.json({ ok: true, valeAte });

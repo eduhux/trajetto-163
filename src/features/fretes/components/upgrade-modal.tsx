@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import {
   Dialog,
@@ -24,17 +23,14 @@ export function UpgradeModal() {
           <Sparkles className="size-5" />
         </div>
         <DialogTitle className="mt-4 text-lg font-semibold">
-          Limite do plano gratuito atingido
+          Limite de segurança atingido
         </DialogTitle>
         <DialogDescription className="mt-2 text-sm text-muted-foreground">
           {MENSAGEM_LIMITE_PUBLICACOES}
         </DialogDescription>
         <div className="mt-6 flex flex-col gap-2">
-          <Button asChild variant="premium" size="md" onClick={fecharModal}>
-            <Link href="/planos">Ver planos Premium</Link>
-          </Button>
-          <Button variant="ghost" size="md" onClick={fecharModal}>
-            Agora não
+          <Button variant="primary" size="md" onClick={fecharModal}>
+            Entendi
           </Button>
         </div>
       </DialogContent>

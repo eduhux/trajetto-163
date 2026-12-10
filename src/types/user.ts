@@ -29,6 +29,10 @@ export interface UserDoc extends BaseDocument {
   planoExpiraEm: FirestoreDate | null;
   // Cancelou a renovacao: o Premium vale ate planoExpiraEm e depois acaba.
   planoCancelado?: boolean;
+  // Plano dado pelo admin, sem cobrança.
+  planoCortesia?: boolean;
+  // Selo Profissional aprovado pelo admin (vale enquanto o plano Pro estiver ativo).
+  seloProfissional?: boolean;
 
   // Flags de moderacao
   suspenso: boolean;

@@ -12,7 +12,7 @@ export default function RetornoAssinaturaPage() {
       </div>
       <h1 className="mt-6 text-xl font-semibold">Recebemos seu pagamento</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos confirmando com o Mercado Pago. A ativação do Premium pode levar
+        Estamos confirmando com o Mercado Pago. A ativação do plano Pro pode levar
         alguns instantes. Você pode continuar usando normalmente; o selo aparece
         assim que confirmar.
       </p>

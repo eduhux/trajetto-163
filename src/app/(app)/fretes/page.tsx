@@ -1,5 +1,6 @@
 "use client";
 
+import { emDestaque } from "@/lib/fretes/destaque";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PackageSearch, SearchX } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
@@ -8,6 +9,7 @@ import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import { BotaoConversar } from "@/features/chat/components/botao-conversar";
+import { BotaoWhatsapp } from "@/features/fretes/components/botao-whatsapp";
 import { Denunciar } from "@/features/denuncias/denunciar";
 import { CompartilharWhatsapp } from "@/components/shared/botao-compartilhar";
 import { useAuthStore } from "@/stores";
@@ -44,6 +46,7 @@ export default function FretesPage() {
 
   const ehMotorista = useAuthStore((st) => st.perfil?.tipoConta === "motorista");
   const [notas, setNotas] = useState<Record<string, { nota: number; total: number }>>({});
+  const [profissionais, setProfissionais] = useState<Set<string>>(new Set());
 
   // Nota de pagador de cada cliente que aparece na lista.
   useEffect(() => {
@@ -57,8 +60,9 @@ export default function FretesPage() {
         headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
         body: JSON.stringify({ uids }),
       });
-      const d = (await r.json().catch(() => ({}))) as { notas?: typeof notas };
+      const d = (await r.json().catch(() => ({}))) as { notas?: typeof notas; profissionais?: string[] };
       setNotas(d.notas ?? {});
+      setProfissionais(new Set(d.profissionais ?? []));
     })().catch(() => {});
   }, [todos]);
 
@@ -102,7 +106,7 @@ export default function FretesPage() {
           return a.valorFrete - b.valorFrete;
         case "destaque":
         default:
-          if (a.destaque !== b.destaque) return a.destaque ? -1 : 1;
+          if (emDestaque(a) !== emDestaque(b)) return emDestaque(a) ? -1 : 1;
           return millis(b.criadoEm) - millis(a.criadoEm);
       }
     });
@@ -174,11 +178,13 @@ export default function FretesPage() {
                     key={f.id}
                     frete={f}
                     pagador={notas[f.clienteUid] ?? null}
+                    profissional={profissionais.has(f.clienteUid)}
                     mostrarLucro={ehMotorista}
                     acao={
-                      <span className="flex items-center gap-1">
+                      <span className="flex flex-wrap items-center justify-end gap-1">
                         <CompartilharWhatsapp frete={{ ...f, id: f.id }} />
                         {f.clienteUid !== meuUid && <Denunciar tipo="frete" alvoId={f.id} />}
+                        <BotaoWhatsapp frete={f} />
                         <BotaoConversar frete={f} />
                       </span>
                     }

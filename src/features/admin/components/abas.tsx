@@ -28,6 +28,7 @@ import type {
   AdminFrete,
   AdminLog,
   AdminMotorista,
+  AdminSelo,
   AdminUsuario,
 } from "@/features/admin/services/admin-service";
 import {
@@ -52,7 +53,8 @@ export type AbaAdmin =
   | "denuncias"
   | "fretes"
   | "usuarios"
-  | "historico";
+  | "historico"
+  | "selos";
 
 export type Executar = (
   tipo: AcaoAdmin,
@@ -61,7 +63,7 @@ export type Executar = (
 ) => Promise<void>;
 
 const nomePlano = (p: string) =>
-  p === "premium_anual" ? "Premium Anual" : p === "premium_mensal" ? "Premium Mensal" : "Gratuito";
+  p === "premium_anual" ? "Pro Anual" : p === "premium_mensal" ? "Pro Mensal" : "Gratuito";
 
 /* ------------------------------------------------------------------ */
 /* Dados pessoais mascarados, com "ver" que fica registrado            */
@@ -320,7 +322,7 @@ export function AbaAssinantes({
   );
 
   async function remover(a: AdminAssinante) {
-    if (!window.confirm(`Tirar o Premium de cortesia de ${a.nomeCompleto}? A conta volta ao Gratuito.`)) return;
+    if (!window.confirm(`Tirar o Pro de cortesia de ${a.nomeCompleto}? A conta volta ao Gratuito.`)) return;
     setOcupado(a.uid);
     try {
       await executar("premium_remover_cortesia", a.uid);
@@ -349,7 +351,7 @@ export function AbaAssinantes({
         </div>
         <Button variant="premium" size="sm" className="h-10" onClick={() => setDando(true)}>
           <Gift className="size-4" />
-          Dar Premium de cortesia
+          Dar Pro de cortesia
         </Button>
       </div>
 
@@ -458,9 +460,9 @@ function DialogoCortesia({
   return (
     <Dialog open={aberto} onOpenChange={(v) => !v && fechar()}>
       <DialogContent>
-        <DialogTitle className="font-display text-lg font-medium">Dar Premium de cortesia</DialogTitle>
+        <DialogTitle className="font-display text-lg font-medium">Dar Pro de cortesia</DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
-          Libera tudo do Premium sem cobrança. Acaba sozinho na data e a conta volta ao Gratuito.
+          Libera tudo do Pro sem cobrança. Acaba sozinho na data e a conta volta ao Gratuito.
         </DialogDescription>
 
         {escolhido ? (
@@ -528,7 +530,7 @@ function DialogoCortesia({
           </Button>
           <Button variant="premium" size="sm" disabled={!escolhido || enviando} onClick={confirmar}>
             {enviando ? <Loader2 className="size-4 animate-spin" /> : <Gift className="size-4" />}
-            Liberar Premium
+            Liberar Pro
           </Button>
         </div>
       </DialogContent>
@@ -774,7 +776,7 @@ export function AbaUsuarios({
           { id: "todos", rotulo: "Todos", qtd: lista.length },
           { id: "motorista", rotulo: "Motoristas", qtd: lista.filter((u) => u.tipoConta === "motorista").length },
           { id: "cliente", rotulo: "Clientes", qtd: lista.filter((u) => u.tipoConta === "cliente").length },
-          { id: "premium", rotulo: "Premium", qtd: lista.filter((u) => u.plano !== "gratuito").length },
+          { id: "premium", rotulo: "Pro", qtd: lista.filter((u) => u.plano !== "gratuito").length },
           { id: "suspensos", rotulo: "Suspensos", qtd: lista.filter((u) => u.suspenso).length },
         ]}
         filtro={filtro}
@@ -844,7 +846,10 @@ const DESCRICAO_ACAO: Record<string, string> = {
   motorista_verificar: "verificou o motorista",
   motorista_desverificar: "tirou o selo de",
   motorista_recusar: "recusou o cadastro de",
-  premium_cortesia: "deu Premium de cortesia para",
+  premium_cortesia: "deu Pro de cortesia para",
+  selo_aprovar: "aprovou o Selo Profissional de",
+  selo_recusar: "recusou o Selo Profissional de",
+  selo_remover: "tirou o Selo Profissional de",
   premium_remover_cortesia: "tirou a cortesia de",
   denuncia_procedente: "deu como procedente a denúncia contra",
   denuncia_improcedente: "encerrou sem fundamento a denúncia contra",
@@ -894,6 +899,120 @@ export function AbaHistorico({ lista }: { lista: AdminLog[] }) {
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Pedidos do Selo Profissional: confere o RNTRC (motorista) ou o CNPJ (empresa). */
+export function AbaSelos({ lista, executar }: { lista: AdminSelo[]; executar: Executar }) {
+  const [filtro, setFiltro] = useState<"pendente" | "aprovado" | "todas">("pendente");
+  const [busca, setBusca] = useState("");
+  const [recusando, setRecusando] = useState<{ s: AdminSelo; remover: boolean } | null>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+
+  const filtradas = lista.filter(
+    (s) => (filtro === "todas" || s.status === filtro) && combina(busca, s.nome, s.rntrc ?? "", s.cnpj ?? ""),
+  );
+
+  async function aprovar(s: AdminSelo) {
+    setOcupado(s.uid);
+    try {
+      await executar("selo_aprovar", s.uid);
+    } finally {
+      setOcupado(null);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <BarraFiltro
+        busca={busca}
+        onBusca={setBusca}
+        placeholder="Nome, RNTRC ou CNPJ"
+        filtros={[
+          { id: "pendente", rotulo: "Esperando", qtd: lista.filter((s) => s.status === "pendente").length },
+          { id: "aprovado", rotulo: "Aprovados", qtd: lista.filter((s) => s.status === "aprovado").length },
+          { id: "todas", rotulo: "Todos", qtd: lista.length },
+        ]}
+        filtro={filtro}
+        onFiltro={setFiltro}
+        total={filtradas.length}
+      />
+      {filtradas.length === 0 && (
+        <Vazio>{filtro === "pendente" ? "Nenhum pedido de selo esperando você." : "Nenhum pedido aqui."}</Vazio>
+      )}
+      {filtradas.map((s) => (
+        <Cartao key={s.uid}>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium">{s.nome}</span>
+              <Badge variant="outline">{s.tipoConta === "motorista" ? "Motorista" : "Empresa"}</Badge>
+              {s.status === "aprovado" && <Badge variant="lime">Aprovado</Badge>}
+              {s.status === "recusado" && <Badge variant="destructive">Recusado</Badge>}
+            </div>
+            <p className="mt-1 font-mono text-sm">
+              {s.rntrc ? `RNTRC ${s.rntrc}` : s.cnpj ? `CNPJ ${formatarDocumento(s.cnpj)}` : ""}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pedido em {formatDateBR(s.pedidoEm)}
+              {s.motivo ? ` · ${s.motivo}` : ""}
+            </p>
+            <p className="mt-2 text-xs">
+              <a
+                href={
+                  s.rntrc
+                    ? "https://consultapublica.antt.gov.br/Site/ConsultaRNTRC.aspx"
+                    : "https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.aspx"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-trajetto underline-offset-4 hover:underline"
+              >
+                {s.rntrc ? "Conferir na consulta pública da ANTT" : "Conferir o CNPJ na Receita Federal"}
+              </a>
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
+            {s.status !== "aprovado" && (
+              <Button variant="primary" size="sm" disabled={ocupado === s.uid} onClick={() => aprovar(s)}>
+                {ocupado === s.uid ? <Loader2 className="size-4 animate-spin" /> : <BadgeCheck className="size-4" />}
+                Aprovar selo
+              </Button>
+            )}
+            {s.status === "pendente" && (
+              <Button variant="ghost" size="sm" onClick={() => setRecusando({ s, remover: false })}>
+                <X className="size-4" />
+                Recusar
+              </Button>
+            )}
+            {s.status === "aprovado" && (
+              <Button variant="ghost" size="sm" onClick={() => setRecusando({ s, remover: true })}>
+                <XCircle className="size-4" />
+                Tirar selo
+              </Button>
+            )}
+          </div>
+        </Cartao>
+      ))}
+
+      <DialogoTexto
+        aberto={!!recusando}
+        onFechar={() => setRecusando(null)}
+        titulo={recusando?.remover ? "Tirar o Selo Profissional" : "Recusar o Selo Profissional"}
+        descricao="A pessoa recebe o motivo no aviso."
+        rotuloBotao={recusando?.remover ? "Tirar selo" : "Recusar"}
+        perigo
+        sugestoes={
+          recusando?.s.tipoConta === "motorista"
+            ? ["RNTRC não encontrado na ANTT", "RNTRC em nome de outra pessoa", "RNTRC vencido"]
+            : ["CNPJ inativo na Receita", "CNPJ em nome de outra empresa"]
+        }
+        onConfirmar={(motivo) =>
+          executar(recusando!.remover ? "selo_remover" : "selo_recusar", recusando!.s.uid, { motivo })
+        }
+      />
     </div>
   );
 }

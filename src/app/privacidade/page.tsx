@@ -66,8 +66,8 @@ export default function PrivacidadePage() {
           </li>
           <li>Cobrar e gerenciar as assinaturas dos planos pagos.</li>
           <li>
-            Moderar o chat. Para manter a negociação segura dentro da plataforma, o sistema
-            identifica automaticamente tentativas de enviar telefone ou WhatsApp nas mensagens.
+            Ligar quem tem carga a quem roda: um motorista com conta pode abrir o WhatsApp de quem
+            anunciou o frete, e quem anunciou vê o WhatsApp dos motoristas que chamaram.
           </li>
           <li>Responder pedidos, reclamações e cumprir obrigações legais.</li>
         </ul>
@@ -86,8 +86,13 @@ export default function PrivacidadePage() {
             sua reputação na plataforma.
           </li>
           <li>
-            <strong>Nunca ficam públicos:</strong> CPF ou CNPJ, telefone, e-mail, número e foto da
-            CNH. Esses dados só são acessados por você e pela administração da plataforma.
+            <strong>Telefone (WhatsApp):</strong> não fica público. Ele só é usado para abrir a
+            conversa no WhatsApp entre um motorista com conta e quem anunciou um frete, quando um
+            deles toca no botão do WhatsApp.
+          </li>
+          <li>
+            <strong>Nunca ficam públicos:</strong> CPF ou CNPJ, e-mail, número e foto da CNH. Esses
+            dados só são acessados por você e pela administração da plataforma.
           </li>
         </ul>
       </Secao>

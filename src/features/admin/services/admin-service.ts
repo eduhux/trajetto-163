@@ -60,6 +60,7 @@ export interface AdminResumo {
   receitaMensal: number;
   cancelamentos30d: number;
   denunciasAbertas: number;
+  selosPendentes: number;
 }
 
 export interface AdminAssinante {
@@ -89,6 +90,18 @@ export interface AdminDenuncia {
   criadoEm: number;
 }
 
+export interface AdminSelo {
+  uid: string;
+  nome: string;
+  tipoConta: "motorista" | "cliente";
+  rntrc: string | null;
+  cnpj: string | null;
+  telefone: string;
+  status: "pendente" | "aprovado" | "recusado";
+  motivo: string;
+  pedidoEm: number;
+}
+
 export interface AdminLog {
   id: string;
   acao: string;
@@ -106,6 +119,7 @@ export interface DadosAdmin {
   assinantes: AdminAssinante[];
   denuncias: AdminDenuncia[];
   historico: AdminLog[];
+  selos: AdminSelo[];
 }
 
 export type AcaoAdmin =
@@ -120,7 +134,10 @@ export type AcaoAdmin =
   | "premium_remover_cortesia"
   | "denuncia_procedente"
   | "denuncia_improcedente"
-  | "dados_ver";
+  | "dados_ver"
+  | "selo_aprovar"
+  | "selo_recusar"
+  | "selo_remover";
 
 async function token(): Promise<string> {
   const user = auth.currentUser;

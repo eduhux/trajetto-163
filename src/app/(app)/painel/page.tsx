@@ -18,7 +18,7 @@ import {
   listarFretesDoUsuario,
   listarFretesRealizados,
 } from "@/features/fretes/services/frete-service";
-import { PLANOS, isPremium } from "@/config/planos";
+import { isPremium, nomePro, rotuloDoPlano } from "@/config/planos";
 import type { FreteDoc } from "@/types";
 
 export default function PainelPage() {
@@ -122,10 +122,10 @@ export default function PainelPage() {
             <span aria-hidden className="text-foreground/25">/</span>
             {premium ? (
               <span className="selo-premium rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
-                {PLANOS[perfil.plano].rotulo}
+                {rotuloDoPlano(perfil.plano, perfil.tipoConta)}
               </span>
             ) : (
-              <span>Plano {PLANOS[perfil.plano].rotulo}</span>
+              <span>Plano Gratuito</span>
             )}
             <span aria-hidden className="text-foreground/25">/</span>
             <Link href="/assinatura" className="underline-offset-4 hover:text-foreground hover:underline">
@@ -258,9 +258,11 @@ export default function PainelPage() {
               <Sparkles className="size-5" />
             </span>
             <div>
-              <p className="font-medium">Seja Premium</p>
+              <p className="font-medium">Conheça o {nomePro(perfil.tipoConta)}</p>
               <p className="text-sm text-muted-foreground">
-                Publicações ilimitadas, destaque e o frete líquido com CBS e IBS.
+                {ehMotorista
+                  ? "Receba o alerta de frete novo antes dos outros motoristas e ganhe o Selo Profissional."
+                  : "Seus fretes em destaque no topo da busca e o Selo Profissional da empresa."}
               </p>
             </div>
           </div>

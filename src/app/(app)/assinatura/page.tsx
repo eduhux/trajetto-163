@@ -15,7 +15,8 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { cancelarAssinatura } from "@/features/assinaturas/services/assinatura-service";
 import { buscarPerfil } from "@/features/auth/services/auth-service";
 import { useAuthStore } from "@/stores";
-import { PLANOS, isPremium } from "@/config/planos";
+import { PedidoSelo } from "@/features/selo/pedido-selo";
+import { BENEFICIOS_GRATIS, isPremium, nomePro, precoDoPlano, rotuloDoPlano } from "@/config/planos";
 import { formatCurrencyBRL, formatDateBR } from "@/lib/utils";
 
 function dataLegivel(v: unknown): string | null {
@@ -72,7 +73,7 @@ export default function MinhaAssinaturaPage() {
             <p className="text-muted-foreground">
               Você não será cobrado novamente.{" "}
               {naoRenova && proxima
-                ? `Seu Premium continua valendo até ${proxima}.`
+                ? `Seu plano Pro continua valendo até ${proxima}.`
                 : "Sua conta voltou para o plano Gratuito."}
             </p>
           </div>
@@ -87,19 +88,21 @@ export default function MinhaAssinaturaPage() {
             </span>
             <div>
               <p className="text-lg font-semibold">
-                {PLANOS[perfil.plano].rotulo}
+                {rotuloDoPlano(perfil.plano, perfil.tipoConta)}
               </p>
               <p className="text-sm text-muted-foreground">
                 {naoRenova
                   ? "Cancelado, sem renovação"
-                  : `${formatCurrencyBRL(PLANOS[perfil.plano].precoCobrado)} · renovação automática`}
+                  : perfil.planoCortesia
+                    ? "Cortesia do Trajjeto 163"
+                    : `${formatCurrencyBRL(precoDoPlano(perfil.plano, perfil.tipoConta))} · renovação automática`}
               </p>
             </div>
           </div>
 
           {proxima && (
             <p className="mt-4 text-sm text-muted-foreground">
-              {naoRenova ? "Premium válido até " : "Próxima cobrança em "}
+              {naoRenova ? "Plano Pro válido até " : "Próxima cobrança em "}
               <span className="text-foreground">{proxima}</span>.
               {naoRenova && " Depois disso, sua conta volta para o plano Gratuito."}
             </p>
@@ -118,7 +121,7 @@ export default function MinhaAssinaturaPage() {
               Cancelar assinatura
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
-              Ao cancelar, você não será mais cobrado e continua Premium até o fim
+              Ao cancelar, você não será mais cobrado e continua Pro até o fim
               do período já pago.
             </p>
           </div>
@@ -128,14 +131,20 @@ export default function MinhaAssinaturaPage() {
         <div className="mt-6 rounded-2xl border border-border bg-card p-6">
           <p className="font-medium">Plano Gratuito</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Você pode publicar até {PLANOS.gratuito.publicacoesPorMes} fretes por
-            mês. Seja Premium para publicar sem limites e ganhar destaque.
+            Tudo o que você precisa para usar o Trajjeto é grátis:
           </p>
+          <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+            {BENEFICIOS_GRATIS.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
           <Button asChild variant="primary" size="md" className="mt-5">
-            <Link href="/planos">Ver planos Premium</Link>
+            <Link href="/planos">Conhecer o {nomePro(perfil.tipoConta)}</Link>
           </Button>
         </div>
       )}
+
+      {premium && <PedidoSelo motorista={perfil.tipoConta === "motorista"} />}
 
       {erro && (
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
@@ -150,9 +159,9 @@ export default function MinhaAssinaturaPage() {
             Cancelar assinatura?
           </DialogTitle>
           <DialogDescription className="mt-2 text-sm text-muted-foreground">
-            Você não será cobrado novamente. O Premium continua valendo
+            Você não será cobrado novamente. O plano Pro continua valendo
             {proxima ? ` até ${proxima}` : " até o fim do período pago"} e depois sua
-            conta volta para o plano Gratuito. Para continuar Premium depois disso, será
+            conta volta para o plano Gratuito. Para continuar Pro depois disso, será
             preciso assinar de novo.
           </DialogDescription>
           <div className="mt-6 flex justify-end gap-3">

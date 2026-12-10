@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sincronizarDestaque } from "@/lib/fretes/sincronizar-destaque";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
 import {
+  buscarPagamento,
   buscarPreapproval,
   validarAssinaturaWebhook,
 } from "@/lib/mercadopago/client";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { paraMs } from "@/lib/assinaturas/vencimento";
+import { aplicarImpulso } from "@/lib/impulso/aplicar";
 import { PLANOS } from "@/config/planos";
 import type { Plano } from "@/types";
 
@@ -38,6 +41,18 @@ export async function POST(req: NextRequest) {
   try {
     const { tipo, dataId } = await lerNotificacao(req);
 
+    // Pagamento avulso (impulso de frete). Não depende da assinatura do aviso:
+    // o estado vem sempre da API do Mercado Pago e só o pagamento aprovado
+    // com a nossa referência libera o destaque.
+    if ((tipo === "payment" || tipo === "payment.created" || tipo === "payment.updated") && dataId) {
+      const pg = await buscarPagamento(dataId);
+      const [kind, pagamentoId] = (pg.external_reference ?? "").split("|");
+      if (kind === "impulso" && pagamentoId && pg.status === "approved") {
+        await aplicarImpulso(pagamentoId, String(pg.id), Number(pg.transaction_amount) || 0);
+      }
+      return NextResponse.json({ ok: true });
+    }
+
     const assinaturaValida = validarAssinaturaWebhook({
       xSignature: req.headers.get("x-signature"),
       xRequestId: req.headers.get("x-request-id"),
@@ -47,7 +62,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ erro: "Assinatura inválida." }, { status: 401 });
     }
 
-    // So tratamos eventos de assinatura (preapproval).
+    // Assinatura (preapproval).
     const ehPreapproval =
       tipo.includes("preapproval") || tipo.includes("subscription");
     if (!ehPreapproval || !dataId) {
@@ -77,6 +92,7 @@ export async function POST(req: NextRequest) {
         },
         { merge: true },
       );
+      await sincronizarDestaque(uid, true);
       await db.collection(COLLECTIONS.assinaturas).doc(dataId).set(
         {
           uid,
@@ -84,7 +100,7 @@ export async function POST(req: NextRequest) {
           status: "ativa",
           mpPreapprovalId: dataId,
           mpPayerId: pre.payer_id ?? null,
-          valor: pre.auto_recurring?.transaction_amount ?? PLANOS[plano].precoCobrado,
+          valor: pre.auto_recurring?.transaction_amount ?? null,
           proximaCobrancaEm: expira,
           atualizadoEm: FieldValue.serverTimestamp(),
           criadoEm: FieldValue.serverTimestamp(),
@@ -112,6 +128,7 @@ export async function POST(req: NextRequest) {
           },
           { merge: true },
         );
+        await sincronizarDestaque(uid, false);
       }
       await db.collection(COLLECTIONS.assinaturas).doc(dataId).set(
         {

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Calendar, CheckCircle2, ChevronDown, Clock, Route, Sparkles, Star, Weight, XCircle } from "lucide-react";
 import { formatDateBR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { SeloProfissional } from "@/components/shared/selo-profissional";
+import { emDestaque } from "@/lib/fretes/destaque";
 import { Timestamp } from "firebase/firestore";
 import type { FreteDoc, Urgencia } from "@/types";
 import { LinhaFreteLiquido } from "@/features/tributos/linha-frete-liquido";
@@ -48,10 +50,13 @@ export function FreteCard({
   frete,
   acao,
   pagador,
+  profissional,
   mostrarLucro = false,
 }: {
   frete: FreteDoc;
   acao?: ReactNode;
+  /** Empresa com Selo Profissional valendo. */
+  profissional?: boolean;
   /** Nota do cliente como pagador (avaliada pelos motoristas). */
   pagador?: { nota: number; total: number } | null;
   /** Mostra o "Vale a pena?" (para motoristas Premium). */
@@ -62,7 +67,7 @@ export function FreteCard({
   const ativo = frete.status === "ativo";
   const finalizado = frete.status === "finalizado";
   const cancelado = frete.status === "cancelado";
-  const destaque = ativo && !!frete.destaque;
+  const destaque = ativo && emDestaque(frete);
   const urg = URGENCIA[frete.urgencia] ?? URGENCIA.normal;
 
   return (
@@ -125,6 +130,11 @@ export function FreteCard({
             <p className="max-w-[9rem] truncate text-[11px] text-muted-foreground">
               por {frete.clienteNome}
             </p>
+            {profissional && (
+              <span className="mt-0.5 flex justify-end">
+                <SeloProfissional className="px-1 py-0 text-[10px]" />
+              </span>
+            )}
             {pagador && pagador.total > 0 && (
               <p
                 className={cn(
@@ -206,7 +216,7 @@ export function FreteCard({
             </Link>
             <EntendaImposto valor={frete.valorACombinar ? undefined : frete.valorFrete} />
           </div>
-          {acao && <div className="ml-auto shrink-0">{acao}</div>}
+          {acao && <div className="ml-auto min-w-0 max-w-full">{acao}</div>}
         </div>
       </div>
     </article>

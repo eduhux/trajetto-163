@@ -198,7 +198,7 @@ export function RelatorioDialog({
                 Relatório com CBS e IBS e planilha para o contador
               </span>
               <span className="selo-premium shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
-                Premium
+                Pro
               </span>
             </Link>
           )}

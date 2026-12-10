@@ -2,21 +2,18 @@
 
 import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { isPremium } from "@/config/planos";
-import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { eixosDoVeiculo, estimarViagem, kmEstimado } from "@/lib/rotas/estimativa";
 import { formatCurrencyBRL, cn } from "@/lib/utils";
 import type { FreteDoc } from "@/types";
 
 /**
- * "Vale a pena?" no canhoto do frete (Premium): km aproximado, custo de
+ * "Vale a pena?" no canhoto do frete : km aproximado, custo de
  * diesel e pedágio da ida, lucro e comparação com o piso da ANTT.
  * Usa o veículo do motorista para o número de eixos.
  */
 export function LinhaValeAPena({ frete }: { frete: FreteDoc }) {
   const { perfil, motorista } = useAuth();
   if (!perfil || frete.valorACombinar || !(frete.valorFrete > 0)) return null;
-  if (!isPremium(planoEfetivo(perfil))) return null;
 
   const km = kmEstimado(frete.estadoOrigem, frete.cidadeOrigem, frete.estadoDestino, frete.cidadeDestino);
   if (!km) return null;

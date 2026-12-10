@@ -1,5 +1,6 @@
 "use client";
 
+import { emDestaque } from "@/lib/fretes/destaque";
 import {
   collection,
   doc,
@@ -86,7 +87,7 @@ export async function publicarFrete(
 
 function ordenar(fretes: FreteDoc[]): FreteDoc[] {
   return [...fretes].sort((a, b) => {
-    if (a.destaque !== b.destaque) return a.destaque ? -1 : 1;
+    if (emDestaque(a) !== emDestaque(b)) return emDestaque(a) ? -1 : 1;
     return paraMillis(b.criadoEm) - paraMillis(a.criadoEm);
   });
 }

@@ -14,8 +14,7 @@ import {
   PackageCheck,
   Shield,
   Calculator,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, Truck } from "lucide-react";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
@@ -44,6 +43,7 @@ export function AppHeader() {
     ? [
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
+        { href: "/viagens", label: "Viagens", icon: Truck },
         { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
         { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
@@ -92,15 +92,6 @@ export function AppHeader() {
     );
   }
 
-  /** Ponto dourado que marca o recurso Premium no menu. */
-  function PontoPremium() {
-    return (
-      <span
-        aria-hidden
-        className="selo-premium block size-1.5 rounded-full border-0 p-0 shadow-none"
-      />
-    );
-  }
 
   return (
     <header className="glass sticky top-0 z-40">
@@ -143,11 +134,6 @@ export function AppHeader() {
                     )}
                   />
                   <span className="relative hidden xl:inline">{n.label}</span>
-                  {n.href === "/custo-viagem" && (
-                    <span className="relative">
-                      <PontoPremium />
-                    </span>
-                  )}
                   {n.href === "/mensagens" && (
                     <span className="relative">
                       <Badge escuro={ativo} />
@@ -215,11 +201,6 @@ export function AppHeader() {
               )}
               <n.icon className={cn("relative size-3.5", ativo && "text-[#4cc488]")} />
               <span className="relative">{n.label}</span>
-              {n.href === "/custo-viagem" && (
-                <span className="relative">
-                  <PontoPremium />
-                </span>
-              )}
               {n.href === "/mensagens" && (
                 <span className="relative">
                   <Badge escuro={ativo} />

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sincronizarDestaque } from "@/lib/fretes/sincronizar-destaque";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { buscarPreapproval } from "@/lib/mercadopago/client";
@@ -96,6 +97,7 @@ export async function GET(req: NextRequest) {
           planoCancelado: false,
           atualizadoEm: FieldValue.serverTimestamp(),
         });
+        await sincronizarDestaque(uid, false);
         resumo.rebaixados++;
       }
     } catch (e) {

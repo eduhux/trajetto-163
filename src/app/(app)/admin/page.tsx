@@ -21,6 +21,7 @@ import {
   AbaFretes,
   AbaHistorico,
   AbaMotoristas,
+  AbaSelos,
   AbaUsuarios,
   type AbaAdmin,
   type Executar,
@@ -83,6 +84,7 @@ export default function AdminPage() {
   const r = dados?.resumo;
   const abas: { id: AbaAdmin; rotulo: string; qtd?: number }[] = [
     { id: "motoristas", rotulo: "Motoristas", qtd: r?.motoristasPendentes },
+    { id: "selos", rotulo: "Selos", qtd: r?.selosPendentes },
     { id: "assinantes", rotulo: "Assinantes" },
     { id: "denuncias", rotulo: "Denúncias", qtd: r?.denunciasAbertas },
     { id: "fretes", rotulo: "Fretes" },
@@ -174,6 +176,7 @@ export default function AdminPage() {
                 <AbaUsuarios key={buscaAlvo} lista={dados.usuarios} executar={executar} buscaInicial={buscaAlvo} />
               )}
               {aba === "historico" && <AbaHistorico lista={dados.historico} />}
+              {aba === "selos" && <AbaSelos lista={dados.selos ?? []} executar={executar} />}
             </div>
           </>
         )

@@ -24,7 +24,6 @@ import {
   buscarReputacao,
   type ReputacaoPayload,
 } from "@/features/avaliacoes/services/reputacao-service";
-import { AVISO_CONTATO, contemContato } from "@/lib/moderacao/contato";
 import {
   buscarConversa,
   enviarAnexo,
@@ -126,10 +125,6 @@ export default function ConversaPage() {
   async function enviar() {
     const limpo = texto.trim();
     if (!limpo || enviando) return;
-    if (contemContato(limpo)) {
-      setAviso(AVISO_CONTATO);
-      return;
-    }
     setAviso(null);
     setEnviando(true);
     setTexto("");
@@ -246,7 +241,7 @@ export default function ConversaPage() {
 
         {frete && (
           <AcompanhamentoEntrega
-            conversaId={conversaId}
+            alvo={{ conversaId }}
             souCliente={souDono}
             freteAtivo={frete.status === "ativo"}
           />

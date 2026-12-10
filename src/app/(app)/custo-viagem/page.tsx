@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { ArrowRight, Clock, Loader2, Lock, MapPinned, Route, TriangleAlert } from "lucide-react";
+import { Clock, Loader2, MapPinned, Route, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,6 @@ import { Select } from "@/components/ui/select";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CidadeCombobox } from "@/features/fretes/components/cidade-combobox";
 import { AbasCalculadoras } from "@/features/custos/abas-calculadoras";
-import { isPremium } from "@/config/planos";
 import {
   ANTT_FONTE,
   CONSUMO_PADRAO,
@@ -23,7 +21,6 @@ import {
   type Eixos,
   type TipoCarga,
 } from "@/config/custos-viagem";
-import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { decodificarPolyline } from "@/lib/rotas/polyline";
 import type { PracaMapa } from "@/features/custos/mapa-rota";
 import { lerValorDigitado } from "@/features/tributos/regime-salvo";
@@ -98,7 +95,7 @@ export default function CustoViagemPage() {
     if (de && para) setAutoCalcular(true);
   }, []);
 
-  const premium = perfil ? isPremium(planoEfetivo(perfil)) : false;
+  const premium = !!perfil; // liberado para todos
 
   async function tracar() {
     if (!firebaseUser || !cidadeOrigem || !cidadeDestino) return;
@@ -181,7 +178,6 @@ export default function CustoViagemPage() {
   }, [rota, idaVolta, consumo, diesel, pedagio, tarifaEixo, outros, valorFrete, eixos, tipo]);
 
   if (!perfil) return null;
-  if (!premium) return <Convite />;
 
   function trocarEixos(e: Eixos) {
     setEixos(e);
@@ -505,42 +501,5 @@ function Linha({
       <dt className={forte ? "text-white" : "text-white/60"}>{rotulo}</dt>
       <dd className={cn("tabular font-mono", cor ?? (forte ? "text-white" : "text-white/85"))}>{valor}</dd>
     </div>
-  );
-}
-
-function Convite() {
-  return (
-    <main className="container max-w-3xl py-10">
-      <AbasCalculadoras />
-      <h1 className="mt-5 font-display text-3xl font-medium tracking-tight">Custo da viagem</h1>
-      <p className="mt-1 text-muted-foreground">
-        Antes de fechar um frete, saiba quanto a viagem custa e se o valor oferecido cobre o piso da
-        ANTT.
-      </p>
-
-      <div className="surface premium-borda premium-brilho mt-8 rounded-2xl p-6">
-        <ul className="space-y-3 text-sm">
-          {[
-            "Rota de caminhão desenhada no mapa, com km e tempo",
-            "Diesel calculado pelo consumo do seu caminhão",
-            "Pedágio, outros custos e lucro estimado",
-            "Comparação com o piso mínimo da ANTT por eixos e tipo de carga",
-          ].map((t) => (
-            <li key={t} className="flex gap-2.5">
-              <ArrowRight className="mt-0.5 size-4 shrink-0 text-trajetto" />
-              {t}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Lock className="size-4" /> Exclusivo do Premium
-          </p>
-          <Button asChild variant="premium" size="md">
-            <Link href="/planos">Ver planos</Link>
-          </Button>
-        </div>
-      </div>
-    </main>
   );
 }

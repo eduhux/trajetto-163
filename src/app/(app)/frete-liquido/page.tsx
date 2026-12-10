@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { BadgeCheck, Calculator, Loader2, Lock } from "lucide-react";
+import { BadgeCheck, Calculator, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { isPremium } from "@/config/planos";
 import {
   ANOS_DISPONIVEIS,
   ANO_PADRAO,
@@ -17,7 +15,6 @@ import {
   aliquotasDoAno,
   type RegimeTributario,
 } from "@/config/tributos";
-import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import {
   calcularFrete,
   formatarPercentual,
@@ -81,8 +78,7 @@ export default function FreteLiquidoPage() {
   }, [modo, valorTexto, ano, regime, usarOutra, outraTexto]);
 
   if (!perfil) return null;
-  const premium = isPremium(planoEfetivo(perfil));
-  if (!premium) return <Convite />;
+  
 
   function trocarRegime(r: RegimeTributario) {
     setRegime(r);
@@ -344,52 +340,5 @@ function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?
       <dt className={forte ? "text-white" : "text-white/60"}>{rotulo}</dt>
       <dd className={cn("tabular font-mono", forte ? "text-white" : "text-white/85")}>{valor}</dd>
     </div>
-  );
-}
-
-/** Tela para quem ainda não é Premium: mostra um exemplo e o caminho para assinar. */
-function Convite() {
-  const exemplo = calcularFrete({ modo: "recebo", valor: 5000, ano: ANO_PADRAO, regime: "regular" });
-  return (
-    <main className="container max-w-2xl py-10">
-      <AbasCalculadoras />
-      <h1 className="mt-5 font-display text-3xl font-medium tracking-tight">Frete líquido</h1>
-      <p className="mt-1 text-muted-foreground">
-        A partir de {ANO_PADRAO} a CBS passa a ser cobrada de verdade. Saiba quanto sobra de cada
-        frete e quanto cobrar para não sair no prejuízo.
-      </p>
-
-      <div className="faixa-grafite mt-8 rounded-2xl bg-carbon-900 p-6 text-white sm:p-7">
-        <p className="font-mono text-xs text-white/55">
-          Exemplo: frete de {formatCurrencyBRL(5000)} em {ANO_PADRAO}
-        </p>
-        <dl className="mt-4 space-y-3 text-sm">
-          <Linha rotulo="CBS e IBS" valor={formatCurrencyBRL(exemplo.impostos)} />
-          <Linha rotulo="Sobra para quem faz o frete" valor={formatCurrencyBRL(exemplo.liquido)} forte />
-        </dl>
-        <p className="mt-4 text-xs text-white/55">
-          Empresa no regime normal. Conferido com as alíquotas da calculadora oficial da Receita.
-        </p>
-      </div>
-
-      <EntendaImposto className="mt-3" />
-
-      <div className="surface premium-borda mt-4 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-rodovia/15 text-rodovia-500">
-            <Lock className="size-4" />
-          </span>
-          <div>
-            <p className="font-medium">Exclusivo do Premium</p>
-            <p className="text-sm text-muted-foreground">
-              Calculadora completa e o líquido em cada frete da busca.
-            </p>
-          </div>
-        </div>
-        <Button asChild variant="premium" size="md" className="shrink-0">
-          <Link href="/planos">Ver planos</Link>
-        </Button>
-      </div>
-    </main>
   );
 }

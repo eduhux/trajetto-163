@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sincronizarDestaque } from "@/lib/fretes/sincronizar-destaque";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
@@ -74,6 +75,7 @@ export async function GET(req: NextRequest) {
       novosUsers,
       fretesAtivos,
       totalMotoristas,
+      selosSnap,
     ] = await Promise.all([
       db.collection(COLLECTIONS.fretes).orderBy("criadoEm", "desc").limit(200).get(),
       db.collection(COLLECTIONS.users).orderBy("criadoEm", "desc").limit(300).get(),
@@ -86,7 +88,25 @@ export async function GET(req: NextRequest) {
       db.collection(COLLECTIONS.users).where("criadoEm", ">=", seteDias).count().get(),
       db.collection(COLLECTIONS.fretes).where("status", "==", "ativo").count().get(),
       db.collection(COLLECTIONS.users).where("tipoConta", "==", "motorista").count().get(),
+      db.collection(COLLECTIONS.selos).limit(300).get(),
     ]);
+
+    const selos = selosSnap.docs
+      .map((d) => {
+        const x = d.data();
+        return {
+          uid: d.id,
+          nome: x.nome ?? "Usuário",
+          tipoConta: x.tipoConta ?? "cliente",
+          rntrc: x.rntrc ?? null,
+          cnpj: x.cnpj ?? null,
+          telefone: x.telefone ?? "",
+          status: x.status ?? "pendente",
+          motivo: x.motivo ?? "",
+          pedidoEm: ms(x.pedidoEm),
+        };
+      })
+      .sort((a, b) => Number(b.status === "pendente") - Number(a.status === "pendente") || b.pedidoEm - a.pedidoEm);
 
     const fretes = fretesSnap.docs.map((d) => {
       const f = d.data();
@@ -240,6 +260,7 @@ export async function GET(req: NextRequest) {
       receitaMensal: Math.round(receitaMensal * 100) / 100,
       cancelamentos30d,
       denunciasAbertas: denuncias.filter((d) => d.status === "aberta").length,
+      selosPendentes: selos.filter((x) => x.status === "pendente").length,
     };
 
     return NextResponse.json({
@@ -250,6 +271,7 @@ export async function GET(req: NextRequest) {
       assinantes,
       denuncias,
       historico,
+      selos,
     });
   } catch (e) {
     console.error("Erro admin GET:", e);
@@ -363,6 +385,7 @@ export async function POST(req: NextRequest) {
           },
           { merge: true },
         );
+        await sincronizarDestaque(id, true);
         await registrar(auth, tipo, id, u.nomeCompleto ?? "Usuário", `${dias} dias`);
         break;
       }
@@ -379,6 +402,7 @@ export async function POST(req: NextRequest) {
           { plano: "gratuito", planoExpiraEm: null, planoCancelado: false, planoCortesia: false, ...carimbo },
           { merge: true },
         );
+        await sincronizarDestaque(id, false);
         await registrar(auth, tipo, id, u.nomeCompleto ?? "Usuário");
         break;
       }
@@ -395,6 +419,31 @@ export async function POST(req: NextRequest) {
           resolvidaEm: FieldValue.serverTimestamp(),
         });
         await registrar(auth, tipo, id, d.alvoNome ?? "", resolucao);
+        break;
+      }
+      case "selo_aprovar":
+      case "selo_recusar":
+      case "selo_remover": {
+        const ref = db.collection(COLLECTIONS.selos).doc(id);
+        const x = (await ref.get()).data();
+        if (!x) return NextResponse.json({ erro: "Pedido não encontrado." }, { status: 404 });
+        const motivo = (body.motivo ?? "").trim().slice(0, 300);
+        if (tipo !== "selo_aprovar" && !motivo) {
+          return NextResponse.json({ erro: "Informe o motivo." }, { status: 400 });
+        }
+        const aprovar = tipo === "selo_aprovar";
+        await ref.update({
+          status: aprovar ? "aprovado" : "recusado",
+          motivo: aprovar ? null : motivo,
+          decididoPor: auth.uid,
+          decididoEm: FieldValue.serverTimestamp(),
+        });
+        await avisar([id], {
+          titulo: aprovar ? "Selo Profissional aprovado" : "Selo Profissional não aprovado",
+          corpo: aprovar ? "O selo já aparece nos seus fretes e para quem anuncia." : `Motivo: ${motivo}`,
+          href: "/assinatura",
+        }).catch(() => {});
+        await registrar(auth, tipo, id, x.nome ?? "Usuário", motivo);
         break;
       }
       case "dados_ver":

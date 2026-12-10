@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
       const motoristaSnap = await tx.get(motoristaRef);
       const conversaSnap = await tx.get(conversaRef);
       const mensagemSnap = await tx.get(mensagemDoMotorista);
+      const entregaSnap = await tx.get(db.collection(COLLECTIONS.entregas).doc(freteId));
 
       if (!freteSnap.exists) throw new Error("FRETE_NAO_ENCONTRADO");
       const frete = freteSnap.data()!;
@@ -74,12 +75,15 @@ export async function POST(req: NextRequest) {
       // cliente nao consegue forjar mensagem em nome do motorista.
       const conversa = conversaSnap.exists ? conversaSnap.data()! : null;
       const participantes: string[] = conversa?.participantes ?? [];
+      // Combinado pelo WhatsApp: vale o frete fechado com ele no site.
+      const fechadoComEle = entregaSnap.exists && entregaSnap.data()!.motoristaUid === motoristaUid;
       if (
-        !conversa ||
+        !fechadoComEle &&
+        (!conversa ||
         conversa.freteId !== freteId ||
         !participantes.includes(clienteUid) ||
         !participantes.includes(motoristaUid) ||
-        mensagemSnap.empty
+        mensagemSnap.empty)
       ) {
         throw new Error("SEM_NEGOCIACAO");
       }

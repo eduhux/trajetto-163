@@ -35,6 +35,8 @@ export interface FreteDoc extends BaseDocument {
 
   // Destaque (premium): aparece primeiro nas buscas
   destaque: boolean;
+  // Impulso avulso pago: fica em destaque até esta data (ms).
+  destaqueAte?: number | null;
 
   // Metricas denormalizadas
   visualizacoes: number;

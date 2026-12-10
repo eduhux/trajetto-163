@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, BellOff, BellRing, Loader2, Plus, Repeat, Trash2 } from "lucide-react";
 import { auth } from "@/lib/firebase/client";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -156,6 +157,15 @@ function MinhasRotas() {
         Quando sair um frete numa dessas rotas, você recebe o aviso na hora. Deixe a cidade em branco para
         qualquer cidade do estado.
       </p>
+      {limite < 6 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          No gratuito são {limite} rotas. Com o{" "}
+          <Link href="/planos" className="text-trajetto underline-offset-4 hover:underline">
+            Motorista Pro
+          </Link>{" "}
+          são 6, e o aviso chega pelo menos 15 minutos antes dos outros motoristas.
+        </p>
+      )}
 
       <ul className="mt-4 space-y-2">
         {rotas === null && <li className="text-sm text-muted-foreground">Carregando…</li>}

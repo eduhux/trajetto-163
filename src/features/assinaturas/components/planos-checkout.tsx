@@ -6,48 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { iniciarAssinatura } from "@/features/assinaturas/services/assinatura-service";
-import { PLANOS, isPremium } from "@/config/planos";
+import { BENEFICIOS_PRO, PRECOS, isPremium, nomePro, rotuloDoPlano } from "@/config/planos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { CartaoHolo } from "@/components/shared/cartao-holo";
 
 type PlanoPago = "premium_mensal" | "premium_anual";
-
-const CARDS: {
-  id: PlanoPago;
-  periodo: string;
-  selo?: string;
-  destaque?: boolean;
-  beneficios: string[];
-}[] = [
-  {
-    id: "premium_mensal",
-    periodo: "por mês",
-    selo: "Mais escolhido",
-    destaque: true,
-    beneficios: [
-      "Publicações ilimitadas",
-      "Anúncios em destaque",
-      "Selo Premium e prioridade na busca",
-      "Custo da viagem com mapa e piso ANTT",
-      "Quanto sobra em cada frete da busca",
-      "Frete líquido com CBS e IBS",
-      "Relatório e planilha para o contador",
-      "Estatísticas avançadas",
-      "Suporte prioritário",
-    ],
-  },
-  {
-    id: "premium_anual",
-    periodo: "por ano",
-    selo: "Economize +50%",
-    beneficios: [
-      "Todos os benefícios do Premium",
-      "Equivale a R$ 41,58/mês",
-      "Sem reajuste durante o ano",
-    ],
-  },
-];
 
 export function PlanosCheckout() {
   const { perfil } = useAuth();
@@ -55,6 +19,28 @@ export function PlanosCheckout() {
   const [erro, setErro] = useState<string | null>(null);
 
   const jaPremium = perfil ? isPremium(perfil.plano) : false;
+  const tipo = perfil?.tipoConta === "motorista" ? "motorista" : "cliente";
+  const precos = PRECOS[tipo];
+  const CARDS: { id: PlanoPago; periodo: string; preco: number; selo?: string; destaque?: boolean; beneficios: string[] }[] = [
+    {
+      id: "premium_mensal",
+      periodo: "por mês",
+      preco: precos.mensal,
+      destaque: true,
+      beneficios: BENEFICIOS_PRO[tipo],
+    },
+    {
+      id: "premium_anual",
+      periodo: "por ano",
+      preco: precos.anual,
+      selo: "2 meses grátis",
+      beneficios: [
+        `Tudo do ${nomePro(tipo)}`,
+        `Equivale a ${formatCurrencyBRL(precos.anual / 12)} por mês`,
+        "Sem reajuste durante o ano",
+      ],
+    },
+  ];
 
   async function assinar(plano: PlanoPago) {
     setErro(null);
@@ -71,8 +57,7 @@ export function PlanosCheckout() {
     <div>
       {jaPremium && (
         <div className="mb-6 rounded-xl border border-trajetto/30 bg-trajetto/10 p-4 text-sm text-trajetto">
-          Você já é Premium ({PLANOS[perfil!.plano].rotulo}). Aproveite os
-          benefícios!
+          Seu plano {rotuloDoPlano(perfil!.plano, perfil!.tipoConta)} está ativo.
         </div>
       )}
       {erro && (
@@ -106,10 +91,10 @@ export function PlanosCheckout() {
                 )}
               </div>
             )}
-            <h3 className="text-base font-semibold">{PLANOS[c.id].rotulo}</h3>
+            <h3 className="text-base font-semibold">{rotuloDoPlano(c.id, tipo)}</h3>
             <div className="mt-4 flex items-baseline gap-1.5">
               <span className="font-mono text-3xl font-semibold">
-                {formatCurrencyBRL(PLANOS[c.id].precoCobrado)}
+                {formatCurrencyBRL(c.preco)}
               </span>
               <span className="text-sm text-muted-foreground">/ {c.periodo}</span>
             </div>

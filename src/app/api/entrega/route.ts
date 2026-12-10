@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { varrerFilaDeAlertas } from "@/lib/alertas/enviar";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
@@ -10,22 +11,50 @@ import { avisar } from "@/lib/alertas/enviar";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Confere quem chama e devolve conversa, frete e papel (motorista ou cliente). */
-async function contexto(req: NextRequest, conversaId: string) {
+/**
+ * Confere quem chama e devolve o frete e o papel (motorista ou cliente).
+ * Pela conversa do chat (conversaId) ou direto pelo frete (freteId), para
+ * quem combinou pelo WhatsApp.
+ */
+async function contexto(req: NextRequest, alvo: { conversaId?: string | null; freteId?: string | null }) {
   const authHeader = req.headers.get("authorization") ?? "";
   const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!idToken) return { erro: "Não autenticado.", status: 401 } as const;
   const { uid } = await getAdminAuth().verifyIdToken(idToken);
   const db = getAdminDb();
-  const conv = (await db.collection(COLLECTIONS.conversas).doc(conversaId).get()).data();
-  if (!conv || !(conv.participantes ?? []).includes(uid) || !conv.freteId) {
-    return { erro: "Conversa inválida.", status: 403 } as const;
+
+  let freteId = "";
+  let conversaId: string | null = null;
+  if (alvo.conversaId) {
+    const conv = (await db.collection(COLLECTIONS.conversas).doc(alvo.conversaId).get()).data();
+    if (!conv || !(conv.participantes ?? []).includes(uid) || !conv.freteId) {
+      return { erro: "Conversa inválida.", status: 403 } as const;
+    }
+    freteId = conv.freteId as string;
+    conversaId = alvo.conversaId;
+  } else if (alvo.freteId && alvo.freteId.length < 64) {
+    freteId = alvo.freteId;
+  } else {
+    return { erro: "Frete inválido.", status: 400 } as const;
   }
-  const freteRef = db.collection(COLLECTIONS.fretes).doc(conv.freteId);
+
+  const freteRef = db.collection(COLLECTIONS.fretes).doc(freteId);
   const frete = (await freteRef.get()).data();
   if (!frete) return { erro: "Frete não encontrado.", status: 404 } as const;
   const papel = frete.clienteUid === uid ? "cliente" : "motorista";
-  return { db, uid, conv, freteId: conv.freteId as string, frete, papel } as const;
+
+  // Sem conversa, o motorista só entra se o frete foi fechado com ele.
+  if (!conversaId && papel === "motorista") {
+    const e = (await db.collection(COLLECTIONS.entregas).doc(freteId).get()).data();
+    if (!e || e.motoristaUid !== uid) return { erro: "Este frete não foi fechado com você.", status: 403 } as const;
+  }
+  return { db, uid, freteId, conversaId, frete, papel } as const;
+}
+
+/** Link para a pessoa voltar à entrega: a conversa, se houver, ou a lista certa. */
+function linkDaEntrega(conversaId: string | null, papel: "cliente" | "motorista") {
+  if (conversaId) return `/mensagens/${conversaId}`;
+  return papel === "cliente" ? "/meus-fretes" : "/viagens";
 }
 
 function resposta(d: FirebaseFirestore.DocumentData | undefined, freteId: string, souDaEntrega: boolean) {
@@ -48,8 +77,10 @@ function resposta(d: FirebaseFirestore.DocumentData | undefined, freteId: string
 /** Situação da entrega do frete desta conversa. */
 export async function GET(req: NextRequest) {
   try {
-    const conversaId = req.nextUrl.searchParams.get("conversaId") ?? "";
-    const c = await contexto(req, conversaId);
+    const c = await contexto(req, {
+      conversaId: req.nextUrl.searchParams.get("conversaId"),
+      freteId: req.nextUrl.searchParams.get("freteId"),
+    });
     if ("erro" in c) return NextResponse.json({ erro: c.erro }, { status: c.status });
     const d = (await c.db.collection(COLLECTIONS.entregas).doc(c.freteId).get()).data();
     // A entrega é de um motorista só; outro motorista não vê a de ninguém.
@@ -66,12 +97,20 @@ export async function GET(req: NextRequest) {
 /** Motorista marca uma etapa: carregado, em viagem ou entregue. */
 export async function POST(req: NextRequest) {
   try {
-    const { conversaId, etapa } = (await req.json().catch(() => ({}))) as {
+    const { conversaId, freteId, etapa, fecharCom, desfazer } = (await req.json().catch(() => ({}))) as {
       conversaId?: string;
+      freteId?: string;
       etapa?: EtapaEntrega;
+      fecharCom?: string;
+      desfazer?: boolean;
     };
-    const c = await contexto(req, conversaId ?? "");
+    const c = await contexto(req, { conversaId, freteId });
     if ("erro" in c) return NextResponse.json({ erro: c.erro }, { status: c.status });
+
+    // Quem anunciou fecha o frete com um motorista (combinado pelo WhatsApp ou chat).
+    if (c.papel === "cliente" && (fecharCom || desfazer)) {
+      return fecharOuDesfazer(c, fecharCom ?? null, !!desfazer);
+    }
     if (c.papel !== "motorista") {
       return NextResponse.json({ erro: "Só o motorista marca as etapas." }, { status: 403 });
     }
@@ -115,7 +154,7 @@ export async function POST(req: NextRequest) {
     await avisar([c.frete.clienteUid], {
       titulo: `Carga ${ETAPAS[idx].rotulo.toLowerCase()}`,
       corpo: `${perfil.data()?.nomeCompleto ?? "O motorista"} marcou "${ETAPAS[idx].rotulo}" no frete ${c.frete.cidadeOrigem} → ${c.frete.cidadeDestino}.`,
-      href: `/mensagens/${conversaId}`,
+      href: linkDaEntrega(c.conversaId, "cliente"),
     }).catch(() => {});
 
     const d = (await ref.get()).data();
@@ -142,15 +181,18 @@ const MAX_TRILHA = 150;
  * Corpo: { conversaId, lat, lon, precisao } ou { conversaId, parar: true }.
  */
 export async function PUT(req: NextRequest) {
+  // Aproveita a visita para soltar os alertas de frete que estavam na fila.
+  after(varrerFilaDeAlertas);
   try {
     const corpo = (await req.json().catch(() => ({}))) as {
       conversaId?: string;
+      freteId?: string;
       lat?: number;
       lon?: number;
       precisao?: number;
       parar?: boolean;
     };
-    const c = await contexto(req, corpo.conversaId ?? "");
+    const c = await contexto(req, { conversaId: corpo.conversaId, freteId: corpo.freteId });
     if ("erro" in c) return NextResponse.json({ erro: c.erro }, { status: c.status });
     const ref = c.db.collection(COLLECTIONS.entregas).doc(c.freteId);
     const atual = (await ref.get()).data();
@@ -204,4 +246,76 @@ export async function PUT(req: NextRequest) {
     console.error("Erro entrega PUT:", e);
     return NextResponse.json({ erro: "Falha ao enviar a localização." }, { status: 500 });
   }
+}
+
+type Contexto = Exclude<Awaited<ReturnType<typeof contexto>>, { erro: string }>;
+
+/**
+ * Fecha o frete com um motorista que demonstrou interesse, ou desfaz antes da
+ * coleta. O motorista recebe um aviso e passa a marcar as etapas em Viagens.
+ */
+async function fecharOuDesfazer(c: Contexto, motoristaUid: string | null, desfazer: boolean) {
+  const ref = c.db.collection(COLLECTIONS.entregas).doc(c.freteId);
+  const atual = (await ref.get()).data();
+
+  if (desfazer) {
+    if (!atual) return NextResponse.json({ entrega: null });
+    if (atual.carregado) {
+      return NextResponse.json({ erro: "A carga já foi coletada; não dá para desfazer." }, { status: 400 });
+    }
+    await ref.delete();
+    await avisar([atual.motoristaUid], {
+      titulo: "Frete desfeito",
+      corpo: `Quem anunciou desfez o frete ${c.frete.cidadeOrigem} → ${c.frete.cidadeDestino}.`,
+      href: "/viagens",
+    }).catch(() => {});
+    return NextResponse.json({ entrega: null });
+  }
+
+  if (c.frete.status !== "ativo") {
+    return NextResponse.json({ erro: "Este frete não está mais ativo." }, { status: 400 });
+  }
+  if (atual && atual.motoristaUid !== motoristaUid) {
+    return NextResponse.json({ erro: "Este frete já foi fechado com outro motorista. Desfaça antes." }, { status: 409 });
+  }
+  if (!motoristaUid || motoristaUid === c.uid) {
+    return NextResponse.json({ erro: "Escolha o motorista." }, { status: 400 });
+  }
+  // Só fecha com quem demonstrou interesse (WhatsApp ou chat).
+  const [interesse, conversa] = await Promise.all([
+    c.db.collection(COLLECTIONS.interessados).doc(`${c.freteId}_${motoristaUid}`).get(),
+    c.db.collection(COLLECTIONS.conversas).where("freteId", "==", c.freteId).limit(300).get(),
+  ]);
+  const conversou = conversa.docs.some((d) => (d.data().participantes ?? []).includes(motoristaUid));
+  if (!interesse.exists && !conversou) {
+    return NextResponse.json({ erro: "Este motorista não chamou sobre este frete." }, { status: 400 });
+  }
+
+  const [perfil, moto] = await Promise.all([
+    c.db.collection(COLLECTIONS.users).doc(motoristaUid).get(),
+    c.db.collection(COLLECTIONS.motoristas).doc(motoristaUid).get(),
+  ]);
+  await ref.set(
+    {
+      freteId: c.freteId,
+      clienteUid: c.frete.clienteUid,
+      motoristaUid,
+      motoristaNome: perfil.data()?.nomeCompleto ?? "Motorista",
+      placa: moto.data()?.placa ?? "",
+      rota: `${c.frete.cidadeOrigem}/${c.frete.estadoOrigem} → ${c.frete.cidadeDestino}/${c.frete.estadoDestino}`,
+      carga: c.frete.descricaoCarga ?? "",
+      token: atual?.token ?? randomBytes(12).toString("base64url"),
+      fechadoEm: atual?.fechadoEm ?? FieldValue.serverTimestamp(),
+      atualizadoEm: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  await avisar([motoristaUid], {
+    titulo: "Frete fechado com você",
+    corpo: `${c.frete.cidadeOrigem} → ${c.frete.cidadeDestino}. Marque as etapas e ligue a localização em Viagens.`,
+    href: "/viagens",
+  }).catch(() => {});
+
+  const d = (await ref.get()).data();
+  return NextResponse.json(resposta(d, c.freteId, true));
 }

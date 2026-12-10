@@ -38,7 +38,7 @@ function Recurso({
     <article
       className={cn(
         "flex h-full flex-col overflow-hidden rounded-3xl shadow-[0_1px_2px_rgba(31,36,33,0.06),0_22px_44px_-26px_rgba(31,36,33,0.45)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgba(31,36,33,0.06),0_30px_56px_-26px_rgba(31,36,33,0.55)]",
-        // Premium: borda dourada (a classe já pinta o fundo); grátis: borda neutra.
+        // Pro: borda dourada (a classe já pinta o fundo); grátis: borda neutra.
         plano === "premium" ? "premium-borda" : "border border-foreground/[0.09] bg-card",
         className,
       )}
@@ -50,7 +50,7 @@ function Recurso({
         <div className="flex flex-wrap items-center gap-1.5">
           {plano === "premium" ? (
             <span className="selo-premium inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
-              <Sparkles className="size-3" /> Premium
+              <Sparkles className="size-3" /> Pro
             </span>
           ) : (
             <span className="rounded-md bg-trajetto/10 px-1.5 py-0.5 text-[11px] font-semibold text-trajetto">
@@ -272,15 +272,15 @@ export function Recursos() {
               </em>
             </h2>
             <p className="mt-4 max-w-xl text-muted-foreground">
-              Do anúncio ao acerto com o contador. O essencial é grátis; as ferramentas de conta
-              ficam no Premium.
+              Do anúncio ao acerto com o contador. Usar é grátis; o Pro é para quem quer sair na
+              frente.
             </p>
           </Reveal>
           <Reveal className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-md bg-trajetto/10 px-2 py-1 font-semibold text-trajetto">Grátis</span>
-            <span className="text-muted-foreground">para começar</span>
-            <span className="selo-premium ml-2 rounded-md px-2 py-1 font-semibold">Premium</span>
-            <span className="text-muted-foreground">para ganhar mais por viagem</span>
+            <span className="text-muted-foreground">para todos</span>
+            <span className="selo-premium ml-2 rounded-md px-2 py-1 font-semibold">Pro</span>
+            <span className="text-muted-foreground">para aparecer primeiro</span>
           </Reveal>
         </div>
 
@@ -290,7 +290,7 @@ export function Recursos() {
             <Recurso
               titulo="Custo da viagem com mapa"
               desc="Rota de caminhão desenhada, km, diesel, pedágio e piso da ANTT. E em cada frete da busca, o quanto sobra da viagem antes de você chamar o cliente."
-              plano="premium"
+              plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
               <MiniCustoViagem />
@@ -300,7 +300,7 @@ export function Recursos() {
             <Recurso
               titulo="Frete líquido na Reforma"
               desc="Quanto sobra depois da CBS e do IBS, ou quanto cobrar para receber o que você quer. Conferido na calculadora da Receita."
-              plano="premium"
+              plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
               <MiniFreteLiquido />
@@ -320,7 +320,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2" delay={0.06}>
             <Recurso
               titulo="Acompanhamento da entrega"
-              desc="O motorista marca carregado, em viagem e entregue. O cliente acompanha e manda o link para quem vai receber, sem ficar ligando."
+              desc="Fechou pelo WhatsApp? Marque no site com quem fechou. O motorista marca carregado, em viagem e entregue, e o cliente vê a carreta no mapa."
               plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
@@ -341,7 +341,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2" delay={0.06}>
             <Recurso
               titulo="Conversa direta, sem atravessador"
-              desc="Valor, coleta e descarga combinados no chat, entre quem tem carga e quem roda. Ninguém fica com parte do frete."
+              desc="Chame quem anunciou no WhatsApp ou pelo chat do site e combine valor, coleta e descarga direto. Ninguém fica com parte do frete."
               plano="gratis"
               publico={["Motorista", "Cliente"]}
             >
@@ -381,8 +381,8 @@ export function Recursos() {
           </Reveal>
           <Reveal className="md:col-span-2" delay={0.12}>
             <Recurso
-              titulo="Destaque e publicações ilimitadas"
-              desc="Seus fretes aparecem primeiro na busca, com borda dourada, e você publica quantos quiser por mês."
+              titulo="Destaque no topo da busca"
+              desc="Com o Empresa Pro, seus fretes aparecem primeiro, com borda dourada. Sem assinar, impulsione um frete por R$ 9,90 no Pix ou cartão."
               plano="premium"
               publico={["Cliente"]}
             >

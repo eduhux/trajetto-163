@@ -123,8 +123,9 @@ export function BotaoConcluirFrete({
           ) : pessoas.length === 0 ? (
             <div className="mt-5">
               <p className="text-sm text-muted-foreground">
-                Nenhum motorista respondeu no chat deste frete ainda. Você pode
-                apenas marcar como concluído.
+                Você ainda não fechou este frete com um motorista. Se combinou pelo WhatsApp, use
+                &quot;Interessados&quot; e toque em &quot;Fechei com ele&quot; para poder avaliar. Ou apenas
+                marque como concluído.
               </p>
               <div className="mt-5 flex justify-end gap-3">
                 <Button variant="ghost" size="md" onClick={() => setAberto(false)} disabled={enviando}>

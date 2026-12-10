@@ -15,7 +15,10 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { listarFretesDoUsuario, cancelarFrete } from "@/features/fretes/services/frete-service";
 import { listarConversasDoUsuario } from "@/features/chat/services/chat-service";
 import { RelatorioDialog } from "@/features/fretes/components/relatorio-dialog";
-import { regrasDoPlano } from "@/config/planos";
+import { isPremium, nomePro } from "@/config/planos";
+import { AcompanhamentoEntrega } from "@/features/entregas/acompanhamento";
+import { InteressadosDialog } from "@/features/fretes/components/interessados-dialog";
+import { BotaoImpulsionar } from "@/features/fretes/components/botao-impulsionar";
 import type { FreteDoc } from "@/types";
 
 export default function MeusFretesPage() {
@@ -24,6 +27,17 @@ export default function MeusFretesPage() {
   const [fretes, setFretes] = useState<FreteDoc[] | null>(null);
   const [cancelando, setCancelando] = useState<string | null>(null);
   const [relatorio, setRelatorio] = useState(false);
+  // Muda quando fecha ou desfaz com um motorista, para recarregar o acompanhamento.
+  const [versao, setVersao] = useState(0);
+  // Voltou do pagamento do impulso: avisa e recarrega quando o webhook já tiver rodado.
+  const [voltouImpulso, setVoltouImpulso] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).get("impulso")) return;
+    setVoltouImpulso(true);
+    const t = setTimeout(() => carregar(), 6000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [nomesMotorista, setNomesMotorista] = useState<Record<string, string>>({});
   const [carregandoRel, setCarregandoRel] = useState(false);
 
@@ -83,7 +97,6 @@ export default function MeusFretesPage() {
 
   if (!perfil) return null;
 
-  const limite = regrasDoPlano(perfil.plano).publicacoesPorMes;
   const usadosMes =
     fretes?.filter((f) => {
       const ms = (f.criadoEm as { toMillis?: () => number })?.toMillis?.() ?? 0;
@@ -121,29 +134,23 @@ export default function MeusFretesPage() {
           </div>
         }
       >
-        {limite === Infinity ? (
+        {isPremium(perfil.plano) ? (
           <Badge variant="lime" className="mt-3">
-            <Crown className="size-3" /> Premium · publicações ilimitadas
+            <Crown className="size-3" /> {nomePro(perfil.tipoConta)} · seus fretes saem em destaque
           </Badge>
         ) : (
-          <div className="mt-3 inline-flex items-center gap-3 rounded-xl border border-border bg-secondary/40 px-3.5 py-2">
-            <span className="text-xs text-muted-foreground">Plano gratuito</span>
-            <span className="h-3.5 w-px bg-border" />
-            <span className="text-xs">
-              <span className="font-mono font-semibold text-foreground">
-                {usadosMes}/{limite}
-              </span>{" "}
-              <span className="text-muted-foreground">publicações este mês</span>
-            </span>
-            <span className="relative h-1.5 w-20 overflow-hidden rounded-full bg-secondary">
-              <span
-                className="absolute inset-y-0 left-0 rounded-full bg-trajetto"
-                style={{ width: `${Math.min(100, (usadosMes / limite) * 100)}%` }}
-              />
-            </span>
-          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {usadosMes} {usadosMes === 1 ? "frete publicado" : "fretes publicados"} este mês. Publicar é grátis e sem
+            limite.
+          </p>
         )}
       </CabecalhoPagina>
+
+      {voltouImpulso && (
+        <div className="mt-6 rounded-xl border border-trajetto/30 bg-trajetto/10 p-4 text-sm">
+          Pagamento enviado. O destaque liga assim que o Mercado Pago aprovar, em geral em poucos minutos no Pix.
+        </div>
+      )}
 
       {fretes === null ? (
         <TelaCarregando texto="Carregando seus fretes..." />
@@ -168,7 +175,21 @@ export default function MeusFretesPage() {
               frete={f}
               acao={
                 f.status === "ativo" ? (
+                  <div className="w-full space-y-3">
+                  <AcompanhamentoEntrega
+                    key={`${f.id}-${versao}`}
+                    alvo={{ freteId: f.id }}
+                    souCliente
+                    freteAtivo
+                    semBorda
+                  />
                   <div className="flex flex-wrap items-center gap-2">
+                    <InteressadosDialog
+                      freteId={f.id}
+                      total={f.contatosRecebidos ?? 0}
+                      onMudou={() => setVersao((v) => v + 1)}
+                    />
+                    <BotaoImpulsionar frete={f} />
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/meus-fretes/${f.id}/editar`}>
                         <Pencil className="size-4" /> Editar
@@ -189,6 +210,7 @@ export default function MeusFretesPage() {
                       Cancelar
                     </Button>
                     <BotaoConcluirFrete frete={f} onConcluido={carregar} />
+                  </div>
                   </div>
                 ) : (
                   <Button asChild variant="outline" size="sm">

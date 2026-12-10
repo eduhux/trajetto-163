@@ -78,6 +78,20 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // Motorista com quem o frete foi fechado no site (combinado pelo WhatsApp).
+    const entrega = (await db.collection(COLLECTIONS.entregas).doc(freteId).get()).data();
+    if (entrega?.motoristaUid && !vistos.has(entrega.motoristaUid)) {
+      const m = (await db.collection(COLLECTIONS.motoristas).doc(entrega.motoristaUid).get()).data();
+      candidatos.unshift({
+        uid: entrega.motoristaUid,
+        nome: entrega.motoristaNome ?? "Motorista",
+        ehMotorista: true,
+        avaliacaoMedia: m?.avaliacaoMedia ?? 0,
+        totalAvaliacoes: m?.totalAvaliacoes ?? 0,
+        verificado: m?.verificado === true,
+      });
+    }
+
     return NextResponse.json({ candidatos });
   } catch {
     return NextResponse.json(

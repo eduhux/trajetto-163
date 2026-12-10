@@ -1,19 +1,21 @@
 import Link from "next/link";
-import { Check, Crown, Truck, Zap, type LucideIcon } from "lucide-react";
+import { Building2, Check, Truck, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/shared/reveal";
 import { MarcoKm } from "@/components/shared/marco-km";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PLANOS } from "@/config/planos";
+import { BENEFICIOS_GRATIS, BENEFICIOS_PRO, IMPULSO, PRECOS } from "@/config/planos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { CartaoHolo } from "@/components/shared/cartao-holo";
 
 interface PlanoCard {
-  id: keyof typeof PLANOS;
+  id: string;
+  titulo: string;
   icone: LucideIcon;
   preco: string;
   periodo: string;
+  anual?: string;
   resumo: string;
   destaque?: boolean;
   selo?: string;
@@ -24,53 +26,41 @@ interface PlanoCard {
 const CARDS: PlanoCard[] = [
   {
     id: "gratuito",
-    icone: Truck,
+    titulo: "Gratuito",
+    icone: Check,
     preco: formatCurrencyBRL(0),
     periodo: "para sempre",
-    resumo: "Para começar a usar o corredor.",
-    beneficios: [
-      "Até 3 publicações por mês",
-      "Buscar e visualizar fretes",
-      "Alerta de frete na rota no celular",
-      "Acompanhamento da entrega",
-      "Chat básico",
-    ],
+    resumo: "O Trajjeto inteiro, para motorista e empresa.",
+    beneficios: BENEFICIOS_GRATIS,
     cta: "Começar grátis",
   },
   {
-    id: "premium_mensal",
-    icone: Zap,
-    preco: formatCurrencyBRL(PLANOS.premium_mensal.precoCobrado),
+    id: "motorista",
+    titulo: "Motorista Pro",
+    icone: Truck,
+    preco: formatCurrencyBRL(PRECOS.motorista.mensal),
     periodo: "por mês",
-    resumo: "Para quem roda ou envia toda semana.",
+    anual: `ou ${formatCurrencyBRL(PRECOS.motorista.anual)} por ano, com 2 meses grátis`,
+    resumo: "Para pegar o frete bom antes dos outros.",
     destaque: true,
-    beneficios: [
-      "Publicações ilimitadas",
-      "Anúncios em destaque",
-      "Selo Premium e prioridade na busca",
-      "Custo da viagem com mapa e piso ANTT",
-      "Quanto sobra em cada frete da busca",
-      "Frete líquido com CBS e IBS",
-      "Relatório e planilha para o contador",
-      "Estatísticas avançadas",
-      "Chat ilimitado",
-      "Suporte prioritário",
-    ],
-    cta: "Assinar Premium",
+    selo: "Para motoristas",
+    beneficios: BENEFICIOS_PRO.motorista,
+    cta: "Quero ser Motorista Pro",
   },
   {
-    id: "premium_anual",
-    icone: Crown,
-    preco: formatCurrencyBRL(PLANOS.premium_anual.precoCobrado),
-    periodo: "por ano",
-    resumo: "Tudo do Premium, pagando menos.",
-    selo: "58% mais barato",
+    id: "empresa",
+    titulo: "Empresa Pro",
+    icone: Building2,
+    preco: formatCurrencyBRL(PRECOS.cliente.mensal),
+    periodo: "por mês",
+    anual: `ou ${formatCurrencyBRL(PRECOS.cliente.anual)} por ano, com 2 meses grátis`,
+    resumo: "Para quem precisa de motorista rápido.",
+    selo: "Para empresas",
     beneficios: [
-      "Todos os benefícios do Premium",
-      "Equivale a R$ 41,58/mês",
-      "Sem reajuste durante o ano",
+      ...BENEFICIOS_PRO.cliente,
+      `Sem assinar? Impulsione um frete por ${formatCurrencyBRL(IMPULSO.preco)} no Pix ou cartão`,
     ],
-    cta: "Assinar anual",
+    cta: "Quero ser Empresa Pro",
   },
 ];
 
@@ -81,7 +71,7 @@ export function Planos() {
         <Reveal className="max-w-2xl">
           <MarcoKm km={87} rotulo="Planos" />
           <h2 className="mt-5 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] md:text-5xl">
-            Comece de graça e <em className="font-serif text-[1.08em] font-normal italic tracking-normal">assine quando o volume pedir</em>
+            Grátis para usar. <em className="font-serif text-[1.08em] font-normal italic tracking-normal">Pro para sair na frente</em>
           </h2>
         </Reveal>
 
@@ -116,7 +106,7 @@ export function Planos() {
                       ))}
                   </div>
 
-                  <h3 className="mt-5 text-base font-medium">{PLANOS[c.id].rotulo}</h3>
+                  <h3 className="mt-5 text-base font-medium">{c.titulo}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{c.resumo}</p>
 
                   <div className="mt-5 flex items-baseline gap-1.5">
@@ -129,6 +119,7 @@ export function Planos() {
                     </span>
                     <span className="text-sm text-muted-foreground">/ {c.periodo}</span>
                   </div>
+                  {c.anual && <p className="mt-1 text-xs text-muted-foreground">{c.anual}</p>}
 
                   <Button
                     asChild
@@ -136,7 +127,7 @@ export function Planos() {
                     size="md"
                     className="mt-6 w-full"
                   >
-                    <Link href={`/cadastro?plano=${c.id}`}>{c.cta}</Link>
+                    <Link href={c.id === "gratuito" ? "/cadastro" : `/cadastro?tipo=${c.id === "motorista" ? "motorista" : "cliente"}`}>{c.cta}</Link>
                   </Button>
 
                   <div className="my-6 h-px bg-foreground/[0.08]" />

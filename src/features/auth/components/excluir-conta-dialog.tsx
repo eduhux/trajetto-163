@@ -85,7 +85,7 @@ export function ExcluirContaDialog({
             A outra pessoa continua vendo o histórico da negociação.
           </li>
           {temPremium && (
-            <li>Sua assinatura Premium é cancelada e não haverá novas cobranças.</li>
+            <li>Sua assinatura Pro é cancelada e não haverá novas cobranças.</li>
           )}
           <li>Você sai do site e não consegue mais entrar com esse login.</li>
         </ul>
