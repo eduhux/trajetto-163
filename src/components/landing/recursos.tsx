@@ -382,7 +382,7 @@ export function Recursos() {
           <Reveal className="md:col-span-2" delay={0.12}>
             <Recurso
               titulo="Destaque no topo da busca"
-              desc="Com o Empresa Pro, seus fretes aparecem primeiro, com borda dourada. Sem assinar, impulsione um frete por R$ 9,90 no Pix ou cartão."
+              desc="Com o Empresa Pro, seus fretes aparecem primeiro, com borda dourada. Sem assinar, impulsione um frete por R$ 9,90 no cartão ou boleto."
               plano="premium"
               publico={["Cliente"]}
             >

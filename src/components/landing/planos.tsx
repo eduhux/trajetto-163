@@ -58,7 +58,7 @@ const CARDS: PlanoCard[] = [
     selo: "Para empresas",
     beneficios: [
       ...BENEFICIOS_PRO.cliente,
-      `Sem assinar? Impulsione um frete por ${formatCurrencyBRL(IMPULSO.preco)} no Pix ou cartão`,
+      `Sem assinar? Impulsione um frete por ${formatCurrencyBRL(IMPULSO.preco)} no cartão ou boleto`,
     ],
     cta: "Quero ser Empresa Pro",
   },

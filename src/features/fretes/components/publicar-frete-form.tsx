@@ -281,7 +281,7 @@ export function PublicarFreteForm({ frete, modelo }: { frete?: FreteDoc; modelo?
             </span>
             <span className="mt-1 block text-sm text-muted-foreground">
               Fica {IMPULSO.dias} dias no topo da busca com borda de destaque, e os motoristas com alerta nessa rota
-              recebem o aviso de frete urgente na hora. Pagamento único no Pix ou cartão, sem assinatura.
+              recebem o aviso de frete urgente na hora. Pagamento único no cartão ou boleto, sem assinatura.
             </span>
           </span>
         </label>

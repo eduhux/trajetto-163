@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Impulso avulso de um frete: quem anunciou paga uma vez (Pix ou cartão, no
+ * Impulso avulso de um frete: quem anunciou paga uma vez (cartão ou boleto, no
  * Mercado Pago) e o frete fica no topo por alguns dias, com aviso de frete
  * urgente para os motoristas da rota. O destaque só liga quando o pagamento
  * é aprovado (webhook).

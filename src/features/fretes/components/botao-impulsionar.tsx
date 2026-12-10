@@ -77,7 +77,7 @@ export function BotaoImpulsionar({ frete, grande = false }: { frete: FreteDoc; g
             {fim ? " a mais" : ""}. Os motoristas com alerta nessa rota recebem o aviso de frete urgente na hora.
           </DialogDescription>
           <p className="mt-3 text-xs text-muted-foreground">
-            Pagamento único pelo Mercado Pago, no Pix ou no cartão. Sem assinatura. O destaque liga assim que o
+            Pagamento único pelo Mercado Pago, no cartão ou boleto. Sem assinatura. O destaque liga assim que o
             pagamento for aprovado.
           </p>
           {erro && <p className="mt-3 text-sm text-destructive">{erro}</p>}

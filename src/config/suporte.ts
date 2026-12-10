@@ -103,7 +103,7 @@ export const TOPICOS_SUPORTE: TopicoSuporte[] = [
     id: "impulso",
     titulo: "O que é impulsionar um frete?",
     palavras: ["impulsionar", "impulso", "destaque", "topo", "urgente"],
-    resposta: `Em Meus fretes, o botão Impulsionar deixa o frete no topo da busca por ${IMPULSO.dias} dias e avisa os motoristas daquela rota como frete urgente. Custa ${m(IMPULSO.preco)}, pago uma vez no Pix ou cartão. Quem é Empresa Pro já tem todos os fretes em destaque.`,
+    resposta: `Em Meus fretes, o botão Impulsionar deixa o frete no topo da busca por ${IMPULSO.dias} dias e avisa os motoristas daquela rota como frete urgente. Custa ${m(IMPULSO.preco)}, pago uma vez no cartão ou boleto. Quem é Empresa Pro já tem todos os fretes em destaque.`,
     link: { href: "/meus-fretes", rotulo: "Meus fretes" },
     publico: "cliente",
   },

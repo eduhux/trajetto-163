@@ -153,7 +153,7 @@ export default function MeusFretesPage() {
 
       {voltouImpulso && (
         <div className="mt-6 rounded-xl border border-trajetto/30 bg-trajetto/10 p-4 text-sm">
-          Pagamento enviado. O destaque liga assim que o Mercado Pago aprovar, em geral em poucos minutos no Pix.
+          Pagamento enviado. O destaque liga assim que o Mercado Pago aprovar. No cartão costuma ser na hora; no boleto, até 2 dias úteis.
         </div>
       )}
 
