@@ -6,6 +6,7 @@ import { isPremium } from "@/config/planos";
 import { planoEfetivo, paraMs } from "@/lib/assinaturas/vencimento";
 import { avisar } from "@/lib/alertas/enviar";
 import { temSeloAtivo } from "@/lib/selo/selo";
+import { consultarCnpj } from "@/lib/cnpj/consulta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,8 +37,9 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * Pede o Selo Profissional (só quem é Pro). Motorista informa o RNTRC; a
- * empresa usa o CNPJ do cadastro. O admin confere e aprova no painel.
+ * Pede o Selo Profissional (só quem é Pro). Motorista informa o RNTRC e o
+ * admin confere. A empresa usa o CNPJ do cadastro: com o CNPJ ativo na
+ * Receita o selo sai na hora; se a consulta falhar, fica para o admin.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -72,6 +74,46 @@ export async function POST(req: NextRequest) {
     const atual = (await ref.get()).data();
     if (atual?.status === "aprovado") return NextResponse.json({ erro: "Seu selo já foi aprovado." }, { status: 400 });
     if (atual?.status === "pendente") return NextResponse.json({ erro: "Seu pedido já está em análise." }, { status: 400 });
+
+    // Empresa: confere o CNPJ na Receita e aprova sozinho quando está ativo.
+    if (!motorista) {
+      const receita = await consultarCnpj(documento);
+      if (receita === "nao_encontrado") {
+        return NextResponse.json(
+          { erro: "Esse CNPJ não aparece na Receita Federal. Confira o número no seu perfil." },
+          { status: 400 },
+        );
+      }
+      if (receita && !receita.ativa) {
+        return NextResponse.json(
+          { erro: `Na Receita Federal esse CNPJ está com situação "${receita.situacao}". O selo exige CNPJ ativo.` },
+          { status: 400 },
+        );
+      }
+      if (receita?.ativa) {
+        await ref.set({
+          uid,
+          nome: perfil.nomeCompleto ?? "Usuário",
+          tipoConta: "cliente",
+          rntrc: null,
+          cnpj: documento,
+          razaoSocial: receita.razaoSocial,
+          telefone: perfil.telefone ?? "",
+          status: "aprovado",
+          motivo: null,
+          automatico: true,
+          pedidoEm: FieldValue.serverTimestamp(),
+          decididoPor: "receita",
+          decididoEm: FieldValue.serverTimestamp(),
+        });
+        await avisar([uid], {
+          titulo: "Selo Profissional aprovado",
+          corpo: `CNPJ ativo na Receita (${receita.razaoSocial}). O selo já aparece nos seus fretes.`,
+          href: "/assinatura",
+        }).catch(() => {});
+        return NextResponse.json({ ok: true, status: "aprovado" });
+      }
+    }
 
     await ref.set({
       uid,

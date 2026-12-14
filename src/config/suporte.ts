@@ -139,7 +139,7 @@ export const TOPICOS_SUPORTE: TopicoSuporte[] = [
     titulo: "O que é o Selo Profissional?",
     palavras: ["selo profissional", "profissional", "rntrc", "antt", "cnpj"],
     resposta:
-      "É o selo de quem tem o plano Pro e passou pela conferência da equipe: o RNTRC da ANTT para motoristas e o CNPJ na Receita para empresas. Peça na página Assinatura depois de assinar o Pro.",
+      "É o selo de quem tem o plano Pro e passou pela conferência: para motoristas a equipe confere o RNTRC na ANTT; para empresas o CNPJ é conferido na Receita na hora e, se estiver ativo, o selo sai na mesma hora. Peça na página Assinatura depois de assinar o Pro.",
     link: { href: "/assinatura", rotulo: "Minha assinatura" },
   },
   {

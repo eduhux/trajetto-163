@@ -5,6 +5,8 @@ import { useState } from "react";
 import { AceiteTermos } from "@/features/auth/components/aceite-termos";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { InfoCnpj } from "@/features/auth/components/info-cnpj";
+import { ESTADOS as UFS_CNPJ } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,9 @@ export function CadastroClienteForm() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<CadastroClienteInput>({
     resolver: zodResolver(cadastroClienteSchema),
@@ -73,6 +78,16 @@ export function CadastroClienteForm() {
       <Field label="CPF ou CNPJ" htmlFor="documento" error={errors.documento?.message}>
         <Input id="documento" inputMode="numeric" placeholder="Somente números" aria-invalid={!!errors.documento} {...register("documento")} />
       </Field>
+      <InfoCnpj
+        documento={watch("documento") ?? ""}
+        onDados={(d) => {
+          // Preenche cidade e estado da empresa se ainda estiverem vazios.
+          if (!getValues("cidade") && d.municipio) setValue("cidade", d.municipio);
+          if (!getValues("estado") && (UFS_CNPJ as readonly string[]).includes(d.uf)) {
+            setValue("estado", d.uf as never);
+          }
+        }}
+      />
 
       <Field label="Telefone (com DDD)" htmlFor="telefone" error={errors.telefone?.message}>
         <Input id="telefone" inputMode="tel" placeholder="67 99999 9999" aria-invalid={!!errors.telefone} {...register("telefone")} />

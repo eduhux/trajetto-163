@@ -75,7 +75,7 @@ export function PedidoSelo({ motorista }: { motorista: boolean }) {
           <p className="mt-1 text-sm text-muted-foreground">
             {motorista
               ? "Mostre que você roda regularizado. A equipe confere o seu RNTRC na consulta pública da ANTT."
-              : "Mostre que a empresa é séria. A equipe confere o CNPJ do seu cadastro na Receita Federal."}
+              : "Mostre que a empresa é séria. Conferimos o CNPJ do seu cadastro na Receita Federal na hora: se estiver ativo, o selo sai na mesma hora."}
           </p>
           {s.status === "recusado" && s.motivo && (
             <p className="mt-2 text-sm text-destructive">Último pedido recusado: {s.motivo}</p>
@@ -94,7 +94,7 @@ export function PedidoSelo({ motorista }: { motorista: boolean }) {
           )}
           <Button variant="primary" size="md" className="mt-4" disabled={enviando} onClick={pedir}>
             {enviando && <Loader2 className="size-4 animate-spin" />}
-            Pedir o selo
+            {motorista ? "Pedir o selo" : "Conferir CNPJ e ativar o selo"}
           </Button>
           {erro && <p className="mt-2 text-sm text-destructive">{erro}</p>}
         </>

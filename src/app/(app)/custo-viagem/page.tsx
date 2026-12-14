@@ -65,6 +65,20 @@ export default function CustoViagemPage() {
   const [tipo, setTipo] = useState<TipoCarga>("geral");
   const [consumo, setConsumo] = useState(String(CONSUMO_PADRAO[5]).replace(".", ","));
   const [diesel, setDiesel] = useState(num(DIESEL_REFERENCIA, 2));
+  // Diesel médio da semana por estado (ANP). Preenche pelo estado de origem
+  // enquanto a pessoa não digitar o próprio preço.
+  const [dieselAnp, setDieselAnp] = useState<{ semana: string; porUF: Partial<Record<EstadoUF, number>> } | null>(null);
+  const [dieselManual, setDieselManual] = useState(false);
+  useEffect(() => {
+    fetch("/api/diesel")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.porUF && setDieselAnp(d))
+      .catch(() => {});
+  }, []);
+  const dieselDoEstado = dieselAnp?.porUF[ufOrigem];
+  useEffect(() => {
+    if (!dieselManual && dieselDoEstado) setDiesel(num(dieselDoEstado, 2));
+  }, [dieselDoEstado, dieselManual]);
   const [pedagio, setPedagio] = useState("");
   const [tarifaEixo, setTarifaEixo] = useState(num(TARIFA_MEDIA_POR_EIXO, 2));
   const [outros, setOutros] = useState("");
@@ -272,8 +286,21 @@ export default function CustoViagemPage() {
                 <Field label="Consumo (km/L)" htmlFor="consumo">
                   <Input id="consumo" inputMode="decimal" value={consumo} onChange={(e) => setConsumo(e.target.value)} className="tabular font-mono" />
                 </Field>
-                <Field label="Diesel (R$/L)" htmlFor="diesel">
-                  <Input id="diesel" inputMode="decimal" value={diesel} onChange={(e) => setDiesel(e.target.value)} className="tabular font-mono" />
+                <Field
+                  label="Diesel (R$/L)"
+                  htmlFor="diesel"
+                  hint={dieselDoEstado && !dieselManual ? `Média S10 no ${ufOrigem}, ANP` : undefined}
+                >
+                  <Input
+                    id="diesel"
+                    inputMode="decimal"
+                    value={diesel}
+                    onChange={(e) => {
+                      setDieselManual(true);
+                      setDiesel(e.target.value);
+                    }}
+                    className="tabular font-mono"
+                  />
                 </Field>
                 <Field label="Pedágio por eixo (R$)" htmlFor="tarifa">
                   <Input id="tarifa" inputMode="decimal" value={tarifaEixo} onChange={(e) => setTarifaEixo(e.target.value)} className="tabular font-mono" />
@@ -444,7 +471,7 @@ export default function CustoViagemPage() {
           <p className="text-xs text-muted-foreground">
             Rota e praças de pedágio pelo Valhalla (OpenStreetMap), com perfil de caminhão. Distância,
             tempo e pedágio são estimativas: o pedágio usa uma tarifa média por eixo e cada praça tem
-            seu preço. Consumo, diesel e tarifa podem ser ajustados.
+            seu preço. Consumo, diesel e tarifa podem ser ajustados.{dieselAnp ? ` Diesel: preço médio do S10 no estado de origem pela ANP (semana de ${dieselAnp.semana}).` : ""}
           </p>
         </section>
       </div>
