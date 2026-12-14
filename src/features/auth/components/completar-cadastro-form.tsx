@@ -109,7 +109,7 @@ export function CompletarCadastroForm() {
               tipo === t ? "bg-trajetto text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "cliente" ? "Sou cliente" : "Sou motorista"}
+            {t === "cliente" ? "Tenho carga" : "Sou caminhoneiro"}
           </button>
         ))}
       </div>
