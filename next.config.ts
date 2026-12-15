@@ -27,6 +27,17 @@ const nextConfig: NextConfig = {
   // para o aviso de pagamento do Mercado Pago continuar chegando.
   async redirects() {
     return [
+      // Links curtos das redes sociais: levam para a página inicial marcando a origem.
+      ...[
+        ["ig", "instagram"],
+        ["tt", "tiktok"],
+        ["yt", "youtube"],
+        ["fb", "facebook"],
+      ].map(([curto, origem]) => ({
+        source: `/${curto}`,
+        destination: `/?origem=${origem}`,
+        permanent: false,
+      })),
       {
         source: "/:caminho((?!api/).*)",
         has: [{ type: "host", value: "trajetto-163.vercel.app" }],
