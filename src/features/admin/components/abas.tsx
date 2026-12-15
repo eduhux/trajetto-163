@@ -767,8 +767,32 @@ export function AbaUsuarios({
     }
   }
 
+  // Cadastros dos últimos 30 dias por origem (?origem= do link da bio).
+  const desde = Date.now() - 30 * 86400000;
+  const porOrigem = Object.entries(
+    lista
+      .filter((u) => u.criadoEm >= desde)
+      .reduce<Record<string, number>>((acc, u) => {
+        const o = u.origem || "antes da contagem";
+        acc[o] = (acc[o] ?? 0) + 1;
+        return acc;
+      }, {}),
+  ).sort((a, b) => b[1] - a[1]);
+
   return (
     <div className="space-y-3">
+      {porOrigem.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm font-medium">De onde vieram os cadastros (30 dias)</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {porOrigem.map(([o, n]) => (
+              <span key={o} className="rounded-lg bg-secondary px-2.5 py-1 text-sm">
+                <span className="capitalize">{o}</span> <b className="font-mono tabular-nums">{n}</b>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       <BarraFiltro
         busca={busca}
         onBusca={setBusca}

@@ -140,6 +140,7 @@ export async function GET(req: NextRequest) {
         estado: u.estado ?? "",
         suspenso: u.suspenso === true,
         admin: u.admin === true,
+        origem: typeof u.origem === "string" ? u.origem : "",
         criadoEm: ms(u.criadoEm),
       };
     });

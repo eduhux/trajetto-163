@@ -27,6 +27,7 @@ export interface AdminUsuario {
   estado: string;
   suspenso: boolean;
   admin: boolean;
+  origem: string;
   criadoEm: number;
 }
 

@@ -18,6 +18,7 @@ import type {
   CadastroMotoristaInput,
 } from "@/lib/validations";
 import type { EstadoUF, MotoristaDoc, TipoConta, UserDoc } from "@/types";
+import { lerOrigem } from "@/lib/origem/origem";
 import { enviarConfirmacaoEmail } from "@/features/auth/services/verificacao-email";
 
 const googleProvider = new GoogleAuthProvider();
@@ -54,6 +55,7 @@ async function gravarPerfilBase(
     suspenso: false,
     admin: false,
     totalFretesPublicados: 0,
+    origem: lerOrigem(),
     criadoEm: serverTimestamp(),
     atualizadoEm: serverTimestamp(),
   });

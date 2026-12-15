@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Semi_Condensed, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { CapturaOrigem } from "@/components/shared/captura-origem";
 import { AuthProvider } from "@/components/providers/auth-provider";
 
 // Barlow nasceu das placas de rodovia: combina com o mundo da BR-163
@@ -90,6 +91,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body className={`${sans.variable} ${mono.variable} ${display.variable} ${serif.variable} font-sans`}>
+        <CapturaOrigem />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
