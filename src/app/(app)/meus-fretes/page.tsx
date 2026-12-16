@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PlusCircle, Inbox, Pencil, XCircle, Loader2, Crown, FileDown, Repeat } from "lucide-react";
+import { PlusCircle, Inbox, Pencil, XCircle, Loader2, Crown, FileDown, Repeat, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { EsqueletoGradeFretes } from "@/components/shared/esqueletos";
 import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
@@ -141,9 +140,22 @@ export default function MeusFretesPage() {
         }
       >
         {isPremium(perfil.plano) ? (
-          <Badge variant="lime" className="mt-3">
-            <Crown className="size-3" /> {nomePro(perfil.tipoConta)} · seus fretes saem em destaque
-          </Badge>
+          <div className="mt-4 inline-flex max-w-full items-center gap-3 rounded-2xl border border-[#e8a317]/50 bg-[#fff7e0] py-2.5 pl-2.5 pr-4 shadow-[0_1px_2px_rgba(120,80,0,0.08),0_10px_24px_-16px_rgba(201,138,12,0.6)]">
+            <span className="selo-premium flex size-10 shrink-0 items-center justify-center rounded-xl">
+              <Crown className="relative size-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-[#3b2800]">
+                {nomePro(perfil.tipoConta)} ativo
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803d]/10 px-2 py-0.5 text-[11px] font-semibold text-[#15803d]">
+                  <Sparkles className="size-3" /> Destaque ligado
+                </span>
+              </span>
+              <span className="mt-0.5 block text-sm text-[#6b5320]">
+                Seus fretes saem em destaque, no topo da busca e com selo dourado.
+              </span>
+            </span>
+          </div>
         ) : (
           <p className="mt-3 text-xs text-muted-foreground">
             {usadosMes} {usadosMes === 1 ? "frete publicado" : "fretes publicados"} este mês. Publicar é grátis e sem
