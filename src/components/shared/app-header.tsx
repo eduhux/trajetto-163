@@ -1,11 +1,12 @@
 "use client";
 
 import { CentralAvisos } from "@/features/alertas/central-avisos";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   TrafficCone,
+  ChevronDown,
   LogOut,
   PlusCircle,
   Search,
@@ -31,6 +32,8 @@ interface ItemMenu {
   icon: LucideIcon;
   /** Outras páginas que acendem este item. */
   tambem?: string[];
+  /** No computador, fica dentro do botão "Mais". */
+  mais?: boolean;
 }
 
 export function AppHeader() {
@@ -45,25 +48,51 @@ export function AppHeader() {
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/viagens", label: "Viagens", icon: Truck },
-        { href: "/disponivel", label: "Estou vazio", icon: Navigation },
         { href: "/rodovias", label: "Rodovias", icon: TrafficCone },
-        { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
-        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
+        { href: "/disponivel", label: "Estou vazio", icon: Navigation, mais: true },
+        { href: "/realizados", label: "Fretes realizados", icon: PackageCheck, mais: true },
+        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"], mais: true },
       ]
     : [
         { href: "/painel", label: "Painel", icon: LayoutDashboard },
         { href: "/publicar", label: "Publicar frete", icon: PlusCircle },
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/meus-fretes", label: "Meus fretes", icon: Boxes },
-        { href: "/caminhoes", label: "Caminhões", icon: Truck },
-        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
+        { href: "/caminhoes", label: "Caminhões", icon: Truck, mais: true },
+        { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"], mais: true },
       ];
 
   if (perfil?.admin) {
-    NAV.push({ href: "/admin", label: "Admin", icon: Shield, tambem: [] });
+    NAV.push({ href: "/admin", label: "Admin", icon: Shield, tambem: [], mais: true });
   }
+
+  const estaEm = (n: ItemMenu) =>
+    pathname === n.href ||
+    pathname.startsWith(n.href + "/") ||
+    (n.tambem ?? []).some((t) => pathname.startsWith(t));
+  const principais = NAV.filter((n) => !n.mais);
+  const extras = NAV.filter((n) => n.mais);
+  const extraAtivo = extras.some(estaEm);
+
+  // Menu "Mais": fecha ao trocar de página, clicar fora ou apertar Esc.
+  const [maisAberto, setMaisAberto] = useState(false);
+  const maisRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setMaisAberto(false), [pathname]);
+  useEffect(() => {
+    if (!maisAberto) return;
+    const fora = (e: MouseEvent) => {
+      if (!maisRef.current?.contains(e.target as Node)) setMaisAberto(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMaisAberto(false);
+    document.addEventListener("mousedown", fora);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", fora);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [maisAberto]);
 
   // No celular, centraliza o item ativo na faixa do menu.
   const menuMobileRef = useRef<HTMLElement>(null);
@@ -100,17 +129,16 @@ export function AppHeader() {
   return (
     <header className="glass sticky top-0 z-40">
       <div className="container flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Logo size="sm" />
+        <div className="flex min-w-0 items-center gap-5">
+          <div className="shrink-0 whitespace-nowrap">
+            <Logo size="sm" />
+          </div>
           <nav
             aria-label="Menu principal"
             className="hidden items-center gap-0.5 rounded-full border border-foreground/[0.08] bg-card/80 p-1 shadow-[0_1px_2px_rgba(31,36,33,0.05),0_6px_18px_-12px_rgba(31,36,33,0.35)] md:flex"
           >
-            {NAV.map((n) => {
-              const ativo =
-                pathname === n.href ||
-                pathname.startsWith(n.href + "/") ||
-                (n.tambem ?? []).some((t) => pathname.startsWith(t));
+            {principais.map((n) => {
+              const ativo = estaEm(n);
               return (
                 <Link
                   key={n.href}
@@ -118,7 +146,7 @@ export function AppHeader() {
                   title={n.label}
                   aria-current={ativo ? "page" : undefined}
                   className={cn(
-                    "group relative flex h-9 items-center gap-2 rounded-full px-3 text-sm transition-colors duration-200",
+                    "group relative flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm transition-colors duration-200",
                     ativo
                       ? "text-white"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -146,9 +174,60 @@ export function AppHeader() {
                 </Link>
               );
             })}
+            {extras.length > 0 && (
+              <div ref={maisRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMaisAberto((v) => !v)}
+                  aria-expanded={maisAberto}
+                  aria-haspopup="menu"
+                  className={cn(
+                    "group relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm transition-colors duration-200",
+                    extraAtivo ? "text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  )}
+                >
+                  {extraAtivo && (
+                    <motion.span
+                      layoutId="menu-ativo"
+                      className="absolute inset-0 rounded-full bg-carbon-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_14px_-6px_rgba(31,36,33,0.55)]"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative">Mais</span>
+                  <ChevronDown
+                    className={cn("relative size-3.5 transition-transform duration-200", maisAberto && "rotate-180")}
+                  />
+                </button>
+                {maisAberto && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-2xl border border-foreground/[0.08] bg-card p-1.5 shadow-[0_1px_2px_rgba(31,36,33,0.06),0_16px_36px_-14px_rgba(31,36,33,0.35)]"
+                  >
+                    {extras.map((n) => {
+                      const ativo = estaEm(n);
+                      return (
+                        <Link
+                          key={n.href}
+                          href={n.href}
+                          role="menuitem"
+                          aria-current={ativo ? "page" : undefined}
+                          className={cn(
+                            "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors",
+                            ativo ? "bg-carbon-900 text-white" : "text-foreground hover:bg-secondary",
+                          )}
+                        >
+                          <n.icon className={cn("size-4", ativo ? "text-[#4cc488]" : "text-muted-foreground")} />
+                          {n.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <CentralAvisos />
           <Link
             href="/perfil"
@@ -169,8 +248,9 @@ export function AppHeader() {
               </span>
             )}
           </Link>
-          <Button variant="outline" size="sm" onClick={deslogar}>
-            <LogOut className="size-4" /> Sair
+          <Button variant="outline" size="sm" onClick={deslogar} aria-label="Sair" title="Sair">
+            <LogOut className="size-4" />
+            <span className="hidden xl:inline">Sair</span>
           </Button>
         </div>
       </div>
