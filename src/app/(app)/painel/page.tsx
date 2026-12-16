@@ -2,7 +2,24 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Calculator, PlusCircle, Search, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  BellRing,
+  Boxes,
+  Building2,
+  Calculator,
+  ChevronRight,
+  CreditCard,
+  Crown,
+  MessageSquare,
+  PackageCheck,
+  PlusCircle,
+  Search,
+  Sparkles,
+  Star,
+  Truck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import {
@@ -20,6 +37,7 @@ import {
 } from "@/features/fretes/services/frete-service";
 import { isPremium, nomePro, rotuloDoPlano } from "@/config/planos";
 import type { FreteDoc } from "@/types";
+import { paraMs } from "@/lib/assinaturas/vencimento";
 import { EsqueletoGradeFretes } from "@/components/shared/esqueletos";
 
 export default function PainelPage() {
@@ -60,8 +78,28 @@ export default function PainelPage() {
   const finalizados = fretes?.filter((f) => f.status === "finalizado").length ?? 0;
   const realizados = fretes?.length ?? 0;
   const media = motorista?.avaliacaoMedia
-    ? motorista.avaliacaoMedia.toFixed(1)
+    ? motorista.avaliacaoMedia.toFixed(1).replace(".", ",")
     : "—";
+
+  // Comparação deste mês com o mês anterior (pela data da última atualização do frete).
+  function tendenciaMensal(lista: FreteDoc[]): Indicador["tendencia"] {
+    const agora = new Date();
+    const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+    const inicioAnterior = new Date(agora.getFullYear(), agora.getMonth() - 1, 1).getTime();
+    let este = 0;
+    let anterior = 0;
+    for (const f of lista) {
+      const ms = paraMs(f.atualizadoEm) ?? 0;
+      if (ms >= inicioMes) este++;
+      else if (ms >= inicioAnterior) anterior++;
+    }
+    if (anterior > 0) {
+      const pct = Math.round(((este - anterior) / anterior) * 100);
+      return { valor: `${pct >= 0 ? "+" : ""}${pct}%`, texto: "vs. mês anterior", positiva: pct >= 0 };
+    }
+    if (este > 0) return { valor: `+${este}`, texto: "este mês", positiva: true };
+    return undefined;
+  }
 
   const recentes = (
     ehMotorista ? (fretes ?? []) : (fretes ?? []).filter((f) => f.status === "ativo")
@@ -72,17 +110,21 @@ export default function PainelPage() {
         {
           rotulo: "Fretes realizados",
           valor: n(realizados),
+          icone: PackageCheck,
+          tendencia: fretes ? tendenciaMensal(fretes) : undefined,
           href: "/realizados",
           acao: "Ver histórico",
         },
         {
           rotulo: "Avaliação média",
           valor: media,
+          icone: Star,
           sub: `${motorista?.totalAvaliacoes ?? 0} avaliações`,
         },
         {
           rotulo: "Mensagens novas",
           valor: String(naoLidas),
+          icone: MessageSquare,
           aoVivo: naoLidas > 0,
           href: "/mensagens",
           acao: "Abrir conversas",
@@ -92,6 +134,7 @@ export default function PainelPage() {
         {
           rotulo: "Fretes ativos",
           valor: n(ativos),
+          icone: Boxes,
           aoVivo: ativos > 0,
           href: "/meus-fretes",
           acao: "Ver meus fretes",
@@ -99,12 +142,15 @@ export default function PainelPage() {
         {
           rotulo: "Finalizados",
           valor: n(finalizados),
+          icone: PackageCheck,
+          tendencia: fretes ? tendenciaMensal(fretes.filter((f) => f.status === "finalizado")) : undefined,
           href: "/meus-fretes",
           acao: "Baixar relatório",
         },
         {
           rotulo: "Mensagens novas",
           valor: String(naoLidas),
+          icone: MessageSquare,
           aoVivo: naoLidas > 0,
           href: "/mensagens",
           acao: "Abrir conversas",
@@ -118,22 +164,36 @@ export default function PainelPage() {
       {/* Cabeçalho: quem é e o que fazer agora */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span>{ehMotorista ? "Motorista" : "Cliente"}</span>
-            <span aria-hidden className="text-foreground/25">/</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/10 bg-card px-3 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(31,36,33,0.06)]">
+              {ehMotorista ? (
+                <Truck className="size-4 text-trajetto" />
+              ) : (
+                <Building2 className="size-4 text-trajetto" />
+              )}
+              {ehMotorista ? "Motorista" : "Cliente"}
+            </span>
             {premium ? (
-              <span className="selo-premium rounded-md px-1.5 py-0.5 text-[11px] font-semibold">
+              <span className="selo-premium inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold">
+                <Crown className="size-4" />
                 {rotuloDoPlano(perfil.plano, perfil.tipoConta)}
               </span>
             ) : (
-              <span>Plano Gratuito</span>
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/10 bg-card px-3 text-sm font-medium text-foreground shadow-[0_1px_2px_rgba(31,36,33,0.06)]">
+                <BadgeCheck className="size-4 text-muted-foreground" />
+                Plano Gratuito
+              </span>
             )}
-            <span aria-hidden className="text-foreground/25">/</span>
-            <Link href="/assinatura" className="underline-offset-4 hover:text-foreground hover:underline">
+            <Link
+              href="/assinatura"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-trajetto/10 px-3 text-sm font-semibold text-trajetto transition-colors hover:bg-trajetto hover:text-white"
+            >
+              <CreditCard className="size-4" />
               Gerenciar assinatura
+              <ChevronRight className="size-3.5" />
             </Link>
-          </p>
-          <h1 className="mt-2 truncate font-display text-3xl font-medium tracking-tight sm:text-4xl">
+          </div>
+          <h1 className="mt-3 truncate font-display text-3xl font-medium tracking-tight sm:text-4xl">
             {perfil.nomeCompleto}
           </h1>
           <p className="mt-1 text-muted-foreground">
