@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const agora = new Date();
   const fixas: MetadataRoute.Sitemap = [
     { url: SITE, lastModified: agora, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE}/rodovias`, lastModified: agora, changeFrequency: "hourly", priority: 0.9 },
     { url: `${SITE}/cadastro`, lastModified: agora, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/entrar`, lastModified: agora, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE}/termos`, lastModified: agora, changeFrequency: "yearly", priority: 0.2 },

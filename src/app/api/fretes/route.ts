@@ -6,6 +6,7 @@ import { regrasDoPlano } from "@/config/planos";
 import { planoEfetivo } from "@/lib/assinaturas/vencimento";
 import { publicarFreteSchema } from "@/lib/validations";
 import { avisarMotoristasDaRota, varrerFilaDeAlertas } from "@/lib/alertas/enviar";
+import { varrerAvisosDnit } from "@/lib/rodovias/dnit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ function dataColetaTimestamp(iso: string): Timestamp {
 export async function POST(req: NextRequest) {
   // Aproveita a visita para soltar os alertas de frete que estavam na fila.
   after(varrerFilaDeAlertas);
+  after(varrerAvisosDnit);
   try {
     // 1) Autentica.
     const authHeader = req.headers.get("authorization") ?? "";

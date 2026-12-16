@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { enviarAlertasPendentes } from "@/lib/alertas/enviar";
+import { atualizarAvisosDnit } from "@/lib/rodovias/dnit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,5 +16,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
   const enviados = await enviarAlertasPendentes();
-  return NextResponse.json({ ok: true, enviados });
+  const avisosRodovia = await atualizarAvisosDnit().catch(() => 0);
+  return NextResponse.json({ ok: true, enviados, avisosRodovia });
 }

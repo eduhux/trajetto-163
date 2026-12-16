@@ -3,6 +3,7 @@ import { varrerFilaDeAlertas } from "@/lib/alertas/enviar";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import { selosAtivos } from "@/lib/selo/selo";
+import { varrerAvisosDnit } from "@/lib/rodovias/dnit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   // Aproveita a visita para soltar os alertas de frete que estavam na fila.
   after(varrerFilaDeAlertas);
+  after(varrerAvisosDnit);
   try {
     const authHeader = req.headers.get("authorization") ?? "";
     const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

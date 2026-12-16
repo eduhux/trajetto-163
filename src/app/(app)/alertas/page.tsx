@@ -158,6 +158,12 @@ function MinhasRotas() {
         Quando sair um frete numa dessas rotas, você recebe o aviso na hora. Deixe a cidade em branco para
         qualquer cidade do estado.
       </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Você também recebe os avisos de interdição do DNIT nos estados de saída e de chegada das suas rotas.{" "}
+        <Link href="/rodovias" className="text-trajetto underline-offset-4 hover:underline">
+          Ver rodovias interditadas
+        </Link>
+      </p>
       {limite < 6 && (
         <p className="mt-2 text-xs text-muted-foreground">
           No gratuito são {limite} rotas. Com o{" "}

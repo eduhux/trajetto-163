@@ -22,6 +22,7 @@ export const COLLECTIONS = {
   suporte: "suporte", // conversas de suporte com a equipe (só servidor)
   selos: "selos", // pedidos e aprovações do Selo Profissional (só servidor)
   pagamentos: "pagamentos", // pagamentos avulsos, como o impulso de frete (só servidor)
+  avisosRodovias: "avisos_rodovias", // alertas do DNIT para o portal de rodovias (só servidor)
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];

@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  TrafficCone,
   LogOut,
   PlusCircle,
   Search,
@@ -45,6 +46,7 @@ export function AppHeader() {
         { href: "/fretes", label: "Buscar fretes", icon: Search },
         { href: "/viagens", label: "Viagens", icon: Truck },
         { href: "/disponivel", label: "Estou vazio", icon: Navigation },
+        { href: "/rodovias", label: "Rodovias", icon: TrafficCone },
         { href: "/realizados", label: "Fretes realizados", icon: PackageCheck },
         { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"] },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },

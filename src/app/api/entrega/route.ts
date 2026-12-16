@@ -7,6 +7,7 @@ import { COLLECTIONS } from "@/lib/firebase/collections";
 import { ETAPAS, type EtapaEntrega } from "@/lib/entregas/etapas";
 import { paraMs } from "@/lib/assinaturas/vencimento";
 import { avisar } from "@/lib/alertas/enviar";
+import { varrerAvisosDnit } from "@/lib/rodovias/dnit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -183,6 +184,7 @@ const MAX_TRILHA = 150;
 export async function PUT(req: NextRequest) {
   // Aproveita a visita para soltar os alertas de frete que estavam na fila.
   after(varrerFilaDeAlertas);
+  after(varrerAvisosDnit);
   try {
     const corpo = (await req.json().catch(() => ({}))) as {
       conversaId?: string;

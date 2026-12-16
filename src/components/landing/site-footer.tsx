@@ -9,6 +9,7 @@ const COLS = [
       { href: "/#como-funciona", label: "Como funciona" },
       { href: "/#recursos", label: "Recursos" },
       { href: "/#planos", label: "Planos" },
+      { href: "/rodovias", label: "Rodovias interditadas" },
     ],
   },
   {
