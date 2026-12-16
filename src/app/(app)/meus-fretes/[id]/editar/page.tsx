@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoFormulario } from "@/components/shared/esqueletos";
 import { PublicarFreteForm } from "@/features/fretes/components/publicar-frete-form";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { buscarFrete } from "@/features/fretes/services/frete-service";
@@ -24,7 +24,7 @@ export default function EditarFretePage() {
   }, [freteId]);
 
   if (!perfil || frete === undefined) {
-    return <TelaCarregando texto="Carregando frete..." />;
+    return <EsqueletoFormulario />;
   }
 
   const podeEditar =

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { BarraFiltro, Vazio } from "./comuns";
 import { combina } from "@/features/admin/lib/dados";
+import { EsqueletoLinhas } from "@/components/shared/esqueletos";
 
 interface Conversa {
   uid: string;
@@ -149,7 +150,13 @@ export function AbaSuporte({ onMudou }: { onMudou?: (abertas: number) => void })
         </div>
 
         <div className="max-h-[55vh] space-y-3 overflow-y-auto p-4">
-          {msgs.length === 0 && <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />}
+          {msgs.length === 0 && (
+            <div aria-hidden className="space-y-3">
+              <div className="esqueleto h-10 w-56 rounded-2xl" />
+              <div className="flex justify-end"><div className="esqueleto h-10 w-44 rounded-2xl" /></div>
+              <div className="esqueleto h-10 w-64 max-w-full rounded-2xl" />
+            </div>
+          )}
           {msgs.map((m) => (
             <div key={m.id} className={cn("flex", m.autor === "admin" ? "justify-end" : "justify-start")}>
               <div
@@ -225,9 +232,7 @@ export function AbaSuporte({ onMudou }: { onMudou?: (abertas: number) => void })
         total={filtradas.length}
       />
       {lista === null ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
-        </div>
+        <EsqueletoLinhas quantidade={4} />
       ) : filtradas.length === 0 ? (
         <Vazio>{filtro === "aberto" ? "Ninguém esperando resposta." : "Nenhuma conversa de suporte ainda."}</Vazio>
       ) : (

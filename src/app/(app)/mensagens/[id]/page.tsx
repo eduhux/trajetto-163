@@ -12,7 +12,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, Loader2, Package, Paperclip, SendHorizonal, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoChat } from "@/components/shared/esqueletos";
 import { formatCurrencyBRL } from "@/lib/utils";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { MensagemBolha } from "@/features/chat/components/mensagem-bolha";
@@ -110,7 +110,7 @@ export default function ConversaPage() {
       </main>
     );
   }
-  if (!conversa) return <TelaCarregando texto="Abrindo conversa..." />;
+  if (!conversa) return <EsqueletoChat />;
 
   const outroUid = conversa.participantes.find((p) => p !== perfil.uid) ?? "";
   const nomeOutro = conversa.metaParticipantes?.[outroUid]?.nome ?? "Usuário";

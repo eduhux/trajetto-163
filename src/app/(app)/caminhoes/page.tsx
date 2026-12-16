@@ -16,6 +16,7 @@ import { IconeWhatsapp } from "@/features/fretes/components/botao-whatsapp";
 import { Denunciar } from "@/features/denuncias/denunciar";
 import { CARROCERIAS, ROTULO_VEICULO, VEICULOS_DISPONIVEL } from "@/config/disponibilidade";
 import { ESTADOS } from "@/types";
+import { EsqueletoGradeCards } from "@/components/shared/esqueletos";
 
 interface Anuncio {
   id: string;
@@ -159,9 +160,7 @@ export default function CaminhoesPage() {
       </div>
 
       {lista === null ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
-        </div>
+        <EsqueletoGradeCards />
       ) : filtrados.length === 0 ? (
         <EstadoVazio
           icone={Truck}

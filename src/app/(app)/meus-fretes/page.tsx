@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { PlusCircle, Inbox, Pencil, XCircle, Loader2, Crown, FileDown, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoGradeFretes } from "@/components/shared/esqueletos";
 import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { FreteCard } from "@/features/fretes/components/frete-card";
@@ -180,7 +180,7 @@ export default function MeusFretesPage() {
       })()}
 
       {fretes === null ? (
-        <TelaCarregando texto="Carregando seus fretes..." />
+        <EsqueletoGradeFretes />
       ) : fretes.length === 0 ? (
         <EstadoVazio
           icone={Inbox}

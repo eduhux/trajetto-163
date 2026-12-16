@@ -6,7 +6,7 @@ import { Repeat } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { PublicarFreteForm } from "@/features/fretes/components/publicar-frete-form";
 import { buscarFrete } from "@/features/fretes/services/frete-service";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoFormulario } from "@/components/shared/esqueletos";
 import type { FreteDoc } from "@/types";
 
 function Conteudo() {
@@ -38,7 +38,7 @@ function Conteudo() {
           precisam enviar carga. Use a busca para encontrar cargas disponíveis.
         </div>
       ) : modelo === undefined ? (
-        <TelaCarregando />
+        <div className="mt-6"><EsqueletoFormulario comCabecalho={false} /></div>
       ) : (
         <>
           {modelo && (
@@ -58,7 +58,7 @@ function Conteudo() {
 
 export default function PublicarPage() {
   return (
-    <Suspense fallback={<TelaCarregando />}>
+    <Suspense fallback={<EsqueletoFormulario />}>
       <Conteudo />
     </Suspense>
   );

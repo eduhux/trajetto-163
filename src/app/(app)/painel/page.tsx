@@ -20,6 +20,7 @@ import {
 } from "@/features/fretes/services/frete-service";
 import { isPremium, nomePro, rotuloDoPlano } from "@/config/planos";
 import type { FreteDoc } from "@/types";
+import { EsqueletoGradeFretes } from "@/components/shared/esqueletos";
 
 export default function PainelPage() {
   const { perfil, motorista } = useAuth();
@@ -200,6 +201,13 @@ export default function PainelPage() {
       </div>
 
       {/* Fretes ativos / atividade recente */}
+      {carregando && (
+        <section className="mt-8">
+          <div className="esqueleto mb-4 h-6 w-48" />
+          <EsqueletoGradeFretes quantidade={3} className="mt-0" />
+        </section>
+      )}
+
       {recentes.length > 0 && (
         <section className="mt-8">
           <div className="mb-4 flex items-center justify-between gap-4">

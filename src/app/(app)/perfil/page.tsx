@@ -6,7 +6,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useAuthStore } from "@/stores";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoPerfil } from "@/components/shared/esqueletos";
 import { EditarPerfilDialog } from "@/features/auth/components/editar-perfil-dialog";
 import { ExcluirContaDialog } from "@/features/auth/components/excluir-conta-dialog";
 import {
@@ -22,7 +22,7 @@ export default function PerfilPage() {
   const [editarAberto, setEditarAberto] = useState(false);
   const [excluirAberto, setExcluirAberto] = useState(false);
 
-  if (!perfil) return <TelaCarregando texto="Carregando perfil..." />;
+  if (!perfil) return <EsqueletoPerfil />;
   const u = perfil; // referencia não-nula para uso nos handlers async
 
   const ehCarreteiro = perfil.tipoConta === "motorista";

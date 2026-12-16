@@ -9,7 +9,6 @@ import {
   Weight,
   Route,
   Star,
-  Loader2,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -80,8 +79,24 @@ export function ReputacaoDialog({
         </DialogTitle>
 
         {carregando ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader2 className="size-5 animate-spin" />
+          <div role="status" className="py-4">
+            <span className="sr-only">Carregando</span>
+            <div className="flex items-center gap-4">
+              <div className="esqueleto size-14 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <div className="esqueleto h-5 w-40" />
+                <div className="esqueleto h-3.5 w-28" />
+              </div>
+            </div>
+            <div className="mt-6 grid grid-cols-3 gap-3">
+              <div className="esqueleto h-16 rounded-xl" />
+              <div className="esqueleto h-16 rounded-xl" />
+              <div className="esqueleto h-16 rounded-xl" />
+            </div>
+            <div className="mt-5 space-y-2">
+              <div className="esqueleto h-3 w-full" />
+              <div className="esqueleto h-3 w-4/5" />
+            </div>
           </div>
         ) : !user ? (
           <p className="py-10 text-center text-sm text-muted-foreground">

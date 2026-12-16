@@ -13,6 +13,7 @@ import { desligarPush, estadoPush, ligarPush, type EstadoPush } from "@/features
 import type { EstadoUF } from "@/types";
 import { ESTADOS } from "@/types";
 import { cn } from "@/lib/utils";
+import { EsqueletoItensLista } from "@/components/shared/esqueletos";
 
 interface Rota {
   id: string;
@@ -168,7 +169,7 @@ function MinhasRotas() {
       )}
 
       <ul className="mt-4 space-y-2">
-        {rotas === null && <li className="text-sm text-muted-foreground">Carregando…</li>}
+        {rotas === null && <EsqueletoItensLista />}
         {rotas?.length === 0 && (
           <li className="rounded-xl border border-dashed border-foreground/15 px-4 py-5 text-center text-sm text-muted-foreground">
             Nenhuma rota ainda. Comece pela que você mais roda, e salve a volta também.

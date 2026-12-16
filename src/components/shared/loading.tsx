@@ -1,10 +1,6 @@
-import { Loader2 } from "lucide-react";
+import { EsqueletoPaginaApp } from "@/components/shared/esqueletos";
 
-export function TelaCarregando({ texto = "Carregando..." }: { texto?: string }) {
-  return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-muted-foreground">
-      <Loader2 className="size-6 animate-spin text-trajetto" />
-      <p className="text-sm">{texto}</p>
-    </div>
-  );
+/** Carregamento genérico de página: mostra o esqueleto do layout. */
+export function TelaCarregando(_props: { texto?: string }) {
+  return <EsqueletoPaginaApp />;
 }

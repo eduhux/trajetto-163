@@ -115,7 +115,7 @@ export function PrecoReferencia({
           </dt>
           <dd className="tabular font-mono font-medium">
             {faixa === null
-              ? "…"
+              ? <span className="esqueleto inline-block h-3.5 w-28 align-middle" aria-label="Carregando" />
               : faixa.qtd >= 2
                 ? `${formatCurrencyBRL(faixa.min)} a ${formatCurrencyBRL(faixa.max)}`
                 : "ainda poucos dados"}

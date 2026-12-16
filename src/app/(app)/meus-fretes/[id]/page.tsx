@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Pencil, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoDetalheFrete } from "@/components/shared/esqueletos";
 import { FreteCard } from "@/features/fretes/components/frete-card";
 import { BotaoCompartilhar } from "@/components/shared/botao-compartilhar";
 import { BotaoConcluirFrete } from "@/features/avaliacoes/components/botao-concluir-frete";
@@ -54,7 +54,7 @@ export default function VerFretePage() {
   }
 
   if (!perfil || frete === undefined) {
-    return <TelaCarregando texto="Carregando frete..." />;
+    return <EsqueletoDetalheFrete />;
   }
 
   if (!frete || frete.clienteUid !== perfil.uid) {

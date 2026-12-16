@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Navigation, Search, Truck, Undo2 } from "lucide-react";
+import { Navigation, Search, Truck, Undo2 } from "lucide-react";
 import { listarFretesAtivos } from "@/features/fretes/services/frete-service";
 import type { FreteDoc } from "@/types";
 import { auth } from "@/lib/firebase/client";
@@ -12,6 +12,7 @@ import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { AcompanhamentoEntrega } from "@/features/entregas/acompanhamento";
 import { IconeWhatsapp } from "@/features/fretes/components/botao-whatsapp";
+import { EsqueletoListaCards } from "@/components/shared/esqueletos";
 
 interface Viagem {
   freteId: string;
@@ -42,7 +43,7 @@ function FreteDeVolta({ v, ativos }: { v: Viagem; ativos: FreteDoc[] | null }) {
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
         {ativos === null
-          ? "Procurando fretes…"
+          ? <span className="esqueleto inline-block h-3.5 w-64 max-w-full align-middle" aria-label="Procurando fretes" />
           : daCidade.length
             ? `${daCidade.length} ${daCidade.length === 1 ? "frete sai" : "fretes saem"} de ${v.cidadeDestino} e ${doEstado.length} do ${v.ufDestino} agora.`
             : doEstado.length
@@ -104,9 +105,7 @@ export default function ViagensPage() {
       />
 
       {viagens === null ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
-        </div>
+        <EsqueletoListaCards />
       ) : viagens.length === 0 ? (
         <EstadoVazio
           icone={Truck}

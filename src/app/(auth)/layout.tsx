@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/shared/logo";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoAuth } from "@/components/shared/esqueletos";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 /** Layout das telas de auth. Roteia conforme o estado de login. */
@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     }
   }, [carregando, autenticado, cadastroCompleto, pathname, router]);
 
-  if (carregando) return <TelaCarregando />;
+  if (carregando) return <EsqueletoAuth />;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center px-5 py-12">

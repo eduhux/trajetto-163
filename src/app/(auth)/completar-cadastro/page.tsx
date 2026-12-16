@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoFormulario } from "@/components/shared/esqueletos";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CompletarCadastroForm } from "@/features/auth/components/completar-cadastro-form";
 
@@ -14,7 +14,7 @@ export default function CompletarCadastroPage() {
     if (!carregando && !autenticado) router.replace("/entrar");
   }, [carregando, autenticado, router]);
 
-  if (carregando || !autenticado) return <TelaCarregando />;
+  if (carregando || !autenticado) return <EsqueletoFormulario campos={5} comCabecalho={false} />;
 
   return (
     <div className="space-y-6">

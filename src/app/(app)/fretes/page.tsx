@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { registrarVistos } from "@/features/fretes/lib/vistos";
 import { PackageSearch, SearchX } from "lucide-react";
 import { Timestamp } from "firebase/firestore";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoGradeFretes } from "@/components/shared/esqueletos";
 import { CabecalhoPagina } from "@/components/shared/cabecalho-pagina";
 import { EstadoVazio } from "@/components/shared/estado-vazio";
 import { FreteCard } from "@/features/fretes/components/frete-card";
@@ -160,7 +160,7 @@ export default function FretesPage() {
       />
 
       {todos === null ? (
-        <TelaCarregando texto="Buscando fretes..." />
+        <EsqueletoGradeFretes />
       ) : todos.length === 0 ? (
         <EstadoVazio
           icone={PackageSearch}
@@ -207,8 +207,8 @@ export default function FretesPage() {
                 ))}
               </div>
               {temMais && (
-                <div ref={sentinelaRef} className="py-8 text-center text-sm text-muted-foreground">
-                  Carregando mais...
+                <div ref={sentinelaRef} className="pt-4">
+                  <EsqueletoGradeFretes quantidade={3} className="mt-0" />
                 </div>
               )}
             </>

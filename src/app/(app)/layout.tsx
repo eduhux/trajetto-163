@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoApp } from "@/components/shared/esqueletos";
 import { AppHeader } from "@/components/shared/app-header";
 import { UpgradeModal } from "@/features/fretes/components/upgrade-modal";
 import { NotificacoesChat } from "@/features/chat/components/notificacoes-chat";
@@ -25,7 +25,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }, [carregando, autenticado, cadastroCompleto, router]);
 
   if (carregando || !autenticado || !cadastroCompleto) {
-    return <TelaCarregando />;
+    return <EsqueletoApp />;
   }
 
   return (

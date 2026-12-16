@@ -30,7 +30,7 @@ import { ESTADOS } from "@/types";
 
 const MapaRota = dynamic(() => import("@/features/custos/mapa-rota").then((m) => m.MapaRota), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-secondary" />,
+  loading: () => <div className="esqueleto h-full w-full rounded-none" />,
 });
 
 interface Rota {

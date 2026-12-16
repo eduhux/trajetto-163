@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { SeloVerificado } from "@/components/shared/selo-verificado";
 import { SeloProfissional } from "@/components/shared/selo-profissional";
 import { IconeWhatsapp } from "./botao-whatsapp";
+import { EsqueletoLinhas } from "@/components/shared/esqueletos";
 
 interface Interessado {
   uid: string;
@@ -120,9 +121,7 @@ export function InteressadosDialog({
           </DialogDescription>
 
           {lista === null ? (
-            <div className="flex justify-center py-10">
-              <Loader2 className="size-5 animate-spin text-muted-foreground" />
-            </div>
+            <EsqueletoLinhas quantidade={3} className="mt-2" />
           ) : lista.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               Ninguém chamou ainda. Os motoristas da rota já receberam o aviso do frete.

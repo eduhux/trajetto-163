@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoAdmin } from "@/components/shared/esqueletos";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import {
@@ -123,7 +123,7 @@ export default function AdminPage() {
       </div>
 
       {!dados && !erro ? (
-        <TelaCarregando />
+        <EsqueletoAdmin />
       ) : erro && !dados ? (
         <p className="py-10 text-center text-destructive">{erro}</p>
       ) : (

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MessageSquare } from "lucide-react";
-import { TelaCarregando } from "@/components/shared/loading";
+import { EsqueletoLinhas } from "@/components/shared/esqueletos";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { escutarConversas } from "@/features/chat/services/chat-service";
 import { Timestamp } from "firebase/firestore";
@@ -38,7 +38,7 @@ export default function MensagensPage() {
       <p className="mt-1 text-muted-foreground">Suas conversas sobre fretes.</p>
 
       {conversas === null ? (
-        <TelaCarregando texto="Carregando conversas..." />
+        <EsqueletoLinhas className="mt-6" />
       ) : conversas.length === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center text-muted-foreground">
           <MessageSquare className="size-8 text-trajetto" />
