@@ -241,8 +241,9 @@ export default async function RodoviasPage({ searchParams }: { searchParams: Pro
             Defesa Civil (IDAP)
           </a>
           . A lista é conferida sozinha a cada 15 minutos. Um aviso de interdição pode já ter sido resolvido: confira o
-          aviso completo e as orientações da PRF antes de sair. Rodovias estaduais entram pelos alertas da Defesa Civil;
-          trechos de outras concessionárias ainda não entram aqui.
+          aviso completo e as orientações da PRF antes de sair. Os alertas da Defesa Civil avisam de chuva forte,
+          alagamento e outros riscos na região; bloqueios de rodovias estaduais e de outras concessionárias ainda não
+          entram aqui.
         </p>
       </main>
       <SiteFooter />
