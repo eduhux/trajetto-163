@@ -15,7 +15,7 @@ const INTERVALO_MS = 15 * 60_000;
 /** Avisos mais velhos que isso saem do portal. */
 export const DIAS_NO_PORTAL = 10;
 
-export type TipoAviso = "interdicao" | "parcial" | "restricao" | "obras" | "liberado" | "aviso";
+export type TipoAviso = "interdicao" | "parcial" | "restricao" | "obras" | "liberado" | "aviso" | "defesa_civil";
 
 export interface AvisoRodovia {
   id: string;
@@ -25,6 +25,13 @@ export interface AvisoRodovia {
   rodovias: string[];
   tipo: TipoAviso;
   publicadoMs: number;
+  /** "DNIT", "Motiva Pantanal" ou "Defesa Civil". */
+  fonte?: string;
+  /** Detalhe do aviso, quando a fonte traz (desvio, km, orientação). */
+  descricao?: string;
+  /** Alertas da Defesa Civil: gravidade e validade. */
+  gravidade?: string;
+  expiraMs?: number;
 }
 
 const semAcento = (s: string) =>
@@ -115,10 +122,11 @@ const ROTULO_ALERTA: Record<TipoAviso, string> = {
   obras: "Obras",
   liberado: "Liberado",
   aviso: "Aviso",
+  defesa_civil: "Alerta da Defesa Civil",
 };
 
 /** Motoristas com rota que começa ou termina no estado do aviso. */
-async function motoristasDoEstado(uf: EstadoUF) {
+export async function motoristasDoEstado(uf: EstadoUF) {
   const col = getAdminDb().collection(COLLECTIONS.rotasMotorista);
   const [a, b] = await Promise.all([
     col.where("ufOrigem", "==", uf).limit(1000).get(),
@@ -128,12 +136,12 @@ async function motoristasDoEstado(uf: EstadoUF) {
 }
 
 /** Avisa no celular. Obras genéricas e avisos sem estado não geram notificação. */
-async function notificar(aviso: AvisoRodovia) {
-  if (!aviso.uf || aviso.tipo === "obras" || aviso.tipo === "aviso") return;
+export async function notificar(aviso: AvisoRodovia) {
+  if (!aviso.uf || aviso.tipo === "obras" || aviso.tipo === "aviso" || aviso.tipo === "liberado") return;
   const uids = await motoristasDoEstado(aviso.uf);
   if (!uids.length) return;
   await avisar(uids, {
-    titulo: `${ROTULO_ALERTA[aviso.tipo]} na rodovia (${aviso.uf})`,
+    titulo: aviso.tipo === "defesa_civil" ? `Alerta da Defesa Civil (${aviso.uf})` : `${ROTULO_ALERTA[aviso.tipo]} na rodovia (${aviso.uf})`,
     corpo: aviso.titulo,
     href: `/rodovias?uf=${aviso.uf}`,
   });
@@ -188,18 +196,25 @@ export async function atualizarAvisosDnit(forcar = false): Promise<number> {
   return novos.length;
 }
 
-/** Avisos dos últimos dias, do mais novo para o mais velho. */
+/** Avisos dos últimos dias e ocorrências ainda ativas, do mais novo para o mais velho. */
 export async function listarAvisos(uf?: EstadoUF | null): Promise<AvisoRodovia[]> {
+  const col = getAdminDb().collection(COLLECTIONS.avisosRodovias);
   const desde = Timestamp.fromMillis(Date.now() - DIAS_NO_PORTAL * 24 * 3600_000);
-  const snap = await getAdminDb()
-    .collection(COLLECTIONS.avisosRodovias)
-    .where("publicadoEm", ">=", desde)
-    .orderBy("publicadoEm", "desc")
-    .limit(200)
-    .get();
-  const todos = snap.docs.map((d) => {
+  const [recentes, ativos] = await Promise.all([
+    col.where("publicadoEm", ">=", desde).orderBy("publicadoEm", "desc").limit(300).get(),
+    col.where("ativo", "==", true).limit(200).get(),
+  ]);
+  const vistos = new Set<string>();
+  const agora = Date.now();
+  const todos: AvisoRodovia[] = [];
+  for (const d of [...ativos.docs, ...recentes.docs]) {
+    if (vistos.has(d.id)) continue;
+    vistos.add(d.id);
     const x = d.data();
-    return {
+    // Ocorrência da concessionária que já saiu do ar aparece como liberação; alerta vencido some.
+    if (x.ativo === false && x.tipo !== "liberado") continue;
+    if (typeof x.expiraMs === "number" && x.expiraMs < agora) continue;
+    todos.push({
       id: d.id,
       titulo: x.titulo,
       url: x.url,
@@ -207,19 +222,60 @@ export async function listarAvisos(uf?: EstadoUF | null): Promise<AvisoRodovia[]
       rodovias: x.rodovias ?? [],
       tipo: x.tipo,
       publicadoMs: x.publicadoMs,
-    } as AvisoRodovia;
-  });
+      fonte: x.fonte ?? "DNIT",
+      descricao: x.descricao ?? undefined,
+      gravidade: x.gravidade ?? undefined,
+      expiraMs: x.expiraMs ?? undefined,
+    });
+  }
+  todos.sort((a, b) => b.publicadoMs - a.publicadoMs);
   return uf ? todos.filter((a) => a.uf === uf) : todos;
 }
 
 let ultimaChamada = 0;
 
-/** Atualiza sem atrasar quem fez o pedido. No máximo uma tentativa por minuto por servidor. */
+/**
+ * Atualiza todas as fontes (DNIT, Motiva Pantanal e Defesa Civil) sem atrasar
+ * quem fez o pedido. No máximo uma tentativa por minuto por servidor; cada
+ * fonte ainda respeita o próprio intervalo de 15 minutos.
+ */
 export function varrerAvisosDnit() {
   if (Date.now() - ultimaChamada < 60_000) return Promise.resolve(0);
   ultimaChamada = Date.now();
-  return atualizarAvisosDnit().catch((e) => {
-    console.error("Erro ao ler avisos do DNIT:", e);
-    return 0;
+  return atualizarTodasFontes().then((r) => r.dnit + r.motiva + r.defesaCivil);
+}
+
+/** Lê as três fontes, cada uma no seu ritmo. Uma fonte com erro não trava as outras. */
+export async function atualizarTodasFontes(forcar = false) {
+  const { atualizarMotiva } = await import("./motiva");
+  const { atualizarDefesaCivil } = await import("./defesa-civil");
+  const seguro = (nome: string, p: Promise<number>) =>
+    p.catch((e) => {
+      console.error(`Erro ao ler avisos (${nome}):`, e);
+      return -1;
+    });
+  const [dnit, motiva, defesaCivil] = await Promise.all([
+    seguro("DNIT", atualizarAvisosDnit(forcar)),
+    seguro("Motiva", atualizarMotiva(forcar)),
+    seguro("Defesa Civil", atualizarDefesaCivil(forcar)),
+  ]);
+  return { dnit, motiva, defesaCivil };
+}
+
+/**
+ * Reserva a vez de uma fonte: devolve null se ela foi lida há menos de 15 min,
+ * senão true na primeira leitura de todas e false nas seguintes.
+ */
+export async function reservarLeitura(metaId: string, forcar = false): Promise<boolean | null> {
+  const db = getAdminDb();
+  const metaRef = db.collection("config").doc(metaId);
+  return db.runTransaction(async (tx) => {
+    const meta = await tx.get(metaRef);
+    const ultima = (meta.data()?.lidoEm as Timestamp | undefined)?.toMillis() ?? 0;
+    if (!forcar && Date.now() - ultima < INTERVALO_MS) return null;
+    tx.set(metaRef, { lidoEm: Timestamp.now() }, { merge: true });
+    return !meta.exists;
   });
 }
+
+export { decodificar, baixar };
