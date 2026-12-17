@@ -278,4 +278,12 @@ export async function reservarLeitura(metaId: string, forcar = false): Promise<b
   });
 }
 
+/** Fonte que falhou: deixa tentar de novo em cerca de 1 minuto, em vez de 15. */
+export async function liberarNovaTentativa(metaId: string, detalhe: string) {
+  await getAdminDb()
+    .collection("config")
+    .doc(metaId)
+    .set({ lidoEm: Timestamp.fromMillis(Date.now() - INTERVALO_MS + 60_000), erro: detalhe, erroEm: Timestamp.now() }, { merge: true });
+}
+
 export { decodificar, baixar };

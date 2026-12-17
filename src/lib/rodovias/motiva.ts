@@ -6,7 +6,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
-import { notificar, reservarLeitura, type AvisoRodovia, type TipoAviso } from "./dnit";
+import { liberarNovaTentativa, notificar, reservarLeitura, type AvisoRodovia, type TipoAviso } from "./dnit";
 
 export const PAGINA_MOTIVA = "https://rodovias.motiva.com.br/pantanal/";
 const API = "https://rodovias.motiva.com.br/bin/mapConcession/?action=home&id=msvia";
@@ -93,7 +93,10 @@ export async function atualizarMotiva(forcar = false): Promise<number> {
 
   const atuais = await baixarOcorrencias();
   // Resposta estranha: não mexe em nada, para não "liberar" pista fechada por engano.
-  if (!atuais) return -1;
+  if (!atuais) {
+    await liberarNovaTentativa("rodovias_motiva", "resposta inesperada");
+    return -1;
+  }
 
   const db = getAdminDb();
   const col = db.collection(COLLECTIONS.avisosRodovias);

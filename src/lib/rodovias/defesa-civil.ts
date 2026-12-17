@@ -7,7 +7,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { COLLECTIONS } from "@/lib/firebase/collections";
 import type { EstadoUF } from "@/types";
-import { baixar, decodificar, notificar, reservarLeitura, type AvisoRodovia } from "./dnit";
+import { decodificar, liberarNovaTentativa, notificar, reservarLeitura, type AvisoRodovia } from "./dnit";
 
 export const FEED_IDAP = "https://idapfile.mdr.gov.br/idap/api/rss/cap";
 export const PAGINA_DEFESA_CIVIL = "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/defesa-civil-alerta";
@@ -88,8 +88,20 @@ export async function atualizarDefesaCivil(forcar = false): Promise<number> {
   const primeiraVez = await reservarLeitura("rodovias_defesa_civil", forcar);
   if (primeiraVez === null) return 0;
 
-  const xml = await baixar(FEED_IDAP);
-  if (!xml.includes("<feed")) return -1;
+  let xml = "";
+  try {
+    const r = await fetch(FEED_IDAP, {
+      signal: AbortSignal.timeout(45000),
+      cache: "no-store",
+      headers: { Accept: "application/atom+xml, application/xml, */*", "User-Agent": "Mozilla/5.0 (compatible; Trajjeto163/1.0; +https://trajjeto163.com.br)" },
+    });
+    xml = await r.text();
+    if (!r.ok || !xml.includes("<feed")) throw new Error(`HTTP ${r.status}: ${xml.slice(0, 120)}`);
+  } catch (e) {
+    console.error("Defesa Civil (IDAP) não respondeu:", e);
+    await liberarNovaTentativa("rodovias_defesa_civil", String(e).slice(0, 300));
+    return -1;
+  }
   const { alertas, cancelados } = lerFeed(xml);
   const agora = Date.now();
   const validos = alertas.filter((a) => (a.expiraMs ?? 0) > agora);
