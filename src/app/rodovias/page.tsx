@@ -181,10 +181,13 @@ export default async function RodoviasPage({ searchParams }: { searchParams: Pro
           <FiltroEstado uf={uf} contagem={contagem} />
           <p className="text-sm text-muted-foreground">
             {conferido && (
-              <span className="mr-2 inline-flex items-center gap-1.5 text-[#15803d]">
-                <span className="size-1.5 rounded-full bg-[#15803d]" />
-                Conferido {quando(conferido)} ·
-              </span>
+              <>
+                <span className="mr-2 inline-flex items-center gap-1.5 text-[#15803d]">
+                  <span className="size-1.5 rounded-full bg-[#15803d]" />
+                  Conferido {quando(conferido)}
+                </span>
+                <span className="mr-2 text-muted-foreground/50">·</span>
+              </>
             )}
             {bloqueios.length} {bloqueios.length === 1 ? "bloqueio ou restrição" : "bloqueios e restrições"}
           </p>

@@ -40,12 +40,15 @@ const frase = (s: string) => {
 export function lerOcorrencia(o: Ocorrencia, sentido: string): AvisoRodovia | null {
   const tipo = tipoDa(o);
   if (!tipo || !o.id) return null;
-  const texto = (o.description ?? "").replace(/^BR-163\/MS:\s*/i, "");
+  const texto = (o.description ?? "")
+    .replace(/^BR-163\/MS:\s*/i, "")
+    .replace(/\.?\s*km inicial:.*$/i, "")
+    .trim();
   const [principal, ...resto] = texto.split(/\.(?=\S)/);
   const kmI = o.kilometerMarkerInitial?.officialKilometer;
   const kmF = o.kilometerMarkerEnd?.officialKilometer;
   const km = kmI == null ? "" : kmF != null && kmF !== kmI ? `km ${Math.min(kmI, kmF)} a ${Math.max(kmI, kmF)}` : `km ${kmI}`;
-  const detalhe = resto.join(". ").replace(/\s*km inicial:.*$/i, "").trim();
+  const detalhe = resto.join(". ").trim();
   const publicadoMs = Date.parse(o.updatedAt ?? "") || Date.now();
   return {
     id: `${PREFIXO}${o.id}`,
