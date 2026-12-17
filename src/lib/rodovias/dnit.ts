@@ -257,7 +257,8 @@ export async function atualizarTodasFontes(forcar = false) {
   const [dnit, motiva, defesaCivil] = await Promise.all([
     seguro("DNIT", atualizarAvisosDnit(forcar)),
     seguro("Motiva", atualizarMotiva(forcar)),
-    seguro("Defesa Civil", atualizarDefesaCivil(forcar)),
+    // O feed da Defesa Civil (gov.br) não responde a servidores fora do Brasil.
+    process.env.VERCEL && process.env.VERCEL_REGION !== "gru1" ? Promise.resolve(0) : seguro("Defesa Civil", atualizarDefesaCivil(forcar)),
   ]);
   return { dnit, motiva, defesaCivil };
 }
