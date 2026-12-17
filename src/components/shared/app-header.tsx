@@ -25,6 +25,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useTotalNaoLidas } from "@/features/chat/hooks/use-total-nao-lidas";
 import { useUIStore } from "@/stores";
 import { cn } from "@/lib/utils";
+import { ContadorRodovias } from "@/features/rodovias/faixa-rodovias";
 
 interface ItemMenu {
   href: string;
@@ -61,6 +62,7 @@ export function AppHeader() {
         { href: "/meus-fretes", label: "Meus fretes", icon: Boxes },
         { href: "/mensagens", label: "Mensagens", icon: MessageSquare },
         { href: "/caminhoes", label: "Caminhões", icon: Truck, mais: true },
+        { href: "/rodovias", label: "Rodovias", icon: TrafficCone, mais: true },
         { href: "/custo-viagem", label: "Calculadoras", icon: Calculator, tambem: ["/frete-liquido"], mais: true },
       ];
 
@@ -171,6 +173,7 @@ export function AppHeader() {
                       <Badge escuro={ativo} />
                     </span>
                   )}
+                  {n.href === "/rodovias" && <ContadorRodovias className="relative" />}
                 </Link>
               );
             })}
@@ -218,6 +221,7 @@ export function AppHeader() {
                         >
                           <n.icon className={cn("size-4", ativo ? "text-[#4cc488]" : "text-muted-foreground")} />
                           {n.label}
+                          {n.href === "/rodovias" && <ContadorRodovias className="ml-auto" />}
                         </Link>
                       );
                     })}
@@ -290,6 +294,7 @@ export function AppHeader() {
                   <Badge escuro={ativo} />
                 </span>
               )}
+              {n.href === "/rodovias" && <ContadorRodovias className="relative" />}
             </Link>
           );
         })}

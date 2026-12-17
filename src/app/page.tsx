@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/landing/site-header";
+import { FaixaRodovias } from "@/features/rodovias/faixa-rodovias";
 import { Hero } from "@/components/landing/hero";
 import { Numeros } from "@/components/landing/numeros";
 import { Manifesto } from "@/components/landing/manifesto";
@@ -51,6 +52,9 @@ export default function HomePage() {
         <SiteHeader />
         <main>
           <Hero />
+          <div className="container -mt-4 mb-10 max-w-4xl">
+            <FaixaRodovias />
+          </div>
           <Numeros />
           <Manifesto />
           <CartaCorredor />

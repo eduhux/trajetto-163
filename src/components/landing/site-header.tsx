@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, TrafficCone, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { ContadorRodovias } from "@/features/rodovias/faixa-rodovias";
 
 const LINKS = [
   { id: "corredor", label: "Onde atendemos" },
@@ -126,6 +127,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <Link
+            href="/rodovias"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-red-600/25 bg-red-600/[0.07] px-3.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
+          >
+            <TrafficCone className="size-4" />
+            Rodovias
+            <ContadorRodovias />
+          </Link>
           {logado ? (
             <Button asChild variant="primary" size="sm" className="rounded-full px-4">
               <Link href="/painel">
@@ -188,6 +197,15 @@ export function SiteHeader() {
                   />
                 </Link>
               ))}
+              <Link
+                href="/rodovias"
+                onClick={() => setAberto(false)}
+                className="mt-1 flex items-center gap-2.5 rounded-xl bg-red-600/[0.07] px-4 py-3 text-[15px] font-semibold text-red-700"
+              >
+                <TrafficCone className="size-4" />
+                Rodovias interditadas
+                <ContadorRodovias className="ml-auto" />
+              </Link>
               <div className="mt-2 grid gap-2 border-t border-border p-2 pt-3">
                 {logado ? (
                   <Button asChild variant="primary" size="md" className="rounded-full">

@@ -27,6 +27,7 @@ import {
   PainelDeBordo,
   type Indicador,
 } from "@/features/painel/components/cartoes-painel";
+import { FaixaRodovias } from "@/features/rodovias/faixa-rodovias";
 import { AvisoVerificacao } from "@/features/painel/components/aviso-verificacao";
 import { OnboardingTutorial } from "@/components/shared/onboarding-tutorial";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -161,6 +162,7 @@ export default function PainelPage() {
 
   return (
     <main className="container py-10">
+      <FaixaRodovias className="mb-6" />
       {/* Cabeçalho: quem é e o que fazer agora */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
