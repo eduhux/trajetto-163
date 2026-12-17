@@ -52,7 +52,7 @@ export default function HomePage() {
         <SiteHeader />
         <main>
           <Hero />
-          <div className="container -mt-4 mb-10 max-w-4xl">
+          <div className="container mt-6 mb-10 max-w-4xl">
             <FaixaRodovias />
           </div>
           <Numeros />

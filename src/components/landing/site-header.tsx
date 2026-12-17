@@ -155,6 +155,15 @@ export function SiteHeader() {
           )}
         </div>
 
+        <Link
+          href="/rodovias"
+          aria-label="Rodovias interditadas"
+          className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-red-600/25 bg-red-600/[0.08] px-3 text-sm font-semibold text-red-700 md:hidden"
+        >
+          <TrafficCone className="size-4" />
+          Rodovias
+          <ContadorRodovias />
+        </Link>
         <button
           className="inline-flex size-10 items-center justify-center rounded-full border border-foreground/[0.08] bg-card/80 text-foreground md:hidden"
           onClick={() => setAberto((v) => !v)}
