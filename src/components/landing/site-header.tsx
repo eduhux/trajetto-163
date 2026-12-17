@@ -78,11 +78,13 @@ export function SiteHeader() {
     >
       <div
         className={cn(
-          "container flex items-center justify-between gap-4 transition-[height] duration-300",
+          "container flex items-center justify-between gap-2 transition-[height] duration-300 md:gap-4",
           scrolled ? "h-14" : "h-16",
         )}
       >
-        <Logo size="sm" />
+        <div className="shrink-0 whitespace-nowrap">
+          <Logo size="sm" />
+        </div>
 
         {/* Menu em pílula, igual ao do painel */}
         <nav
@@ -158,7 +160,7 @@ export function SiteHeader() {
         <Link
           href="/rodovias"
           aria-label="Rodovias interditadas"
-          className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-red-600/25 bg-red-600/[0.08] px-3 text-sm font-semibold text-red-700 md:hidden"
+          className="ml-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-red-600/25 bg-red-600/[0.08] px-2.5 text-sm font-semibold text-red-700 md:hidden"
         >
           <TrafficCone className="size-4" />
           Rodovias
