@@ -5,6 +5,8 @@ import { getAdminDb } from "@/lib/firebase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+// O feed da Defesa Civil (gov.br) não responde fora do Brasil: roda em São Paulo.
+export const preferredRegion = "gru1";
 
 /**
  * Verificador do portal de rodovias, chamado a cada 15 minutos por um agendador
