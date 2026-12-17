@@ -32,6 +32,8 @@ export interface AvisoRodovia {
   /** Alertas da Defesa Civil: gravidade e validade. */
   gravidade?: string;
   expiraMs?: number;
+  /** Ocorrência que a concessionária ainda mostra no mapa agora. */
+  ativo?: boolean;
 }
 
 const semAcento = (s: string) =>
@@ -226,6 +228,7 @@ export async function listarAvisos(uf?: EstadoUF | null): Promise<AvisoRodovia[]
       descricao: x.descricao ?? undefined,
       gravidade: x.gravidade ?? undefined,
       expiraMs: x.expiraMs ?? undefined,
+      ativo: x.ativo === true,
     });
   }
   todos.sort((a, b) => b.publicadoMs - a.publicadoMs);
@@ -277,6 +280,15 @@ export async function reservarLeitura(metaId: string, forcar = false): Promise<b
     tx.set(metaRef, { lidoEm: Timestamp.now() }, { merge: true });
     return !meta.exists;
   });
+}
+
+/** Hora da última conferência das fontes (a mais recente entre elas). */
+export async function ultimaConferencia(): Promise<number | null> {
+  const db = getAdminDb();
+  const docs = await db.getAll(...["rodovias_dnit", "rodovias_motiva"].map((id) => db.collection("config").doc(id)));
+  const ms = docs.map((d) => (d.data()?.lidoEm as Timestamp | undefined)?.toMillis() ?? 0);
+  const max = Math.max(...ms);
+  return max > 0 ? Math.min(max, Date.now()) : null;
 }
 
 /** Fonte que falhou: deixa tentar de novo em cerca de 1 minuto, em vez de 15. */

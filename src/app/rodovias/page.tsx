@@ -9,6 +9,7 @@ import {
   DIAS_NO_PORTAL,
   PAGINA_DNIT,
   listarAvisos,
+  ultimaConferencia,
   varrerAvisosDnit,
   type AvisoRodovia,
   type TipoAviso,
@@ -111,12 +112,21 @@ function CardAviso({ aviso }: { aviso: AvisoRodovia }) {
             {r}
           </span>
         ))}
-        <span className="ml-auto text-xs text-muted-foreground">{quando(aviso.publicadoMs)}</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {aviso.ativo ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-red-700">
+              <span className="size-1.5 animate-pulse rounded-full bg-red-600" /> Em vigor agora
+            </span>
+          ) : (
+            quando(aviso.publicadoMs)
+          )}
+        </span>
       </div>
       <p className="mt-3 text-[15px] font-medium leading-snug">{aviso.titulo}</p>
       {aviso.descricao && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{aviso.descricao}</p>}
       <p className="mt-2 text-xs text-muted-foreground">
         Fonte: {aviso.fonte ?? "DNIT"}
+        {aviso.ativo ? ` · atualizado pela concessionária ${quando(aviso.publicadoMs)}` : ""}
         {aviso.expiraMs ? ` · válido até ${quandoAte(aviso.expiraMs)}` : ""}
       </p>
       <a
@@ -136,6 +146,7 @@ export default async function RodoviasPage({ searchParams }: { searchParams: Pro
   const uf = ESTADOS.includes(ufParam as EstadoUF) ? (ufParam as EstadoUF) : null;
 
   let todos = await listarAvisos().catch(() => [] as AvisoRodovia[]);
+  const conferido = await ultimaConferencia().catch(() => null);
   if (!todos.length) {
     // Portal ainda vazio: lê o DNIT agora em vez de esperar a próxima visita.
     await varrerAvisosDnit();
@@ -169,6 +180,12 @@ export default async function RodoviasPage({ searchParams }: { searchParams: Pro
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <FiltroEstado uf={uf} contagem={contagem} />
           <p className="text-sm text-muted-foreground">
+            {conferido && (
+              <span className="mr-2 inline-flex items-center gap-1.5 text-[#15803d]">
+                <span className="size-1.5 rounded-full bg-[#15803d]" />
+                Conferido {quando(conferido)} ·
+              </span>
+            )}
             {bloqueios.length} {bloqueios.length === 1 ? "bloqueio ou restrição" : "bloqueios e restrições"}
           </p>
         </div>
