@@ -12,6 +12,7 @@ import { FreteCard } from "@/features/fretes/components/frete-card";
 import { AvaliarClienteDialog } from "@/features/avaliacoes/components/avaliar-cliente-dialog";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { listarFretesRealizados } from "@/features/fretes/services/frete-service";
+import { responderFreteFinalizado } from "@/features/avaliacoes/services/avaliacao-service";
 import { RelatorioDialog } from "@/features/fretes/components/relatorio-dialog";
 import type { FreteDoc } from "@/types";
 
@@ -20,6 +21,25 @@ export default function FretesRealizadosPage() {
   const [fretes, setFretes] = useState<FreteDoc[] | null>(null);
   const [avaliar, setAvaliar] = useState<FreteDoc | null>(null);
   const [relatorio, setRelatorio] = useState(false);
+  const [respondendo, setRespondendo] = useState<string | null>(null);
+  const [erroResposta, setErroResposta] = useState<string | null>(null);
+
+  async function responder(f: FreteDoc, aceitar: boolean) {
+    setRespondendo(f.id);
+    setErroResposta(null);
+    try {
+      await responderFreteFinalizado(f.id, aceitar);
+      setFretes((atual) =>
+        aceitar
+          ? (atual ?? []).map((x) => (x.id === f.id ? { ...x, confirmacaoMotorista: "confirmada" } : x))
+          : (atual ?? []).filter((x) => x.id !== f.id),
+      );
+    } catch (e) {
+      setErroResposta(e instanceof Error ? e.message : "Não foi possível salvar.");
+    } finally {
+      setRespondendo(null);
+    }
+  }
 
   useEffect(() => {
     if (!perfil) return;
@@ -70,13 +90,29 @@ export default function FretesRealizadosPage() {
           }
         />
       ) : (
+        <>
+        {erroResposta && <p className="mt-6 text-sm text-destructive">{erroResposta}</p>}
         <div className="mt-8 grade-fretes grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {fretes.map((f) => (
             <FreteCard
               key={f.id}
               frete={f}
               acao={
-                f.clienteAvaliado ? (
+                f.confirmacaoMotorista === "pendente" ? (
+                  <div className="flex flex-col gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      {f.clienteNome} registrou este frete no seu nome. Foi você?
+                    </span>
+                    <div className="flex gap-2">
+                      <Button variant="primary" size="sm" disabled={respondendo === f.id} onClick={() => responder(f, true)}>
+                        <CheckCircle2 className="size-4" /> Confirmar
+                      </Button>
+                      <Button variant="ghost" size="sm" disabled={respondendo === f.id} onClick={() => responder(f, false)}>
+                        Não fui eu
+                      </Button>
+                    </div>
+                  </div>
+                ) : f.clienteAvaliado ? (
                   <Badge variant="lime">
                     <CheckCircle2 className="size-3" /> Cliente avaliado
                   </Badge>
@@ -89,6 +125,7 @@ export default function FretesRealizadosPage() {
             />
           ))}
         </div>
+        </>
       )}
 
       {avaliar && (

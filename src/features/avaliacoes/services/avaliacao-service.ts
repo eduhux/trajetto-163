@@ -94,3 +94,45 @@ export async function buscarAvaliacao(
   const snap = await getDoc(doc(db, COLLECTIONS.avaliacoes, freteId));
   return snap.exists() ? ({ id: snap.id, ...snap.data() } as AvaliacaoDoc) : null;
 }
+
+async function tokenAtual() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Você precisa estar logado.");
+  return user.getIdToken();
+}
+
+/** Busca motoristas cadastrados pelo nome, telefone ou placa (só para empresas). */
+export async function buscarMotoristas(q: string) {
+  const res = await fetch(`/api/motoristas/buscar?q=${encodeURIComponent(q)}`, {
+    headers: { Authorization: `Bearer ${await tokenAtual()}` },
+  });
+  const d = (await res.json().catch(() => ({}))) as {
+    motoristas?: import("@/app/api/motoristas/buscar/route").MotoristaEncontrado[];
+    erro?: string;
+  };
+  if (!res.ok) throw new Error(d.erro ?? "Não foi possível buscar.");
+  return d.motoristas ?? [];
+}
+
+/** Empresa finaliza o frete em nome de um motorista cadastrado (nota opcional). */
+export async function finalizarFrete(params: { freteId: string; motoristaUid: string; nota: number | null; comentario: string }) {
+  const res = await fetch("/api/fretes/finalizar", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await tokenAtual()}`, "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+  const d = (await res.json().catch(() => ({}))) as { ok?: boolean; erro?: string; pendenteConfirmacao?: boolean };
+  if (!res.ok || !d.ok) throw new Error(d.erro ?? "Não foi possível finalizar o frete.");
+  return { pendenteConfirmacao: !!d.pendenteConfirmacao };
+}
+
+/** Motorista confirma ou recusa um frete que a empresa finalizou em nome dele. */
+export async function responderFreteFinalizado(freteId: string, aceitar: boolean) {
+  const res = await fetch("/api/fretes/confirmar-realizado", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await tokenAtual()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ freteId, aceitar }),
+  });
+  const d = (await res.json().catch(() => ({}))) as { erro?: string };
+  if (!res.ok) throw new Error(d.erro ?? "Não foi possível salvar.");
+}

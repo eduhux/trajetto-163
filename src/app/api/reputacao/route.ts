@@ -59,6 +59,8 @@ export async function GET(req: NextRequest) {
 
     // Lista de avaliacoes relevante ao tipo do alvo, com autor unificado.
     const avaliacoes = (ehCarreteiro ? avalMotoSnap.docs : avalCliSnap.docs)
+      // Nota de frete que o motorista ainda não confirmou não aparece.
+      .filter((d) => d.data().pendenteConfirmacao !== true)
       .map((d) => {
         const a = d.data();
         return {

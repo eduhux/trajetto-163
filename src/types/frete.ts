@@ -50,6 +50,9 @@ export interface FreteDoc extends BaseDocument {
   motoristaUid: string | null;
   // Marca que o motorista ja avaliou o cliente deste frete (avaliacao mutua).
   clienteAvaliado?: boolean;
+  // Empresa finalizou em nome do motorista. "pendente": falta ele confirmar.
+  finalizadoPelaEmpresa?: boolean;
+  confirmacaoMotorista?: "pendente" | "confirmada" | "recusada" | "dispensada";
 }
 
 /**
