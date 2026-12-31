@@ -150,7 +150,8 @@ export async function notificar(aviso: AvisoRodovia) {
 }
 
 /**
- * Lê as duas primeiras páginas do DNIT e grava os avisos novos. No máximo uma
+ * Lê as duas primeiras páginas do DNIT, grava os avisos novos e corrige os que
+ * o DNIT editou depois de publicar. No máximo uma
  * leitura a cada 15 minutos para o site todo. Devolve quantos avisos novos.
  */
 export async function atualizarAvisosDnit(forcar = false): Promise<number> {
@@ -177,9 +178,24 @@ export async function atualizarAvisosDnit(forcar = false): Promise<number> {
   const col = db.collection(COLLECTIONS.avisosRodovias);
   const existentes = await db.getAll(...avisos.map((a) => col.doc(a.id)));
   const novos = avisos.filter((_, i) => !existentes[i].exists);
-  if (!novos.length) return 0;
+  // O DNIT às vezes edita o mesmo aviso (ex.: um bloqueio total vira pare e siga).
+  // Sem isto o portal continuaria mostrando a situação antiga.
+  const editados = avisos.filter((a, i) => {
+    const antes = existentes[i].data();
+    return antes && (antes.titulo !== a.titulo || antes.tipo !== a.tipo);
+  });
+  if (!novos.length && !editados.length) return 0;
 
   const lote = db.batch();
+  for (const a of editados) {
+    lote.update(col.doc(a.id), {
+      titulo: a.titulo,
+      tipo: a.tipo,
+      uf: a.uf,
+      rodovias: a.rodovias,
+      atualizadoEm: FieldValue.serverTimestamp(),
+    });
+  }
   for (const a of novos) {
     lote.set(col.doc(a.id), {
       ...a,
